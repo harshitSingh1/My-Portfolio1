@@ -1,0 +1,92 @@
+.expedition, .surface-actions, .signature, .expedition nav, .surface-actions > *, .surface-foot, .surface-foot a {
+  display:flex; align-items:center;
+}
+.expedition {
+  position:fixed; inset:0 0 auto; z-index:50; padding:0 5vw; height:80px;
+  color:var(--color-pearl); justify-content:space-between;
+  background:linear-gradient(#02071288,transparent);
+  transition:background-color .3s,height .3s;
+}
+.expedition.submerged,.expedition.expanded {height:64px; background-color:var(--nav-glass)}
+.signature {gap:.8rem; font:600 1.3rem var(--font-display)}
+.expedition nav {gap:clamp(1rem,2.6vw,3rem);font-size:.9rem;font-weight:600;text-transform:capitalize}
+.expedition nav a {padding:.7rem 0}
+.expedition nav a:last-child {padding:.55rem 1.45rem;border:1px solid;border-radius:3rem}
+.expedition nav a:hover,.expedition nav a[aria-current] {color:var(--color-accent)}
+.expedition button {display:none}
+.expedition button,.surface button {cursor:pointer}
+.bathymeter {
+  position:fixed; z-index:35; right:2vw; top:50%; transform:translateY(-50%);
+  display:grid; justify-items:end; gap:14px; color:white;
+  pointer-events:none; font:13px ui-monospace,monospace; text-shadow:0 1px 4px #000;
+}
+.scale {position:relative; width:22px;height:30vh; border-right:1px solid #ffffff87;
+  background:repeating-linear-gradient(white 0 1px, transparent 1px 10%) right/7px 100% no-repeat}
+.scale i {position:absolute; right:0; height:2px; width:24px; background:var(--color-accent);top:calc(100% * var(--progress,0))}
+.bathymeter small {writing-mode:vertical-rl;letter-spacing:.18em;text-transform:uppercase}
+.surface {
+  position:relative; isolation:isolate; overflow:hidden; color:#fff9f0;
+  min-height:100svh; background:linear-gradient(#a45352,#073f4a 32%,#031324);
+  padding:36svh 6vw 7rem;
+}
+.seascape,.seascape img,.surface:after,.plankton,.shafts {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.seascape {z-index:-2; transform:translate3d(0,calc(18% * var(--dive,0)),0)}
+.seascape img {object-fit:cover;object-position:55% 38%}
+.surface:after {content:"";z-index:-1;background:linear-gradient(transparent 65%,#011524ab 92%,#032c40),linear-gradient(90deg,#0013224d,transparent 65%)}
+.shafts {inset:34% 18% auto auto;width:51%;height:54%;background:repeating-linear-gradient(117deg,transparent 0 9%,#94fff41a 12%,transparent 18%);mask-image:radial-gradient(ellipse at top,#000,transparent 70%);animation:light-drift 9s ease-in-out alternate infinite}
+.plankton {perspective:800px;mask-image:linear-gradient(transparent 32%,black 48%)}
+.plankton i {position:absolute;width:2px;height:2px;border-radius:50%;background:#ddfffd;box-shadow:0 0 5px #72e9ff;animation:rise linear infinite}
+@keyframes rise {
+  0% {transform:translate3d(0,20px,var(--z));opacity:0}
+  38% {opacity:.7}
+  100% {transform:translate3d(24px,-115px,var(--z));opacity:0}
+}
+@keyframes light-drift {from{opacity:.25;transform:translateX(-3%)}to{opacity:.95;transform:translateX(4%)}}
+.still .plankton i,.still .shafts {animation-play-state:paused}
+.surface-copy {position:relative;transform:translateY(calc(-12% * var(--dive,0)))}
+.surface-copy p,.surface-foot {font:600 clamp(.65rem,.84vw,.9rem) var(--font-sans);letter-spacing:.21em;text-transform:uppercase}
+.surface-copy p span {color:var(--color-sunset); margin:0 .75em}
+#home.surface h1 {font:500 min(8.1vw,13svh)/.99 var(--font-display);letter-spacing:-.055em;margin:.18em 0 .37em}
+.surface h1 em {font-weight:400}
+.surface-actions {gap:1.5rem;font-size:1rem}
+.surface-actions > *,.surface-foot a {gap:.7rem; min-height:46px}
+.surface-actions a {border:1px solid;border-radius:40px;padding:.8rem 1.5rem;background:#00172657}
+.surface-actions a:hover {color:var(--color-abyss);background:var(--color-pearl)}
+.surface-actions button:hover,.surface-foot :hover {color:var(--color-accent)}
+.surface-foot {position:absolute;bottom:2svh;left:6vw;right:6vw;justify-content:space-between;font-size:10px;letter-spacing:.17em}
+.motion-toggle {padding:12px;letter-spacing:.08em;text-transform:uppercase}
+.console-dialog {margin:auto;width:min(93vw,46rem);background:#061a35;color:white;border-radius:1rem}
+.console-dialog::backdrop {background:#010816bf;backdrop-filter:blur(5px)}
+.close-console {position:absolute;right:0;top:0;z-index:20;padding:13px}
+@media(max-width:900px){
+  .expedition {height:64px}
+  .expedition button {display:block;padding:10px}
+  .expedition nav {display:none}
+  .expanded nav {display:flex;position:absolute;inset:100% 0 auto;flex-direction:column;padding:1rem 0 2rem;background:#061a35}
+  .bathymeter {top:72px;right:4vw;transform:none;font-size:11px;background:#03172dbb;padding:5px 10px;border-radius:16px}
+  .scale,.bathymeter small {display:none}
+}
+@media(max-aspect-ratio: 11/10){
+  .surface {padding:53svh 6vw 5rem;background:#021827}
+  .seascape {height:65svh;mask-image:linear-gradient(black 70%,transparent)}
+  .seascape img {object-position:85% center}
+  .surface:after {background:linear-gradient(transparent 39%,#021827aa 54%,#021827 70%)}
+  #home.surface h1 {font-size:min(15vw,10svh);margin:.3em 0 .5em}
+  .surface-copy p {font-size:clamp(.55rem,2.2vw,.8rem);letter-spacing:.15em}
+  .surface-actions {font-size:.87rem;gap:1.1rem;flex-wrap:wrap}
+  .surface-actions a {padding:.6rem 1rem}
+  .surface-foot {font-size:9px}
+}
+@media(prefers-reduced-motion:reduce){
+  .surface .shafts,.surface .plankton i {animation:none}
+  .surface .motion-toggle {display:none}
+  .surface-copy,.seascape {transform:none}
+}
+@media(min-aspect-ratio:11/10) and (max-aspect-ratio:3/2) {
+  .seascape img {object-position:82% center}
+  #home.surface h1 {font-size:7.5vw}
+}
+@media(min-aspect-ratio:2/1) {
+  .seascape img {object-position:center 51%}
+  .surface {padding-block:34svh 5rem}
+}

@@ -1,3 +1,4 @@
+import { subscribeDepth } from '../ocean/depth'
 import React, { useEffect, useRef, useState } from 'react';
 import SmallFishSwarm from './SmallFishSwarm';
 import Clownfish from './seaCreatures/Clownfish';
@@ -59,54 +60,27 @@ const DeepSeaBackground = () => {
     const deepSeaRef = useRef(null);
     const animalContainerRefs = useRef([]);
 
-    useEffect(() => {
-        let frame;
-        let ticking = false;
-        const handleScroll = () => {
-            if (!ticking) {
-                frame = window.requestAnimationFrame(() => {
-                    const scrollY = window.scrollY;
-                    const totalHeight = Math.max(1, document.body.scrollHeight - window.innerHeight);
-                    // The document is still short while later sections are loading.
-                    const limit = document.getElementById("contact") ? 1 : 0.15;
-                    const progress = Math.min(Math.max(0, scrollY / totalHeight), limit);
-                    layer.current.style.transform = `translateY(${-progress * 400}vh)`;
-                    light.current.style.opacity = Math.max(0, 1 - progress * 2);
-                    if (progress >= 0.6) setLoadFloor(true);
-                    floor.current.style.zIndex = progress > 0.75 ? 10 : -10;
-                    floor.current.style.opacity = Math.max(0, (progress - 0.75) * 4);
-                    floor.current.style.transform = `translateY(${Math.min(0, (0.9 - progress) * 100)}px)`;
+    useEffect(() => subscribeDepth(({progress, y: scrollY}) => {
+        layer.current.style.transform = `translateY(${-progress * 400}vh)`;
+        light.current.style.opacity = Math.max(0, 1 - progress * 2);
+        if (progress >= 0.6) setLoadFloor(true);
+        floor.current.style.zIndex = progress > 0.75 ? 10 : -10;
+        floor.current.style.opacity = Math.max(0, (progress - 0.75) * 4);
+        floor.current.style.transform = `translateY(${Math.min(0, (0.9 - progress) * 100)}px)`;
 
-                    animalContainerRefs.current.forEach((animalDiv, i) => {
-                        if (animalDiv) {
-                            const speedFactor = parseFloat(animalDiv.dataset.parallaxSpeed) || 0.1;
-                            const movementScale = parseFloat(animalDiv.dataset.parallaxScale) || 25;
+        animalContainerRefs.current.forEach((animalDiv, i) => {
+            if (animalDiv) {
+                const speedFactor = parseFloat(animalDiv.dataset.parallaxSpeed) || 0.1;
+                const movementScale = parseFloat(animalDiv.dataset.parallaxScale) || 25;
 
-                            const offsetY = scrollY * speedFactor;
-                            const offsetX = Math.sin(scrollY / (150 + (i % 10) * 10 + i) * movementScale);
-                            const rotation = Math.sin(scrollY / (200 + (i % 10) * 15 + i * 0.5)) * 2;
+                const offsetY = scrollY * speedFactor;
+                const offsetX = Math.sin(scrollY / (150 + (i % 10) * 10 + i) * movementScale);
+                const rotation = Math.sin(scrollY / (200 + (i % 10) * 15 + i * 0.5)) * 2;
 
-                            animalDiv.style.transform = `translate3d(${offsetX}px, ${offsetY}px, 0) rotate(${rotation}deg)`;
-                        }
-                    });
-                    ticking = false;
-                });
-                ticking = true;
+                animalDiv.style.transform = `translate3d(${offsetX}px, ${offsetY}px, 0) rotate(${rotation}deg)`;
             }
-        };
-
-        window.addEventListener('scroll', handleScroll, { passive: true });
-        handleScroll();
-        const resize = new ResizeObserver(handleScroll);
-        resize.observe(document.body);
-        window.addEventListener('resize', handleScroll);
-        return () => {
-            resize.disconnect();
-            cancelAnimationFrame(frame);
-            window.removeEventListener('scroll', handleScroll);
-            window.removeEventListener('resize', handleScroll);
-        };
-    }, []);
+        });
+    }), []);
 
     const addAnimalRef = (el) => {
         if (el && !animalContainerRefs.current.includes(el)) {

@@ -1,27 +1,27 @@
-import { Component, lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { Recovery } from './Recovery'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import Navbar from './sections/Navbar'
 import Hero from './sections/Hero'
 import About from './sections/About'
 const Depths = lazy(() => import('./sections/Depths'))
 const Ocean = lazy(() => import('./components'))
 
-export class Recovery extends Component {
-  state = { failed: false }
-
-  static getDerivedStateFromError() {
-    return { failed: true }
-  }
-
-  render() {
-    return this.state.failed ? this.props.fallback : this.props.children
-  }
-}
-
 function Background() {
   const [ready, setReady] = useState(false)
   useEffect(() => {
-    const frame = requestAnimationFrame(() => setReady(true))
-    return () => cancelAnimationFrame(frame)
+    if (!('IntersectionObserver' in window)) {
+      setReady(true)
+      return
+    }
+    const sentinel = document.getElementById('about')
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting || entry.boundingClientRect.top < 0) {
+        setReady(true)
+        observer.disconnect()
+      }
+    }, { rootMargin: '0px 0px -10% 0px' })
+    observer.observe(sentinel)
+    return () => observer.disconnect()
   }, [])
   return ready && (
     <Recovery fallback={null}>
@@ -77,10 +77,10 @@ export default function App() {
   }, [])
 
   return (
-    <div className="relative">
+    <div className="relative isolate">
       <Navbar />
       <Background />
-      <main className="relative z-10 pt-16">
+      <main className="relative z-10">
         <Hero id="home" />
         <About id="about" />
         <DeferredSections />

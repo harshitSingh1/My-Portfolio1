@@ -1,6 +1,7 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
-import App, { Recovery } from './App';
+import App from './App';
+import { Recovery } from './Recovery';
 import './index.css';
 
 const root = document.getElementById('root')

@@ -50,3 +50,11 @@ The production folder includes all deferred code and media. Its size is separate
 Use npm ci followed by npm run dev or npm run build. Both scripts generate media before Vite starts. Original files in public and src/assets remain authoring inputs. Only referenced assets and the static directory ship. The six animated WebPs retain the original frame counts and durations. Direct links load the deeper section bundle immediately, while normal scrolling starts it near the end of About.
 
 See [the concept gallery](docs/concepts/README.md) for the design system and planned scenes.
+
+## Phases 05 and 06
+
+See the [desktop](docs/surface/1440.webp) and [phone](docs/surface/390.webp) captures of the production build. The homepage uses responsive WebP artwork with separate light and particle layers. The yellow submarine is part of the artwork. The terminal loads on demand. Opening the page at the surface defers the interactive ocean until the About section approaches.
+
+In local Chromium at device pixel ratio 1, the initial request bodies totalled 615,901 bytes at 390 × 844 and 700,495 bytes at 1440 × 900, including fonts and the selected surface image. Entry JavaScript measured 121.22 kB gzipped. These measurements do not predict a particular connection speed.
+
+Run `node --test tests/depth.test.mjs` to verify section milestones, interpolation and lazy loading. The shared depth engine uses section anchors at 0, 30, 150, 500, 1000 and 4000 metres. The distances represent stages in the portfolio. Scrolling remains native.
