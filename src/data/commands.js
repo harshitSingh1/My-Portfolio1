@@ -24,7 +24,7 @@ export const commands = ['help', 'resume', ...Object.keys(info), 'skills', 'view
 export function respond(raw) {
   const command = raw.trim().toLowerCase().replace(/\s+/g, ' ')
   if (command === 'resume' || command === 'résumé') return {lines:['Harshit Singh · Software Engineer'],links:[['Recruiter mode','./recruiter.html'],['Résumé PDF','./Harshit-Singh-Resume.pdf']]}
-  if (command === 'nautilus') return {lines:['Hidden log 01 · Nautilus','PIP found a spiral shell. Inside is a tiny note. Try “abyss”.']}
+  if (command === 'nautilus') return {lines:['Hidden log 01 · Nautilus','SUBO found a spiral shell. Inside is a tiny note. Try “abyss”.']}
   if (command === 'abyss') return {lines:['Hidden log 02 · 4,000 m','A bottle rises from the seabed. The message inside reads “What would you build if you could breathe underwater?”'],links:[['Send an answer','#contact']]}
   if (command === 'clear') return null
   if (command === 'help') return {lines:['Available commands:', 'intro · projects · skills · achievements · certificates · contact · resume · clear', 'view project <number> · view cert <number>', '↑ ↓ history · Tab completes a unique command · Esc closes']}

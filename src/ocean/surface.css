@@ -151,21 +151,18 @@
   .pip-panel {bottom:10px;right:10px}
 }
 
-.recruit-link {font-size:.84rem;font-weight:700;color:#a9fff1;border:1px solid #a9fff177;border-radius:2rem;padding:.6rem .95rem;background:#03233ab8;white-space:nowrap}
-.recruit-link:hover,.recruit-link:focus-visible {background:#a9fff1;color:#03233a}
+
 @media (min-width:901px) and (max-width:1170px) {
   .expedition {padding-inline:2vw}
   .expedition nav {gap:1.2vw;font-size:.79rem}
   .expedition nav a:last-child {padding-inline:.8rem}
   .signature {font-size:1.05rem;gap:.4rem}
 }
-@media (max-width:900px) {
-  .recruit-link {margin-left:auto;margin-right:.4rem}
-}
+
 @media (max-width:410px) {
   .signature {font-size:1rem;gap:.35rem}
   .signature img {width:24px}
-  .recruit-link {font-size:.73rem;padding:.6rem}
+
   .expedition {padding-inline:3vw}
 }
 .pip-panel .ping {display:block;color:#b7fff6;border:1px solid #54e2dd88;border-radius:2rem;background:#0a3948;padding:.7rem 1rem;font-weight:700}
@@ -215,12 +212,8 @@
 }
 .expedition .signature {font-size:1.16rem;letter-spacing:-.025em;gap:.6rem}
 .signature img {width:28px}
-.expedition .recruit-link {
-  display:inline-flex;align-items:center;gap:.42rem;padding:.72rem 1rem;min-height:40px;
-  color:#022538;background:linear-gradient(135deg,#d4fff4,#82e4e0);
-  box-shadow:inset 0 1px #fff9;transition:box-shadow .2s
-}
-.expedition .recruit-link:hover {box-shadow:0 0 22px #72ebe759}
+
+
 .expedition nav {gap:.18rem}
 .expedition nav a,.expedition nav a:last-child {
   border:none;border-radius:2rem;font-size:.84rem;padding:.7rem clamp(.48rem,1vw,1rem);color:#e4eff8
@@ -228,13 +221,13 @@
 .expedition nav [aria-current="location"]:not(:last-child) {text-decoration:none}
 .expedition nav a[aria-current],.expedition nav a:hover {color:#acfff6;background:#8cebe81a;box-shadow:inset 0 0 0 1px #8cebe822}
 @media(min-width:901px) {
-  .expedition .recruit-link {order:3}
+
   .expedition nav {order:2}
   main section[id] {scroll-margin-top:4rem}
 }
 @media(min-width:901px) and (max-width:1060px) {
   .expedition nav a,.expedition nav a:last-child {font-size:.78rem;padding-inline:.45rem}
-  .expedition .recruit-link {padding-inline:.7rem;font-size:.77rem}
+
   .expedition .signature {font-size:1rem}
 }
 @media(max-width:900px) {
@@ -243,13 +236,56 @@
     top:5px;height:54px;width:96%;padding:0 5px 0 12px
   }
   .expedition .signature {font-size:1rem;gap:.4rem}
-  .expedition .recruit-link {font-size:.76rem;padding:.55rem .75rem;gap:.25rem}
+
   .expedition.expanded nav {top:calc(100% + 8px);padding:10px;border-radius:22px;background:#051d31fa;border:1px solid #affffa38;max-height:calc(100dvh - 78px)}
   .expedition.expanded nav a {width:100%;display:flex;justify-content:center;align-items:center;font-size:.95rem}
 }
 @media(max-width:385px) {
   .expedition .signature {font-size:.9rem}
   .signature img {width:21px}
-  .recruit-link svg {display:none}
-  .expedition .recruit-link {font-size:.7rem;padding-inline:.55rem;margin-right:0}
+
+
+}
+
+.surface-copy .inspiration {
+  max-width:min(43vw,49ch); margin:0 0 1.25rem; color:#e1f5ff;
+  font:500 clamp(.91rem,1.1vw,1.1rem)/1.55 var(--font-sans);
+  letter-spacing:normal; text-transform:none; text-wrap:pretty; text-shadow:0 1px 6px #031728
+}
+.surface {padding-top:31svh}
+.surface h1 {margin-bottom:.18em}
+header.expedition, header.expedition:is(.expanded,.submerged),
+header.expedition:not(.submerged):not(.expanded),header.expedition:has(~ .docked) {
+  background:linear-gradient(112deg,#103955bc,#05223ac9 55%,#064050a8);
+  border:1px solid #ccfff74d; box-shadow:inset 0 1px 1px #ffffff38,0 10px 34px #00142844;
+  backdrop-filter:blur(24px) saturate(165%);-webkit-backdrop-filter:blur(24px) saturate(165%)
+}
+#dive-links a {
+  display:inline-flex; align-items:center; gap:.45rem; min-height:44px;
+  transition:background-color .2s,color .2s,box-shadow .2s
+}
+#dive-links svg {color:#86e7e4;flex:none}
+#dive-links a:is(:hover,:focus-visible,[aria-current]) {
+  background:linear-gradient(120deg,#d1fff9,#77dedf);color:#03243b;
+  box-shadow:inset 0 1px #fff9,0 3px 16px #59faff30
+}
+#dive-links a:is(:hover,:focus-visible,[aria-current]) svg {color:inherit}
+@media(min-width:901px) {
+  header.expedition nav {margin-left:auto}
+  header.expedition .signature {white-space:nowrap}
+}
+@media(min-width:901px) and (max-width:1100px) {
+  #dive-links a {padding-inline:.44rem;font-size:.78rem;gap:.28rem}
+}
+@media(max-width:900px) {
+  .expedition button {margin-left:auto}
+  #dive-links {overflow-y:auto}
+  #dive-links a {flex-shrink:0;justify-content:flex-start;padding-inline:1.2rem;gap:1rem}
+}
+@media(max-aspect-ratio:11/10){
+  .surface {padding-top:52svh}
+  .surface-copy .inspiration {max-width:42ch;font-size:.9rem;margin-bottom:.9rem}
+}
+@media(max-height:460px) and (min-aspect-ratio:11/10) {
+  .surface {padding-top:5rem}
 }

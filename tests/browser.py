@@ -80,6 +80,8 @@ def check_page(browser, url, width, height, output):
         expect(get('.surface-actions button')).to_be_focused()
         if width <= 900:
             get('[aria-controls=dive-links]').click()
+        expect(get('nav a')).to_have_count(6)
+        expect(get('nav a svg')).to_have_count(6)
         get('nav a[href="#projects"]').click()
         expect(get('.bathymeter span')).to_have_text('1000 m', timeout=12000)
         expect(get('.city-index button')).to_have_count(8)
@@ -100,10 +102,10 @@ def check_page(browser, url, width, height, output):
         if width <= 900:
             dock = get('.docked .pip').bounding_box()
             logo = get('.signature').bounding_box()
-            recruiter = get('.recruit-link').bounding_box()
+            menu = get('.expedition button').bounding_box()
             assert dock['y'] >= 0 and dock['y'] + dock['height'] <= 64, dock
             assert logo['x'] + logo['width'] <= dock['x'], (logo,dock)
-            assert dock['x'] + dock['width'] <= recruiter['x'], (recruiter,dock)
+            assert dock['x'] + dock['width'] <= menu['x'], (menu,dock)
         capture('contact')
         assert not errors, errors
     except Exception:

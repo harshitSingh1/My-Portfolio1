@@ -40,7 +40,7 @@ function animateShot(ctx, shot, now) {
     shot.impact = {x:fish.x+shot.missX,y:fish.y+shot.missY}
     strike(fish,shot,now)
   }
-  const progress = (elapsed-flight)/255
+  const progress = (elapsed-flight)/120
   if (progress >= 1) return false
   ctx.globalAlpha = 1-progress
   const {x,y} = shot.impact
@@ -124,14 +124,14 @@ export function fishEffects() {
     if (active) {
       const pip = {
         x:bounds.left+bounds.width/2, y:bounds.top+bounds.height/2,
-        hull:bounds.width*.32, range:bounds.width*.32+Math.min(195,width*.30),
+        hull:bounds.width*.32, range:(bounds.width*.32+Math.min(195,width*.30)) * (node.closest('.docked') ? 1.25 : 1),
       }
       avoid.push({left:pip.x-pip.hull,right:pip.x+pip.hull,top:pip.y-pip.hull,bottom:pip.y+pip.hull})
       if (now >= nextShot && !shot) {
         shot = fire(pip,visible,now)
         if (shot) {
-          nextShot = now+620
-          node.dispatchEvent(new CustomEvent('pip-fire', {bubbles:true,
+          nextShot = now+310
+          node.dispatchEvent(new CustomEvent('subo-fire', {bubbles:true,
             detail:{x:shot.target.x+shot.missX,y:shot.target.y+shot.missY}}))
         }
       }
@@ -152,7 +152,7 @@ export function fishEffects() {
 
     if (talk && now>=talk.until) talk = null
     if (active && now>=warnAt) {
-      talk = {idle:false,until:now+2500,words:["don't go near PIP",'PIP shoots us']}
+      talk = {idle:false,until:now+2500,words:["don't go near SUBO",'SUBO shoots us']}
       warnAt = now+warningDelay()
     } else if (!talk && now>=idleAt) {
       talk = {idle:true,until:now+2400,words:['move cursor','feed us']}

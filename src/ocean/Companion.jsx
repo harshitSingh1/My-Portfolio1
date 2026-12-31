@@ -72,7 +72,7 @@ export default function Companion({ paused, setPaused }) {
         model.current?.wake()
       }, 205)
     }
-    node.addEventListener('pip-fire',fire)
+    node.addEventListener('subo-fire',fire)
     const dismiss = event => {
       if (event.key === 'Escape' && open) {
         setOpen(false)
@@ -97,7 +97,7 @@ export default function Companion({ paused, setPaused }) {
     document.addEventListener('keydown',dismiss)
     return () => {
       clearTimeout(recoil)
-      node.removeEventListener('pip-fire',fire)
+      node.removeEventListener('subo-fire',fire)
       unsubscribe()
       window.removeEventListener('pointermove',point)
       document.removeEventListener('pointerdown',dismiss)
@@ -152,25 +152,25 @@ export default function Companion({ paused, setPaused }) {
     if (changedVisibility.current) (hidden ? restore : trigger).current?.focus({preventScroll:true})
   }, [hidden])
 
-  if (hidden) return <button ref={restore} className="restore-pip" onClick={() => setHidden(false)}>Show PIP</button>
+  if (hidden) return <button ref={restore} className="restore-pip" onClick={() => setHidden(false)}>Show SUBO</button>
   const [next,label] = zone === zones.length-1 ? ['home','Return to surface'] :
     [zones[zone+1][0], 'Dive to ' + zones[zone+1][0]]
   return <div ref={station} className="pip-station"
     onBlur={e => { if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setOpen(false) }}>
     <div className="pip-position">
       {open && !paused && log.pulse > 0 && <i aria-hidden="true" className="sonar-ring" key={log.pulse}/>}
-      <button className="pip" ref={trigger} aria-label="PIP dive guide" aria-expanded={open}
+      <button className="pip" ref={trigger} aria-label="SUBO dive guide" aria-expanded={open}
         onClick={() => {
           if (!model.current) setRequested(true)
           setOpen(!open)
         }}>
         <img src={poster} alt="" />
         <canvas aria-hidden="true" ref={canvas} />
-        <span>Meet PIP</span>
+        <span>Meet SUBO</span>
       </button>
     </div>
     {open && <div className="pip-panel">
-      <strong>PIP · {zones[zone][1]} zone</strong>
+      <strong>SUBO · {zones[zone][1]} zone</strong>
       <p>{['Ready for a dive? Meet Harshit just below the surface.',
         'Explore the tools Harshit builds with at the reef.',
         'Follow the lights to Harshit’s experience.',
@@ -185,7 +185,7 @@ export default function Companion({ paused, setPaused }) {
       </div>
       <a href={'#'+next} onClick={() => setOpen(false)}>{label} {next==='home'?'↑':'↓'}</a>
       <button className="pip-motion" onClick={() => setPaused(!paused)}>{paused?'Resume':'Pause'} motion</button>
-      <button onClick={() => {changedVisibility.current=true;setOpen(false);setHidden(true)}}>Hide PIP</button>
+      <button onClick={() => {changedVisibility.current=true;setOpen(false);setHidden(true)}}>Hide SUBO</button>
     </div>}
   </div>
 }

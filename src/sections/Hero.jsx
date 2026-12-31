@@ -39,6 +39,7 @@ export default function Hero({ id, paused, setPaused, openTerminal }) {
       <div className="surface-copy">
         <p>Harshit Singh <span>/</span> Software Engineer</p>
         <h1 aria-label="Harshit Singh, Software Engineer. Beneath the surface.">Beneath the<br/><em>surface.</em></h1>
+        <p className="inspiration">I chose the ocean because it reminds me of learning to code. Every time I dive deeper, I find another question worth exploring.</p>
         <div className="surface-actions">
           <a href="#projects">Explore my work <ArrowDown size={18}/></a>
           <button onClick={openTerminal}>

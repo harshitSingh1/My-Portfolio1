@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import { Menu, X, ArrowUpRight } from 'lucide-react'
+import { Menu, X, User, Code, Briefcase, LayoutGrid, Trophy, Mail } from 'lucide-react'
 import { subscribeDepth, zones } from '../ocean/depth'
+
+const icons = {about: User, skills: Code, experience: Briefcase, projects: LayoutGrid, achievements: Trophy, contact: Mail}
 
 export default function Navbar() {
   const [open, setOpen] = useState(false)
@@ -37,18 +39,17 @@ export default function Navbar() {
           toggle.current.focus()
         }
       }}>
-      <a href="#home" className="signature" aria-label="Harshit Singh, back to surface" onClick={() => setOpen(false)}>
-        <img src="/shell.png" width="34" height="34" alt="" /> Harshit Singh
-      </a>
-      <a className="recruit-link" href="./recruiter.html">Recruiter mode <ArrowUpRight size={15} aria-hidden="true" /></a>
+      <span className="signature"><img src="/shell.png" width="28" height="28" alt="" /> Harshit Singh</span>
       <button ref={toggle} aria-label="Toggle navigation" aria-expanded={open}
         aria-controls="dive-links" onClick={() => setOpen(!open)}>
         {open ? <X /> : <Menu />}
       </button>
       <nav id="dive-links" aria-label="Portfolio">
-        {zones.slice(1).map(([id]) =>
-          <a key={id} href={'#'+id} aria-current={current===id ? 'location' : undefined}
-             onClick={() => setOpen(false)}>{id}</a>)}
+        {zones.slice(1).map(([id]) => {
+          const Icon = icons[id]
+          return <a key={id} href={'#'+id} aria-current={current===id ? 'location' : undefined}
+             onClick={() => setOpen(false)}><Icon aria-hidden="true" size={17} strokeWidth={1.8} />{id}</a>
+        })}
       </nav>
     </header>
     <aside className="bathymeter" aria-label="Dive depth" ref={gauge}>
