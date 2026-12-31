@@ -16,7 +16,7 @@ export default function Skills({ id }) {
     setVisited(prev => prev.includes(i) ? prev : [...prev,i])
   }
 
-  return <section id={id} className="reef" aria-labelledby="reef-title" style={{'--tint':colony.color}}>
+  return <section tabIndex={-1} id={id} className="reef" aria-labelledby="reef-title" style={{'--tint':colony.color}}>
     <header>
       <p className="log-label">02 &nbsp; / &nbsp; Coral kingdom · 150 m</p>
       <h2 id="reef-title">The skills <em>reef.</em></h2>

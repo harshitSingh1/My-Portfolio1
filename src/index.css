@@ -172,3 +172,36 @@ main section[id] { scroll-margin-top: 4rem; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
 }
+
+.skip-link {position:fixed;top:8px;left:8px;z-index:100;padding:1rem;background:white;color:#04182b;transform:translateY(-160%)}
+.skip-link:focus {transform:none}
+:where(a,button,input,summary,textarea,[tabindex]) {scroll-margin-block:5rem}
+:where(a,button,input,summary,textarea,[tabindex]):focus-visible {outline:3px solid #ffbf88;outline-offset:3px;box-shadow:0 0 0 3px #031624}
+:where(main,section)[tabindex="-1"]:focus {outline:none;box-shadow:none}
+html:has(dialog[open]) {overflow:hidden}
+html:has([data-paused=true]) {scroll-behavior:auto}
+[data-paused=true] *,[data-paused=true] *::before,[data-paused=true] *::after {animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce) {
+  *,*::after,*::before {animation:none!important;transition:none!important}
+  .pip-panel .pip-motion {display:none}
+}
+@media(max-width:900px) {
+  .expedition.expanded nav {gap:.2rem;padding:.5rem 0 1rem;overscroll-behavior:contain}
+  .expedition.expanded nav a {min-height:44px;min-width:50%;text-align:center}
+  .surface .surface-foot {bottom:max(2svh,env(safe-area-inset-bottom));font-size:.7rem;letter-spacing:.08em}
+  .surface .surface-copy p {font-size:clamp(.65rem,2.6vw,.85rem);letter-spacing:.09em}
+  .pip-panel button,.surface-foot button,.sunlight-links a,.specimens button,.city-index button,.console-body button,.restore-pip,.recruit-link,.station footer a {min-height:44px}
+  .station footer a,.recruit-link {display:inline-flex;align-items:center}
+  .console-body .quick-commands {flex-wrap:nowrap;overflow-x:auto;flex-shrink:0;padding:.4rem}
+  .console-body .quick-commands button {font-size:.87rem}
+  .console-dialog .console-body {height:min(36rem,90dvh)}
+  .console-body .console-log {min-height:5rem;padding:.7rem}
+  .station footer {padding-bottom:env(safe-area-inset-bottom)}
+}
+@media(max-height:500px) and (orientation:landscape) {
+  .surface#home {padding:5rem 6vw 4rem}
+  .surface#home h1 {font-size:min(8vw,12svh)}
+  .surface .surface-foot {bottom:0}
+  .console-body .log-label,.console-body footer {display:none}
+  .console-body .quick-commands {margin-right:2rem}
+}

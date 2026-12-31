@@ -10,7 +10,7 @@ const preview = (name, width) => images[`../generated/${name}-${width}.webp`]
 export default function Projects({ id }) {
   const [index, setIndex] = useState(0)
   const project = projects[index]
-  return <section id={id} className="ruins" aria-labelledby="projects-title">
+  return <section tabIndex={-1} id={id} className="ruins" aria-labelledby="projects-title">
     <header>
       <SceneArt small={small} large={large} />
       <p className="log-label">04 / Projects · 1,000 m</p>

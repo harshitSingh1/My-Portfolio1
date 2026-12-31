@@ -18,7 +18,7 @@ export default function SceneArt({ small, large }) {
     return () => observer.disconnect()
   }, [])
   return <div className="scene-art" aria-hidden="true" ref={frame}>
-    {ready && <img src={large} srcSet={small+' 840w, '+large+' 1672w'} sizes="100vw"
-      alt="" decoding="async" onError={e => {e.currentTarget.hidden = true}} />}
+    {ready && <picture><source media="(max-width: 600px)" srcSet={small} /><img src={large} srcSet={small+' 840w, '+large+' 1672w'} sizes="100vw"
+      alt="" decoding="async" onError={e => {e.currentTarget.hidden = true}} /></picture>}
   </div>
 }

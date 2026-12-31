@@ -26,7 +26,7 @@ const groups = [
 export default function Achievements({ id }) {
   const [index, select] = useState(0)
   const group = groups[index]
-  return <section id={id} className="glow" aria-labelledby="glow-title" style={{'--tint': group.tint}}>
+  return <section tabIndex={-1} id={id} className="glow" aria-labelledby="glow-title" style={{'--tint': group.tint}}>
     <p className="log-label">05 / Bioluminescence · 2,500 m</p>
     <h2 id="glow-title">My <em>achievements.</em></h2>
     <div className="specimens-deep" role="group" aria-label="Achievement categories">

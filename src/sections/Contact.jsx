@@ -58,7 +58,7 @@ export default function Contact({ id }) {
     }
   };
 
-  return <section id={id} className="station" aria-labelledby="contact-title">
+  return <section tabIndex={-1} id={id} className="station" aria-labelledby="contact-title">
     <SceneArt small={small} large={large} />
     <header>
       <p className="log-label">06 / Deep sea observatory · 4,000 m</p>

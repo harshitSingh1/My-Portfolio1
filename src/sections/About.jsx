@@ -4,7 +4,7 @@ import small from '../assets/turtle840.webp'
 import large from '../assets/turtle1672.webp'
 
 export default function About({ id, openTerminal }) {
-  return <section id={id} className="sunlight" aria-labelledby="about-title">
+  return <section tabIndex={-1} id={id} className="sunlight" aria-labelledby="about-title">
     <SceneArt small={small} large={large} />
     <div className="sunlight-copy">
       <p className="log-label">01 &nbsp; / &nbsp; Sunlight zone · 30 m</p>

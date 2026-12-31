@@ -20,10 +20,13 @@ export default function Hero({ id, paused, setPaused, openTerminal }) {
   }, [paused])
 
   return (
-    <section id={id} ref={scene} className="surface">
+    <section tabIndex={-1} id={id} ref={scene} className="surface">
       <div className="seascape" aria-hidden="true">
-        <img src={surface} srcSet={small+' 960w, '+surface+' 1672w'} sizes="100vw"
+        <picture>
+          <source media="(max-width: 600px)" srcSet={small} />
+          <img src={surface} srcSet={small+' 960w, '+surface+' 1672w'} sizes="100vw"
           fetchPriority="high" alt="" width="1672" height="941" />
+        </picture>
         <div className="shafts" />
         <div className="plankton">
           {Array.from({length: 28}, (_, i) => <i key={i} style={{
@@ -35,7 +38,7 @@ export default function Hero({ id, paused, setPaused, openTerminal }) {
       </div>
       <div className="surface-copy">
         <p>Harshit Singh <span>/</span> Software Engineer</p>
-        <h1>Beneath the<br/><em>surface.</em></h1>
+        <h1 aria-label="Harshit Singh, Software Engineer. Beneath the surface.">Beneath the<br/><em>surface.</em></h1>
         <div className="surface-actions">
           <a href="#projects">Explore my work <ArrowDown size={18}/></a>
           <button onClick={openTerminal}>

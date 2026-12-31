@@ -90,6 +90,7 @@ export default function Companion({ paused, setPaused }) {
         view.dataset.live = 'yes'
       } catch { fallback() }
     }
+    if (!requested && matchMedia('(max-width: 900px)').matches) return
     // Give the first screen network priority. Interaction can start 3D immediately.
     const timer = setTimeout(start, requested ? 0 : 3000)
     view.addEventListener('webglcontextlost',fallback)
@@ -109,10 +110,17 @@ export default function Companion({ paused, setPaused }) {
     model.current?.wake()
   },[open])
 
-  if (hidden) return <button className="restore-pip" onClick={() => setHidden(false)}>Show PIP</button>
+  const restore = useRef(null)
+  const changedVisibility = useRef(false)
+  useEffect(() => {
+    if (changedVisibility.current) (hidden ? restore : trigger).current?.focus({preventScroll:true})
+  }, [hidden])
+
+  if (hidden) return <button ref={restore} className="restore-pip" onClick={() => setHidden(false)}>Show PIP</button>
   const [next,label] = zone === zones.length-1 ? ['home','Return to surface'] :
     [zones[zone+1][0], 'Dive to ' + zones[zone+1][0]]
-  return <div ref={station} className="pip-station">
+  return <div ref={station} className="pip-station"
+    onBlur={e => { if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setOpen(false) }}>
     <div className="pip-position">
       {open && !paused && log.pulse > 0 && <i aria-hidden="true" className="sonar-ring" key={log.pulse}/>}
       <button className="pip" ref={trigger} aria-label="PIP dive guide" aria-expanded={open}
@@ -140,8 +148,8 @@ export default function Companion({ paused, setPaused }) {
         {log.found.length === zones.length && <strong>✦ Master diver · All signals recovered</strong>}
       </div>
       <a href={'#'+next} onClick={() => setOpen(false)}>{label} {next==='home'?'↑':'↓'}</a>
-      <button onClick={() => setPaused(!paused)}>{paused?'Resume':'Pause'} motion</button>
-      <button onClick={() => {setOpen(false);setHidden(true)}}>Hide PIP</button>
+      <button className="pip-motion" onClick={() => setPaused(!paused)}>{paused?'Resume':'Pause'} motion</button>
+      <button onClick={() => {changedVisibility.current=true;setOpen(false);setHidden(true)}}>Hide PIP</button>
     </div>}
   </div>
 }

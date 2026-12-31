@@ -10,7 +10,9 @@ export default function Depths() {
     // A direct link or first navigation can precede the chunk.
     const id = location.hash.slice(1)
     if (['skills', 'experience', 'projects', 'achievements', 'contact'].includes(id)) {
-      document.getElementById(id)?.scrollIntoView({ behavior: 'instant' })
+      const target = document.getElementById(id)
+      target?.focus({ preventScroll: true })
+      target?.scrollIntoView({ behavior: 'instant' })
     }
   }, [])
 

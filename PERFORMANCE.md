@@ -76,3 +76,17 @@ The poster is a render of the same model. It remains usable when WebGL 2 is unav
 - Disable WebGL and check the poster, guide, terminal, Projects and Contact links.
 - Enable reduced motion before opening the site. Check that the crossing is hidden.
 - Use npm run build to regenerate media and npm run preview to test the production output. The screenshots use local Chromium with software WebGL. Device GPU performance and hosted network timings require separate measurements.
+
+## Phases 17 and 18
+
+On screens up to 900 CSS pixels the decorative background bundle stays unloaded and the submarine waits for interaction before starting 3D. Reduced motion and data saving also suppress decorative background loading. The mobile image cap at 600 CSS pixels keeps high-density phones on the smaller scenery variants. The hero remains visible without the 3D model.
+
+Local checks used Chromium with WebGL disabled at 320×640, 390×844 (2×), 844×390 and 1440×900. Verify keyboard skip navigation, menu dismissal with Escape, focus after lazy project navigation, terminal focus restoration, and layout overflow. These checks do not establish full WCAG conformance.
+
+### Search and measurement
+
+Both HTML entry points include static metadata. The canonical origin comes from README.md. If hosting changes, update both HTML files, static/robots.txt, static/sitemap.xml, static/analytics.js and tests/metadata.test.mjs together. The JPEG preview is 1200×630.
+
+The analytics loader requests Vercel Web Analytics on the production origin only for the portfolio and recruiter pages. It skips Do Not Track and Global Privacy Control and normalizes page URLs before sending. No custom form or terminal events are configured. The hosting project must have Web Analytics enabled. Check the production script response and page views in the project dashboard after deployment. Local tests exercise the loader with a stub, without sending live analytics.
+
+Run `npm run build`, `npm run lint` and `node --test tests/*.test.mjs`.

@@ -17,10 +17,23 @@ export default function Navbar() {
     gauge.current.firstElementChild.textContent = String(meters).padStart(4,'0') + ' m'
   }), [])
 
+  useEffect(() => {
+    if (!open) return
+    const closeOutside = event => {
+      if (!header.current.contains(event.target)) setOpen(false)
+    }
+    document.addEventListener('pointerdown', closeOutside)
+    document.addEventListener('focusin', closeOutside)
+    return () => {
+      document.removeEventListener('pointerdown', closeOutside)
+      document.removeEventListener('focusin', closeOutside)
+    }
+  }, [open])
+
   return <>
     <header ref={header} className={'expedition' + (open ? ' expanded' : '')}
       onKeyDown={event => {
-        if (event.key === 'Escape') {
+        if (open && event.key === 'Escape') {
           setOpen(false)
           toggle.current.focus()
         }
