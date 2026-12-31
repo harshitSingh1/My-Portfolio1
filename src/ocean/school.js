@@ -29,7 +29,7 @@ export function steer(f, school, food, width, height, time, dt, lane) {
     dy = (target.y - f.y) / Math.max(nearest,1)
   }
   for (const other of school) {
-    if (other === f) continue
+    if (other === f || other.diedAt != null) continue
     const x = f.x - other.x, y = f.y - other.y
     const d = Math.hypot(x,y)
     if (d < 36) {
@@ -58,14 +58,14 @@ export const fishColors = [
 export const foodColors = ['#ffca59','#fa548a','#4beeff','#9bff60','#cb88ff','#ff744a']
 
 export function warningDelay(random = Math.random) {
-  return 7000 + random() * 3000
+  return 10000 + random() * 2000
 }
 
-// Fire one bubble at a time. Misses pass beside the target.
+// Fire one bolt at a time. Misses pass beside the target.
 export function fire(pip, candidates, now, random = Math.random) {
   const target = candidates.find(f => {
     const distance = Math.hypot(f.x-pip.x,f.y-pip.y)
-    return distance <= pip.range && distance > pip.hull && !(f.fleeUntil > now)
+    return f.diedAt == null && distance <= pip.range && distance > pip.hull && !(f.fleeUntil > now)
   })
   if (!target) return null
   const angle = Math.atan2(target.y-pip.y,target.x-pip.x)
@@ -77,4 +77,29 @@ export function fire(pip, candidates, now, random = Math.random) {
     missX:hit ? 0 : -42*Math.sin(angle),
     missY:hit ? 0 : 42*Math.cos(angle),
   }
+}
+
+export const flight = 155
+
+export function strike(fish, shot, now) {
+  if (!shot.hit || fish.diedAt != null) return
+  fish.hits = (fish.hits ?? 0) + 1
+  if (fish.hits === 3) {
+    fish.diedAt = now
+    return
+  }
+  fish.fleeUntil = now + 225
+  fish.sourceX = shot.x
+  fish.sourceY = shot.y
+}
+
+// Both timers start at the lethal impact. Keep the original fish and palette.
+export function respawn(fish, now, width, height, waterline, random = Math.random) {
+  if (fish.diedAt == null || now - fish.diedAt < 7000) return false
+  const left = random() < .5
+  Object.assign(fish, {
+    x:left ? 18 : width-18, y:waterline + (height-waterline)*(.2+.6*random()),
+    speed:fish.cruise, angle:left ? 0 : Math.PI, alpha:0, hits:0, diedAt:null, fleeUntil:0,
+  })
+  return true
 }

@@ -1,4 +1,4 @@
-import { fire, warningDelay } from './school'
+import { fire, flight, strike, warningDelay } from './school'
 
 function drawBubble(ctx, x, y, radius, color) {
   ctx.beginPath()
@@ -10,41 +10,70 @@ function drawBubble(ctx, x, y, radius, color) {
 function animateShot(ctx, shot, now) {
   const elapsed = now-shot.start
   const fish = shot.target
-  if (elapsed < 250) {
-    const t = elapsed/250
-    const x = shot.x+(fish.x+shot.missX-shot.x)*t
-    const y = shot.y+(fish.y+shot.missY-shot.y)*t
-    const trail = ctx.createLinearGradient(shot.x,shot.y,x,y)
-    trail.addColorStop(0,'#86faff11')
-    trail.addColorStop(1,'#96faff')
+  if (elapsed < flight) {
+    const t = elapsed/flight
+    const dx = fish.x+shot.missX-shot.x
+    const dy = fish.y+shot.missY-shot.y
+    ctx.translate(shot.x,shot.y)
+    ctx.rotate(Math.atan2(dy,dx))
+    const x = Math.hypot(dx,dy)*t
+    ctx.lineCap = 'round'
+    ctx.shadowColor = '#22ebff'
+    ctx.shadowBlur = 9
+    if (elapsed < 70) drawBubble(ctx,0,0,6+t*18,'#fff7bb')
+    const trail = ctx.createLinearGradient(x-48,0,x,0)
+    trail.addColorStop(0,'#02bfff00')
+    trail.addColorStop(1,'#25faff')
     ctx.strokeStyle = trail
-    ctx.lineWidth = 2
+    ctx.lineWidth = 6
     ctx.beginPath()
-    ctx.moveTo(shot.x,shot.y)
-    ctx.lineTo(x,y)
+    ctx.moveTo(Math.max(0,x-48),0)
+    ctx.lineTo(x,0)
     ctx.stroke()
-    drawBubble(ctx,x,y,5,'#edffff')
+    ctx.fillStyle = '#fffce3'
+    ctx.beginPath()
+    ctx.ellipse(x,0,8,2.5,0,0,Math.PI*2)
+    ctx.fill()
     return true
   }
   if (!shot.impact) {
     shot.impact = {x:fish.x+shot.missX,y:fish.y+shot.missY}
-    if (shot.hit) {
-      fish.fleeUntil = now+720
-      fish.sourceX = shot.x
-      fish.sourceY = shot.y
-    }
+    strike(fish,shot,now)
   }
-  const progress = (elapsed-250)/440
+  const progress = (elapsed-flight)/255
   if (progress >= 1) return false
   ctx.globalAlpha = 1-progress
   const {x,y} = shot.impact
-  drawBubble(ctx,x,y,5+progress*20,shot.hit ? '#ffcb83' : '#adeaff')
+  drawBubble(ctx,x,y,5+progress*20,shot.hit ? fish.color : '#adeaff')
   if (shot.hit) {
-    for (let i=0;i<7;i++) {
-      drawBubble(ctx,x+Math.cos(i*2.4)*32*progress,y+Math.sin(i*2.4)*32*progress,2+i%3,'#ccffff')
+    ctx.fillStyle = fish.color
+    for (let i=0;i<8;i++) {
+      const angle = i*Math.PI/4
+      ctx.fillRect(x+Math.cos(angle)*25*progress,y+Math.sin(angle)*25*progress,3,3)
     }
   }
   return true
+}
+
+export function splash(ctx, fish, now) {
+  const t = (now-fish.diedAt)/3000
+  if (t >= 1) return
+  ctx.save()
+  ctx.globalAlpha = 1-t
+  ctx.fillStyle = fish.color
+  ctx.strokeStyle = '#ffffff99'
+  const radius = 1-Math.exp(-10*t)
+  for (let i=0;i<22;i++) {
+    const angle = i*2.4+fish.phase
+    const spread = (16+i%6*7)*radius
+    const x = fish.x+Math.cos(angle)*spread
+    const y = fish.y+Math.sin(angle)*spread-48*t
+    ctx.beginPath()
+    ctx.ellipse(x,y,(2+i%4)*(1-t),1.5*(1-t),angle,0,Math.PI*2)
+    ctx.fill()
+    if (i%4===0) ctx.stroke()
+  }
+  ctx.restore()
 }
 
 function speak(ctx, fish, words, width, waterline, margins) {
@@ -89,25 +118,31 @@ export function fishEffects() {
     const node = document.querySelector('.pip-position')
     const bounds = node?.getBoundingClientRect()
     const active = bounds && getComputedStyle(node).visibility !== 'hidden'
-    const visible = school.filter(f => f.alpha > .65 && f.x>10 && f.x<width-10 && f.y>waterline+10 && f.y<innerHeight-10)
+    const visible = school.filter(f => f.diedAt == null && f.alpha > .65 && f.x>10 && f.x<width-10 && f.y>waterline+10 && f.y<innerHeight-10)
     const avoid = [...margins]
     ctx.save()
     if (active) {
       const pip = {
         x:bounds.left+bounds.width/2, y:bounds.top+bounds.height/2,
-        hull:bounds.width*.32, range:bounds.width*.32+Math.min(155,width*.24),
+        hull:bounds.width*.32, range:bounds.width*.32+Math.min(195,width*.30),
       }
       avoid.push({left:pip.x-pip.hull,right:pip.x+pip.hull,top:pip.y-pip.hull,bottom:pip.y+pip.hull})
       if (now >= nextShot && !shot) {
         shot = fire(pip,visible,now)
-        if (shot) nextShot = now+1750
+        if (shot) {
+          nextShot = now+620
+          node.dispatchEvent(new CustomEvent('pip-fire', {bubbles:true,
+            detail:{x:shot.target.x+shot.missX,y:shot.target.y+shot.missY}}))
+        }
       }
       if (shot) {
         ctx.save()
         ctx.setLineDash([3,10])
         drawBubble(ctx,pip.x,pip.y,pip.range,'#9efff54d')
         ctx.restore()
+        ctx.save()
         if (!animateShot(ctx,shot,now)) shot = null
+        ctx.restore()
       }
     } else {
       shot = null
@@ -127,6 +162,7 @@ export function fishEffects() {
     ctx.save()
     let count = 0
     for (const f of visible) {
+      if (f.diedAt != null) continue
       if (speak(ctx,f,talk.words[count],width,waterline,avoid)) count++
       if (count===2) break
     }

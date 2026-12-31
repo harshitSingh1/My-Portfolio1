@@ -33,13 +33,46 @@ export default function Companion({ paused, setPaused }) {
     if (hidden) return
     const node = station.current
     const portrait = matchMedia('(max-aspect-ratio:11/10)')
+    let recoil
+    function aim(target) {
+      const motion = state.current
+      motion.aim = null
+      const image = trigger.current.querySelector('img')
+      if (motion.still || !target || !node.classList.contains('docked')) {
+        image.style.transform = ''
+        return
+      }
+      const rect = trigger.current.getBoundingClientRect()
+      const dx = target.x-rect.left-rect.width/2
+      const dy = target.y-rect.top-rect.height/2
+      const distance = Math.hypot(dx,dy)
+      if (distance < 5) return
+      motion.aim = {x:dx/distance,y:dy/distance}
+      // Keep the fallback upright when the cursor crosses the bow.
+      const flip = dx > 0 ? -1 : 1
+      image.style.transform = 'rotate('+Math.atan2(-dy*flip,-dx*flip)+'rad) scaleX('+flip+')'
+    }
     const point = event => {
-      if (state.current.still || state.current.dive === 1) return
+      if (state.current.still) return
       if (event.pointerType !== 'mouse' && !trigger.current?.contains(event.target)) return
+      state.current.pointer = {x:event.clientX,y:event.clientY}
       state.current.x = event.clientX / innerWidth * 2 - 1
       state.current.y = event.clientY / innerHeight * 2 - 1
+      if (!recoil) aim(state.current.pointer)
       model.current?.wake()
     }
+    const fire = event => {
+      if (!node.classList.contains('docked') || state.current.still) return
+      clearTimeout(recoil)
+      aim(event.detail)
+      model.current?.wake()
+      recoil = setTimeout(() => {
+        recoil = null
+        aim(state.current.pointer)
+        model.current?.wake()
+      }, 205)
+    }
+    node.addEventListener('pip-fire',fire)
     const dismiss = event => {
       if (event.key === 'Escape' && open) {
         setOpen(false)
@@ -56,12 +89,15 @@ export default function Companion({ paused, setPaused }) {
       node.style.setProperty('--travel',t)
       node.classList.toggle('docked',t>.98)
       setZone(zones.findIndex(([key]) => key === id))
-      if (moved) model.current?.wake()
+      if (!recoil) aim(motion.pointer)
+      if (moved || motion.aim) model.current?.wake()
     })
     window.addEventListener('pointermove',point)
     document.addEventListener('pointerdown',dismiss)
     document.addEventListener('keydown',dismiss)
     return () => {
+      clearTimeout(recoil)
+      node.removeEventListener('pip-fire',fire)
       unsubscribe()
       window.removeEventListener('pointermove',point)
       document.removeEventListener('pointerdown',dismiss)

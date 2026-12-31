@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
-import { fishColors, foodColors, steer } from '../ocean/school'
+import { fishColors, foodColors, respawn, steer } from '../ocean/school'
 
-import { fishEffects } from '../ocean/fishEffects'
+import { fishEffects, splash } from '../ocean/fishEffects'
 
 function paint(ctx, f, time) {
   const beat = Math.sin(time * .016 + f.phase) * (2 + f.speed / 60)
@@ -118,6 +118,16 @@ export default function SmallFishSwarm() {
         ctx.stroke()
       }
       for (const f of school) {
+        if (f.diedAt != null && !respawn(f,now,width,height,waterline)) {
+          const age = now-f.diedAt
+          splash(ctx,f,now)
+          if (age < 3000) {
+            ctx.globalAlpha = f.alpha*(1-age/3000)
+            paint(ctx,{...f,y:f.y+age*.012,angle:f.angle+Math.min(1,age/480)*Math.PI}, f.diedAt)
+            ctx.globalAlpha = 1
+          }
+          continue
+        }
         steer(f,school,food,width,height,now,dt,lane)
         const nearContent = margins.some(r => f.x > r.left-12 && f.x < r.right+12 && f.y > r.top-10 && f.y < r.bottom+10)
         const opacity = f.y < waterline ? 0 : nearContent ? .12 : .96

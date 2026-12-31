@@ -40,4 +40,4 @@ The recruiter page and the downloadable PDF are maintained separately. The publi
 
 [Feeding prompts](idle1440.webp) · [PIP warning](warn1440.webp) · [Mobile school](idle390.webp)
 
-After three seconds without pointer movement, one or two fish ask for food. Moving the pointer dismisses the prompt. While PIP is visible the school warns about the submarine every seven to ten seconds. A dashed ring marks its firing radius during a shot. Each shot has a 60% chance to hit. A hit sends the fish darting away briefly.
+After three seconds without pointer movement, one or two fish ask for food. Moving the pointer dismisses the prompt. While PIP is visible the school warns about the submarine every ten to twelve seconds. A dashed ring marks its firing radius during a shot. Each shot has a 60% chance to hit. The third hit releases a splash in the fish’s color. It fades for three seconds and respawns seven seconds after impact.

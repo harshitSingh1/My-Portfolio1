@@ -109,6 +109,11 @@ export function mountSub(canvas, context, state) {
     body.rotation.y = onDemand ? yaw : MathUtils.damp(body.rotation.y,yaw,6,dt)
     body.rotation.x = .1 + (still ? 0 : y*.22 + bob*.05 + .24*Math.sin(dive*Math.PI))
     body.rotation.z = still ? 0 : -.07*bob
+    if (state.aim && !still) {
+      // Project the +Z bow along the screen-space bearing, keeping the eyes visible.
+      const {x:ax,y:ay} = state.aim
+      body.rotation.set(Math.atan2(ay,Math.hypot(ax,.55)),Math.atan2(ax,.55),0,'YXZ')
+    }
     body.position.y = bob*.058
     eyes.forEach(eye => { eye.scale.y = !idle && time%4.8>4.65 ? .014 : .129 })
     rotors.forEach((rotor,i) => {rotor.rotation.z = time*(i ? 1 : -1)*6})
