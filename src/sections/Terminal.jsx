@@ -44,7 +44,7 @@ export default function Terminal() {
   return <div className="console-body">
     <div className="log-label">Dive console · Harshit Singh</div>
     <div className="quick-commands">
-      {['help','intro','projects','skills','achievements','certificates','contact','clear'].map(c =>
+      {['help','intro','projects','skills','achievements','certificates','contact','resume','clear'].map(c =>
         <button key={c} onClick={() => run(c)}>{c}</button>)}
     </div>
     <div ref={log} role="log" aria-label="Command output" tabIndex={0} className="console-log">

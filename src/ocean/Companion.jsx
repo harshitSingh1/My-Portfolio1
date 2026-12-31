@@ -1,3 +1,4 @@
+import { echoes, scan } from './sonar'
 import { useEffect, useRef, useState } from 'react'
 import { subscribeDepth, zones } from './depth'
 import poster from '../assets/pip.webp'
@@ -8,6 +9,8 @@ export default function Companion({ paused, setPaused }) {
   const trigger = useRef(null)
   const [open,setOpen] = useState(false)
   const [zone,setZone] = useState(0)
+  const [log,setLog] = useState({found:[],pulse:0})
+  const locationId = zones[zone][0]
   const [hidden,setHidden] = useState(false)
   const [requested,setRequested] = useState(false)
   const state = useRef({dive:0,progress:0,x:0,y:0,still:false,inspect:false})
@@ -111,6 +114,7 @@ export default function Companion({ paused, setPaused }) {
     [zones[zone+1][0], 'Dive to ' + zones[zone+1][0]]
   return <div ref={station} className="pip-station">
     <div className="pip-position">
+      {open && !paused && log.pulse > 0 && <i aria-hidden="true" className="sonar-ring" key={log.pulse}/>}
       <button className="pip" ref={trigger} aria-label="PIP dive guide" aria-expanded={open}
         onClick={() => {
           if (!model.current) setRequested(true)
@@ -130,6 +134,11 @@ export default function Companion({ paused, setPaused }) {
         'Follow the glow to Harshit’s achievements.',
         'Have a project in mind? Send Harshit a message.',
         'We’ve reached the seabed. Thanks for diving with me.'][zone]}</p>
+      <button className="ping" onClick={() => setLog(prev => scan(prev,locationId))}>◎ Scan zone · {log.found.length}/{zones.length}</button>
+      <div role="status" className="echo">
+        {log.id === locationId && <p key={log.pulse}>{echoes[locationId]}</p>}
+        {log.found.length === zones.length && <strong>✦ Master diver · All signals recovered</strong>}
+      </div>
       <a href={'#'+next} onClick={() => setOpen(false)}>{label} {next==='home'?'↑':'↓'}</a>
       <button onClick={() => setPaused(!paused)}>{paused?'Resume':'Pause'} motion</button>
       <button onClick={() => {setOpen(false);setHidden(true)}}>Hide PIP</button>

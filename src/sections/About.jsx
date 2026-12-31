@@ -18,6 +18,7 @@ export default function About({ id, openTerminal }) {
       </details>
       <div className="sunlight-links">
         <button onClick={openTerminal}><TerminalSquare size={18}/> Open terminal</button>
+        <a href="./Harshit-Singh-Resume.pdf" download>Résumé ↓</a>
         <a href="#skills">Explore my skills <ArrowDown size={16}/></a>
       </div>
     </div>

@@ -28,6 +28,7 @@ export default function Navbar() {
       <a href="#home" className="signature" onClick={() => setOpen(false)}>
         <img src={wave} width="34" height="34" alt="" /> Harshit Singh
       </a>
+      <a className="recruit-link" href="./recruiter.html">Recruiter mode</a>
       <button ref={toggle} aria-label="Toggle navigation" aria-expanded={open}
         aria-controls="dive-links" onClick={() => setOpen(!open)}>
         {open ? <X /> : <Menu />}

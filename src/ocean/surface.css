@@ -150,3 +150,30 @@
 @media(max-height:460px) {
   .pip-panel {bottom:10px;right:10px}
 }
+
+.recruit-link {font-size:.84rem;font-weight:700;color:#a9fff1;border:1px solid #a9fff177;border-radius:2rem;padding:.6rem .95rem;background:#03233ab8;white-space:nowrap}
+.recruit-link:hover,.recruit-link:focus-visible {background:#a9fff1;color:#03233a}
+@media (min-width:901px) and (max-width:1170px) {
+  .expedition {padding-inline:2vw}
+  .expedition nav {gap:1.2vw;font-size:.79rem}
+  .expedition nav a:last-child {padding-inline:.8rem}
+  .signature {font-size:1.05rem;gap:.4rem}
+}
+@media (max-width:900px) {
+  .recruit-link {margin-left:auto;margin-right:.4rem}
+}
+@media (max-width:410px) {
+  .signature {font-size:1rem;gap:.35rem}
+  .signature img {width:24px}
+  .recruit-link {font-size:.73rem;padding:.6rem}
+  .expedition {padding-inline:3vw}
+}
+.pip-panel .ping {display:block;color:#b7fff6;border:1px solid #54e2dd88;border-radius:2rem;background:#0a3948;padding:.7rem 1rem;font-weight:700}
+.echo {color:#ffe3a5}
+.echo p {color:#d0fff6;border-left:2px solid #7feae1;padding-left:.65rem}
+@media (prefers-reduced-motion:no-preference) {
+  [data-paused=false] .sonar-ring {position:absolute;pointer-events:none;inset:50% auto auto 50%;width:5rem;aspect-ratio:1;transform:translate(-50%,-50%)}
+  .sonar-ring:before,.sonar-ring:after {content:"";position:absolute;inset:0;border:1px solid #99fff2;border-radius:50%;box-shadow:0 0 8px #60ffe455;animation:sonar-sweep 1.45s ease-out both}
+  .sonar-ring:after {animation-delay:.28s}
+}
+@keyframes sonar-sweep {from {opacity:.95;transform:scale(.45)} to {opacity:0;transform:scale(7)}}

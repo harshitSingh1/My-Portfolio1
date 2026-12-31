@@ -23,3 +23,11 @@ For a cold-load check, confirm that neither city nor jellyfish artwork is reques
 Visit `#achievements` at 2,500 m. Select each creature by mouse, touch or keyboard to explore awards, coding milestones and credentials. The terminal and this section use the same credentials list.
 
 Visit `#contact` at 4,000 m. Without EmailJS configuration, the form prepares a draft that the visitor sends from their email app. With all three Vite EmailJS settings present, test with intercepted requests. Reject a request and check that the draft survives. Accept a retry and check that the confirmation appears. Never use real credentials for mocked tests.
+
+## Recruiter mode and sonar
+
+[Recruiter page](recruiter1440.webp) · [PIP sonar](sonar1440.webp)
+
+Visit `/recruiter.html` directly with JavaScript disabled. Check email, phone, project links and Download résumé. The recruiter page doubles as the print source. After updating it, print to A4 PDF in Chromium at 100% with headers and footers disabled and save as `static/Harshit-Singh-Resume.pdf`. Check page count, text extraction and link destinations before committing both files.
+
+Open PIP and select Scan zone. Repeated scans replay the signal and count once per zone. Scan all seven zones in one page session for the master diver badge. The surface and observatory reveal terminal clues. Check keyboard operation, reduced motion and Pause motion. No audio, storage or network access is required for a ping.

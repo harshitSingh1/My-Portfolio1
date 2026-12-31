@@ -18,12 +18,15 @@ const info = {
   projects: [...projects.map((p,i) => (i+1)+'. '+p.title+' · '+p.summary), 'Try “view project 1”.'],
   contact: ['sharshitsingh007@gmail.com', '+91 6394441778'],
 }
-export const commands = ['help', ...Object.keys(info), 'skills', 'view project ', 'view cert ', 'clear']
+export const commands = ['help', 'resume', ...Object.keys(info), 'skills', 'view project ', 'view cert ', 'clear']
 
 export function respond(raw) {
   const command = raw.trim().toLowerCase().replace(/\s+/g, ' ')
+  if (command === 'resume' || command === 'résumé') return {lines:['Harshit Singh · Software Engineer'],links:[['Recruiter mode','./recruiter.html'],['Résumé PDF','./Harshit-Singh-Resume.pdf']]}
+  if (command === 'nautilus') return {lines:['Hidden log 01 · Nautilus','PIP found a spiral shell. Inside is a tiny note. Try “abyss”.']}
+  if (command === 'abyss') return {lines:['Hidden log 02 · 4,000 m','A bottle rises from the seabed. The message inside reads “What would you build if you could breathe underwater?”'],links:[['Send an answer','#contact']]}
   if (command === 'clear') return null
-  if (command === 'help') return {lines:['Available commands:', 'intro · projects · skills · achievements · certificates · contact · clear', 'view project <number> · view cert <number>', '↑ ↓ history · Tab completes a unique command · Esc closes']}
+  if (command === 'help') return {lines:['Available commands:', 'intro · projects · skills · achievements · certificates · contact · resume · clear', 'view project <number> · view cert <number>', '↑ ↓ history · Tab completes a unique command · Esc closes']}
   if (command === 'achievements') return {lines:info.achievements,links:[['Explore achievements','#achievements']]}
   if (Object.hasOwn(info,command)) return {lines:info[command], links:command === 'contact' ? socials : []}
   if (command === 'skills') return {lines:[...new Set(projects.flatMap(p => p.technologies))],links:[['Explore the reef','#skills']]}
