@@ -25,7 +25,14 @@ const widths = {
   'plant2.gif': 200, 'plants3.png': 300, 'treasure.gif': 160,
   'crab1.gif': 160, 'starfish1.gif': 140, 'fish1.gif': 200, 'octopus.png': 240,
 }
-for (const [file, width] of Object.entries(widths)) await encode('src/assets/images/' + file, width)
+for (const [file, width] of Object.entries(widths)) {
+  const source = 'src/assets/images/' + file
+  await encode(source, width)
+  if (file.endsWith('.gif')) {
+    await sharp(source, {pages:1}).resize({width,withoutEnlargement:true}).webp()
+      .toFile(output+'/'+basename(file,'.gif')+'-still.webp')
+  }
+}
 
 // Ship the licenses with the two self-hosted font subsets.
 await mkdir('static/licenses', { recursive: true })

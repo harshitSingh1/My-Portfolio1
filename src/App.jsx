@@ -10,32 +10,6 @@ import Hero from './sections/Hero'
 import About from './sections/About'
 const Terminal = lazy(() => import('./sections/Terminal'))
 const Depths = lazy(() => import('./sections/Depths'))
-const Ocean = lazy(() => import('./components'))
-
-function Background() {
-  const [ready, setReady] = useState(false)
-  useEffect(() => {
-    if (!('IntersectionObserver' in window)) {
-      setReady(true)
-      return
-    }
-    const sentinel = document.getElementById('about')
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting || entry.boundingClientRect.top < 0) {
-        setReady(true)
-        observer.disconnect()
-      }
-    }, { rootMargin: '0px 0px -10% 0px' })
-    observer.observe(sentinel)
-    return () => observer.disconnect()
-  }, [])
-  return ready && (
-    <Recovery fallback={null}>
-      <Suspense fallback={null}><Ocean paused={false} /></Suspense>
-    </Recovery>
-  )
-}
-
 function DeferredSections() {
   const marker = useRef(null)
   const [ready, setReady] = useState(false)
@@ -77,14 +51,6 @@ function DeferredSections() {
 
 export default function App() {
   const dialog = useRef(null)
-  const [lightweight, setLightweight] = useState(true)
-  useEffect(() => {
-    const media = matchMedia('(max-width: 900px), (prefers-reduced-motion: reduce)')
-    const sync = () => setLightweight(media.matches || Boolean(navigator.connection?.saveData))
-    sync()
-    media.addEventListener('change', sync)
-    return () => media.removeEventListener('change', sync)
-  }, [])
   const [started, setStarted] = useState(false)
   function openTerminal() {
     setStarted(true)
@@ -107,7 +73,6 @@ export default function App() {
         <Crossing paused={paused} />
         <Companion paused={paused} setPaused={setPaused} />
       </Recovery>
-      {!paused && !lightweight && <Background />}
       <main id="main" tabIndex={-1} className="relative z-10">
         <Hero id="home" paused={paused} setPaused={setPaused} />
         <About id="about" openTerminal={openTerminal} />

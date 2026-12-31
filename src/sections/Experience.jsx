@@ -15,7 +15,7 @@ const milestones = [
 export default function Experience({ id }) {
   return <section tabIndex={-1} id={id} className="twilight" aria-labelledby="experience-title">
     <header>
-      <SceneArt small={small} large={large} />
+      <SceneArt zone={id} small={small} large={large} />
       <p className="log-label">03 / Twilight zone · 500 m</p>
       <h2 id="experience-title">My <em>experience.</em></h2>
       <a href="#projects">Dive into projects ↓</a>

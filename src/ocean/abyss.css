@@ -81,3 +81,65 @@
   .contact-cards>*>svg {position:absolute;left:1.15rem;top:1.25rem}
   .social-strip div {gap:.5rem}
 }
+
+/* The three specimens sit in open water above the score labels. */
+.glow {background:linear-gradient(#020b1c,#010715 42%,#000);padding-bottom:4rem}
+.glow h2 {margin-bottom:.22em}
+.glow .medals {max-width:950px;gap:0}
+.glow .medals button,.glow .medals button:is(:hover,[aria-pressed=true]) {
+  background:transparent;backdrop-filter:none;border:none;box-shadow:none;padding:0 0 1rem;
+  grid-template-columns:auto auto;justify-content:center;align-items:center;gap:.3rem .65rem;
+  display:flex;flex-wrap:wrap;align-content:flex-start;min-width:0
+}
+.specimen {width:100%;display:block;aspect-ratio:1/1.24;position:relative;overflow:hidden;mix-blend-mode:screen;mask-image:radial-gradient(ellipse 51% 53%,black 78%,transparent)}
+.specimen img {position:absolute;max-width:none;width:300%;height:auto;top:-8%;transition:filter .4s}
+.medals button:is(:hover,[aria-pressed=true]) img {filter:brightness(1.17) saturate(1.14)}
+.glow .medal {width:34px;flex:none}
+.glow .medal:after {inset:-4px}
+.glow .medals strong {font-size:clamp(1.6rem,3vw,3rem);margin:0}
+.award-label {width:100%;color:#e3efff}
+.glow .award-log {background:linear-gradient(115deg,#08182df5,#070f21e6);border-color:color-mix(in srgb,var(--tint) 37%,transparent);padding:1.4rem 2rem}
+#glow-record li {border-top:none;border-left:2px solid var(--tint);padding:.15rem .8rem}
+@media(prefers-reduced-motion:no-preference) {
+  .medals .specimen {animation:specimen-drift 6s ease-in-out calc(-2s * var(--order)) infinite}
+  @keyframes specimen-drift {50% {translate:0 -8px;scale:.965}}
+}
+@media(max-width:720px){
+  .glow .medal {display:none}
+  .glow .award-log {padding:1rem}
+  .glow .medals button {min-height:unset}
+}
+.station {background:#000;padding-bottom:clamp(145px,15vw,320px)}
+.seabed {position:absolute;inset:auto 0 0;height:15vw;pointer-events:none;z-index:-1}
+.seabed img {position:absolute;max-height:100%;object-fit:contain;object-position:bottom;transform-origin:bottom center;animation:kelp 6s ease-in-out infinite alternate}
+@keyframes kelp {from{rotate:-2deg}to{rotate:2deg}}
+.station .contact-cards>* {--edge:#ff648f;--wash:#402039;border:2px solid var(--edge);background:linear-gradient(120deg,color-mix(in srgb,var(--wash),#fff 5%),var(--wash));box-shadow:0 8px 24px #0004;padding:clamp(1rem,1.5vw,1.55rem)}
+.station .contact-cards>:nth-child(2){--edge:#0fd2a5;--wash:#073536}
+.station .contact-cards>:nth-child(3){--edge:#33bcfd;--wash:#0e364d}
+.station .contact-cards>:nth-child(4){--edge:#ffe36c;--wash:#403d2b}
+.station .contact-cards .social-strip {--edge:#7967fe;--wash:#241c49;background:linear-gradient(110deg,#162d50,#2a1948)}
+.station .contact-cards>*>svg {color:white;stroke-width:2.3}
+.station .contact-cards h3 {font:700 1.3rem var(--font-display)}
+.station .contact-cards span {color:#f6f9ff;overflow-wrap:normal}
+.station .contact-cards a:first-child span {font-size:clamp(.8rem,.97vw,.94rem)}
+.social-strip a {background:#ffffff19;width:48px;height:48px;color:#c9a5ff}
+.social-strip a:nth-child(2){color:#71bcff}
+.social-strip a:nth-child(3){color:#41edb3}
+.social-strip a:last-child{color:#42c5ff}
+.social-strip a:hover {color:#071329;background:#fff}
+.station .transmitter {background:#030c19ed;border-color:#16294e;box-shadow:0 0 35px #035b842b;border-radius:1rem}
+.transmitter label {position:relative}
+.transmitter label svg {position:absolute;right:1rem;top:2.65rem;width:17px;height:17px;color:#92bff2;pointer-events:none}
+.transmitter input,.transmitter textarea {background:#0b193a;border-color:#213c76;padding-right:2.8rem}
+.transmitter button {background:linear-gradient(100deg,#ac48ff,#7621c4,#aa43fc);color:#fff;border-radius:.75rem}
+.transmitter button:hover {background:#7621c4}
+.station footer {margin-bottom:1rem}
+@media(max-width:720px) {
+  .seabed {width:160%;height:24vw;left:-28%}
+  .contact-cards .social-strip a {width:44px;height:44px}
+}
+@media(max-width:530px){.station .contact-cards>*:not(.social-strip) {padding-left:4rem}}
+
+.station .contact-cards>* {min-width:0}
+@media (prefers-reduced-motion:reduce){.seabed img {animation:none!important}}
+@media(max-width:360px){.station .contact-cards>*:not(.social-strip) {padding-right:.5rem}.social-strip div {gap:.25rem}}

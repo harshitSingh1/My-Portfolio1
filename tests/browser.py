@@ -97,8 +97,8 @@ def check_page(browser, url, width, height, output):
         get('.city-index button').last.click()
         expect(get('.archive h3')).to_have_text('CodeMentor AI')
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
-        if width <= 900:
-            assert not any(f.name.startswith('components-') for f in files)
+        expect(get('#projects .swimmer')).to_have_count(2)
+        expect(get('.medals .specimen img')).to_have_count(3)
         get('.medals button').nth(1).click()
         expect(get('#glow-record')).to_contain_text('DevTrack')
         get('[aria-label="Next achievement category"]').click()
@@ -120,6 +120,9 @@ def check_page(browser, url, width, height, output):
         get('a[href="#contact-name"]').click()
         expect(get('#contact-name')).to_be_focused()
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+        get('.seabed').scroll_into_view_if_needed()
+        page.wait_for_function("Array.from(document.querySelectorAll('.seabed img')).every(img=>img.naturalWidth>0)")
+        expect(get('#contact .swimmer')).to_have_count(3)
         capture('contact')
         assert not errors, errors
     except Exception:

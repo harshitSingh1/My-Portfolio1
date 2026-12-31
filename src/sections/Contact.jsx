@@ -1,8 +1,7 @@
-import { Mail, Phone, MapPin, Send, Github, Linkedin, BookOpen, Twitter, ArrowUp, CheckCircle2 } from 'lucide-react'
+import { Mail, Phone, MapPin, Send, Github, Linkedin, BookOpen, Twitter, User, ArrowUp, CheckCircle2 } from 'lucide-react'
 import { useRef, useState } from 'react'
-import SceneArt from '../ocean/SceneArt'
-import small from '../assets/station840.webp'
-import large from '../assets/station1672.webp'
+import MarineLife from '../components'
+import Seabed from '../components/Seabed'
 import { socials } from '../data/commands'
 
 const service = import.meta.env.VITE_EMAILJS_SERVICE_ID
@@ -66,14 +65,15 @@ export default function Contact({ id }) {
   };
 
   return <section tabIndex={-1} id={id} className="station" aria-labelledby="contact-title">
-    <SceneArt small={small} large={large} />
+    <MarineLife zone={id}/>
+    <Seabed/>
     <header>
-      <p className="log-label">06 / Deep sea observatory · 4,000 m</p>
+      <p className="log-label">06 / Ocean floor · 4,000 m</p>
       <h2 id="contact-title">Let’s <em>Connect</em></h2>
     </header>
     <div className="connect-grid">
       <div className="contact-cards">
-        <a href={'mailto:'+inbox}><Mail/><h3>Email</h3><span>{inbox}</span></a>
+        <a href={'mailto:'+inbox}><Mail/><h3>Email</h3><span>sharshitsingh007<wbr/>@gmail.com</span></a>
         <a href="tel:+916394441778"><Phone/><h3>Phone</h3><span>+91 63944 41778</span></a>
         <div><MapPin/><h3>Location</h3><span>Greater Noida, Uttar Pradesh, India</span></div>
         <a href="#contact-name" onClick={e=>{
@@ -92,15 +92,15 @@ export default function Contact({ id }) {
         <button onClick={() => setIsSubmitted(false)}>Write another message</button>
       </div> :
         <form onSubmit={handleSubmit} aria-busy={sending}>
-          <label>Your name
+          <label>Your name <User/>
             <input id="contact-name" placeholder="Your full name" name="name" autoComplete="name" maxLength={100} required disabled={sending}
               value={formData.name} onChange={handleChange} />
           </label>
-          <label>Email address
+          <label>Email address <Mail/>
             <input placeholder="you@example.com" name="email" type="email" autoComplete="email" maxLength={254} required disabled={sending}
               value={formData.email} onChange={handleChange} />
           </label>
-          <label>Message
+          <label>Message <Send/>
             <textarea placeholder="Tell me about your idea…" name="message" rows={4} maxLength={1500} required disabled={sending}
               value={formData.message} onChange={handleChange} />
           </label>

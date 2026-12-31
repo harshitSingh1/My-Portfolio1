@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Trophy, Code2, BadgeCheck, ArrowRight, ArrowLeft } from 'lucide-react'
-import SceneArt from '../ocean/SceneArt'
+import MarineLife from '../components'
 import { certificates } from '../data/commands'
 import small from '../assets/glow840.webp'
 import large from '../assets/glow1672.webp'
@@ -29,15 +29,19 @@ export default function Achievements({id}) {
   const group = groups[index]
   const step = delta => select(i => (i + delta + groups.length) % groups.length)
   return <section id={id} tabIndex={-1} className="glow" aria-labelledby="glow-title" style={{'--tint':group.tint}}>
-    <SceneArt small={small} large={large}/>
+    <MarineLife zone={id}/>
     <p className="log-label">05 / Bioluminescence · 2,500 m</p>
     <h2 id="glow-title">My <em>achievements.</em></h2>
     <div className="medals" role="group" aria-label="Achievement categories">
       {groups.map(({label, value, icon:Icon, tint},i) =>
         <button key={label} style={{'--tint':tint,'--order':i}} aria-pressed={index===i}
           aria-controls="glow-record" onClick={() => select(i)}>
+          <span className="specimen" aria-hidden="true">
+            <img src={small} srcSet={small+' 840w, '+large+' 1672w'} sizes="(max-width: 880px) 95vw, 850px"
+              loading="lazy" decoding="async" alt="" style={{left:(-100*i)+'%'}}/>
+          </span>
           <span className="medal"><Icon aria-hidden="true" strokeWidth={1.6}/></span>
-          <strong>{value}</strong><span>{label}</span>
+          <strong>{value}</strong><span className="award-label">{label}</span>
         </button>)}
     </div>
     <div className="award-log">

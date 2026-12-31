@@ -1,7 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+
+const MarineLife = lazy(()=>import('../components'))
 
 // Keep scenery off the initial request path. The section itself is always navigable.
-export default function SceneArt({ small, large }) {
+export default function SceneArt({ small, large, zone }) {
   const frame = useRef(null)
   const [ready, setReady] = useState(false)
   useEffect(() => {
@@ -17,8 +19,10 @@ export default function SceneArt({ small, large }) {
     observer.observe(frame.current)
     return () => observer.disconnect()
   }, [])
-  return <div className="scene-art" aria-hidden="true" ref={frame}>
+  return <><div className="scene-art" aria-hidden="true" ref={frame}>
     {ready && <picture><source media="(max-width: 600px)" srcSet={small} /><img src={large} srcSet={small+' 840w, '+large+' 1672w'} sizes="100vw"
       alt="" decoding="async" onError={e => {e.currentTarget.hidden = true}} /></picture>}
   </div>
+    {ready && zone && <Suspense fallback={null}><MarineLife zone={zone}/></Suspense>}
+  </>
 }

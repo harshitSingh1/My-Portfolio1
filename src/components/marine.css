@@ -1,0 +1,12 @@
+.marine-life {position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden;contain:paint;container-type:inline-size}
+.swimmer {position:absolute;width:min(var(--size),12vw);left:0;animation:cross-current var(--period) linear var(--offset) infinite}
+.swimmer-body {width:100%;scale:var(--facing) 1;animation:swim-stroke 4.6s ease-in-out var(--offset) infinite}
+.swimmer-body svg {width:100%;height:auto}
+.swimmer-body polygon {transform-box:fill-box;transform-origin:right center;animation:fin-beat .48s ease-in-out infinite alternate}
+.marine-life[data-active=false] * {animation-play-state:paused}
+@keyframes cross-current {from{transform:translateX(-105%)}to{transform:translateX(calc(100cqw + 5%))}}
+@keyframes swim-stroke {0%,100%{transform:translateY(-35%) rotate(0)}25%{transform:translateY(-52%) rotate(-6deg)}55%{transform:translateY(-62%) rotate(0)}80%{transform:translateY(-45%) rotate(6deg)}}
+@keyframes fin-beat {to{transform:scaleX(.56) skewY(9deg)}}
+@media(max-width:720px){.swimmer {width:min(var(--size),16vw)}.station .swimmer:first-child{top:7%!important}.station .swimmer:nth-child(2){top:87%!important}}
+@media(prefers-reduced-motion:reduce){.marine-life,.seabed img{animation:none!important}.marine-life{display:none}}
+[data-paused=true] .marine-life {display:none}
