@@ -32,3 +32,16 @@ test('unknown commands and invalid indices return help', () => {
     assert.match(respond(input).lines[0], /No match/)
   }
 })
+
+test('each showcase entry has a unique preview key and distinct source and demo destinations', () => {
+  assert.equal(new Set(projects.map(p => p.image)).size, projects.length)
+  for (const project of projects) {
+    assert.ok(project.image && project.title && project.description && project.summary)
+    assert.equal(project.links[0].text, 'Code')
+    assert.equal(new Set(project.links.map(l => l.url)).size, project.links.length)
+    for (const link of project.links) {
+      assert.ok(['Code', 'Live'].includes(link.text))
+      assert.equal(new URL(link.url).protocol, 'https:')
+    }
+  }
+})

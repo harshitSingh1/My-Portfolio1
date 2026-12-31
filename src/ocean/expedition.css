@@ -1,0 +1,63 @@
+.twilight,.ruins {color:#eff7ff;position:relative;isolation:isolate;background:#030e20}
+.twilight {display:grid;grid-template-columns:1fr 1fr;background:linear-gradient(#031324,#0a1029 50%,#030e20)}
+.twilight header,.ruins header {isolation:isolate;position:relative}
+.twilight header {position:sticky;top:0;height:100svh;padding:14svh 0 0 7vw}
+.twilight .scene-art {mix-blend-mode:screen;top:26%;height:74%;mask-image:radial-gradient(ellipse,#000 25%,transparent 71%)}
+.twilight .scene-art img {object-fit:contain}
+.twilight h2,.ruins h2 {font:500 clamp(3rem,5.5vw,6rem)/1.07 var(--font-display);letter-spacing:-.045em;margin:.18em 0}
+.twilight em {color:#c6bcff}
+.twilight a,.twilight summary {color:#cfcaff}
+.twilight a {display:inline-block;padding:.7rem 0}
+.dive-path {margin:15svh 10vw 14svh 3vw}
+.dive-path ol {border-left:1px solid #7269ae;list-style:none}
+.dive-path li {padding:0 0 clamp(3rem,8svh,7rem) 3vw;position:relative}
+.dive-path li:before {content:"";position:absolute;top:.2rem;left:-.41rem;width:.76rem;height:.76rem;border-radius:50%;background:#e3faff;box-shadow:0 0 0 6px #ae91ff35,0 0 20px 5px #896dff}
+.dive-path h3,.archive h3 {font:500 clamp(1.9rem,3vw,3.5rem)/1.15 var(--font-display);letter-spacing:-.03em;margin:.3em 0}
+.dive-path strong {color:#c7c0ff}
+.dive-path p:not(.log-label),.archive article p:not(.log-label) {line-height:1.7;color:#cfdeec;margin-top:.6rem}
+.dive-path details {padding-left:3vw}
+.twilight summary,.archive summary {cursor:pointer;padding:.8rem 0;font-weight:600}
+.ruins {padding-bottom:8rem;--gold:#ffd791;background:linear-gradient(#030e20,#032132 62%,#020d1b)}
+.ruins header {text-align:center;padding:12svh 4vw 0;min-height:clamp(350px,46svh,600px)}
+.ruins .scene-art {height:145%;mask-image:linear-gradient(transparent,#000 38%,#000 72%,transparent)}
+.ruins .scene-art img {object-position:center 53%}
+.ruins header:before {content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(#030e20,#030e20bd 50%,transparent 82%)}
+.ruins h2 {font-size:clamp(3.25rem,6vw,7rem);text-shadow:0 2px 20px #021424}
+.ruins em,.ruins .log-label,.archive summary {color:var(--gold)}
+.archive {position:relative;width:min(85%,1180px);margin:auto;border:1px solid #ffdc9766;border-radius:1.35rem;background:#031322f5;box-shadow:0 25px 65px #01091980}
+.city-index {display:grid;grid-template-columns:repeat(6,1fr);border-bottom:1px solid #ffe3a633}
+.city-index button {font-size:clamp(.8rem,1.05vw,1rem);padding:1rem .25rem;font-weight:600;border-bottom:2px solid transparent}
+.city-index span {display:block;color:var(--gold);font-size:.72rem;letter-spacing:.14em;margin-bottom:.28rem}
+.city-index button:focus-visible,.city-index button[aria-pressed=true] {background:linear-gradient(transparent,#ffd79122);color:var(--gold);border-color:currentColor}
+.archive article {display:grid;grid-template-columns:1.1fr 1fr;align-items:center;gap:4%;padding:clamp(1rem,2.4vw,2.5rem)}
+.archive article img {width:100%;aspect-ratio:16/9;object-fit:contain;background:#020917;border-radius:.65rem}
+.archive ul,.city-links {display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1rem}
+.archive li {font-size:.8rem;color:#cedfec;border:1px solid #a7d7db44;border-radius:.5rem;padding:.32rem .6rem}
+.city-links a {padding:.75rem 1.15rem;border-radius:2rem;border:1px solid var(--gold);font-size:.9rem;font-weight:bold}
+.city-links a:first-child {background:var(--gold);color:#041729}
+.city-links a:hover {text-decoration:underline}
+@media (max-width:900px) {
+  .twilight {display:block}
+  .twilight header {position:relative;height:auto;padding:6rem 6vw 13rem}
+  .twilight .scene-art {top:38%;height:67%;left:10%;width:90%}
+  .dive-path {margin:0;padding:1rem 9vw 5rem}
+  .dive-path li,.dive-path details {padding-left:1.5rem}
+  .archive {width:89%}
+  .city-index {grid-template-columns:repeat(3,1fr)}
+  .city-index button {font-size:clamp(.66rem,2.8vw,.88rem);padding:.68rem 0}
+  .archive article {grid-template-columns:1fr;gap:1.2rem}
+  .ruins header {padding-top:6rem;min-height:350px}
+  .ruins h2 {font-size:clamp(2.45rem,9vw,4rem)}
+}
+@media (prefers-reduced-motion:no-preference) {
+  .archive article {animation:surface-in .35s ease-out}
+  @supports (animation-timeline:view()) {
+    .dive-path li {animation:rise-into-view linear both;animation-timeline:view();animation-range:entry 0% entry 75%}
+    .twilight .scene-art {animation:drift-up linear both;animation-timeline:scroll(root)}
+  }
+}
+@keyframes rise-into-view {from {opacity:.55;transform:translateY(2rem)} to {opacity:1;transform:none}}
+@keyframes drift-up {from {transform:translateY(15%)} to {transform:translateY(-18%)}}
+@media (hover:hover) {
+  .city-index button:hover {color:var(--gold);border-color:currentColor}
+}

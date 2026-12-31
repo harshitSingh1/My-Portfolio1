@@ -62,7 +62,6 @@ export const projects = [
       image: "codementor",
       links: [
         { url: "https://github.com/harshitSingh1/CodeMentor", text: "Code" },
-        { url: "https://github.com/harshitSingh1/CodeMentor", text: "Extension" }
       ]
     }
   ];
