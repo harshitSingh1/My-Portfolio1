@@ -4,6 +4,7 @@ export const zones = [
   ['skills', 'Reef', 150],
   ['experience', 'Twilight', 500],
   ['projects', 'Midnight', 1000],
+  ['achievements', 'Bioluminescence', 2500],
   ['contact', 'Abyss', 4000],
 ]
 

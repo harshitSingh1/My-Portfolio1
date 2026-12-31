@@ -45,3 +45,12 @@ test('each showcase entry has a unique preview key and distinct source and demo 
     }
   }
 })
+
+test('terminal links to the achievements stop between the gallery and observatory', async () => {
+  const { zones } = await import('../src/ocean/depth.js')
+  const anchor = respond('achievements').links[0][1]
+  const i = zones.findIndex(([id]) => '#'+id === anchor)
+  assert.deepEqual(zones.slice(i-1,i+2).map(([id,,depth]) => [id,depth]), [
+    ['projects',1000], ['achievements',2500], ['contact',4000],
+  ])
+})

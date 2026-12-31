@@ -12,6 +12,14 @@ Run `node --test tests/*.test.mjs`, `npm run lint` and `npm run build`. Check th
 
 [Timeline](experience1440.webp) · [City](projects1440.webp) · [Mobile timeline](experience390.webp) · [Mobile city](projects390.webp)
 
-Open `#experience` at 500 m and expand More achievements. The timeline uses native scrolling with an optional CSS view timeline. At 1,000 m, select a project by name, expand How I built it, then select another project. Each selection replaces the preview, summary, stack and destinations and resets the disclosure. CodeMentor has only a GitHub destination.
+Open `#experience` at 500 m and follow Explore achievements. The timeline uses native scrolling with an optional CSS view timeline. At 1,000 m, select a project by name, expand How I built it, then select another project. Each selection replaces the preview, summary, stack and destinations and resets the disclosure. CodeMentor has only a GitHub destination.
 
 For a cold-load check, confirm that neither city nor jellyfish artwork is requested on the surface. On narrow screens or with reduced motion, check that all five milestones and all six project buttons remain available.
+
+## Bioluminescence and the observatory
+
+[Achievements](achievements1440.webp) · [Observatory](contact1440.webp) · [Mobile achievements](achievements390.webp) · [Mobile observatory](contact390.webp)
+
+Visit `#achievements` at 2,500 m. Select each creature by mouse, touch or keyboard to explore awards, coding milestones and credentials. The terminal and this section use the same credentials list.
+
+Visit `#contact` at 4,000 m. Without EmailJS configuration, the form prepares a draft that the visitor sends from their email app. With all three Vite EmailJS settings present, test with intercepted requests. Reject a request and check that the draft survives. Accept a retry and check that the confirmation appears. Never use real credentials for mocked tests.

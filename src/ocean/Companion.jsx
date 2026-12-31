@@ -127,6 +127,7 @@ export default function Companion({ paused, setPaused }) {
         'Explore the tools Harshit builds with at the reef.',
         'Follow the lights to Harshit’s experience.',
         'The next stop is the project gallery.',
+        'Follow the glow to Harshit’s achievements.',
         'Have a project in mind? Send Harshit a message.',
         'We’ve reached the seabed. Thanks for diving with me.'][zone]}</p>
       <a href={'#'+next} onClick={() => setOpen(false)}>{label} {next==='home'?'↑':'↓'}</a>

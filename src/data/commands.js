@@ -1,6 +1,6 @@
 import { projects } from './projects.js'
 
-const certificates = [
+export const certificates = [
   'Working as a Software Engineer at a Start Up Job Simulation · Forage · Jul 2026',
   'Deloitte Cyber Job Simulation · Forage · Apr 2026',
   'Certified System Administrator · ServiceNow · Apr 2025',
@@ -24,6 +24,7 @@ export function respond(raw) {
   const command = raw.trim().toLowerCase().replace(/\s+/g, ' ')
   if (command === 'clear') return null
   if (command === 'help') return {lines:['Available commands:', 'intro · projects · skills · achievements · certificates · contact · clear', 'view project <number> · view cert <number>', '↑ ↓ history · Tab completes a unique command · Esc closes']}
+  if (command === 'achievements') return {lines:info.achievements,links:[['Explore achievements','#achievements']]}
   if (Object.hasOwn(info,command)) return {lines:info[command], links:command === 'contact' ? socials : []}
   if (command === 'skills') return {lines:[...new Set(projects.flatMap(p => p.technologies))],links:[['Explore the reef','#skills']]}
   const match = command.match(/^view (project|cert) ([1-9]\d*)$/)

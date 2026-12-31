@@ -29,11 +29,7 @@ export default function Experience({ id }) {
             <p>{copy}</p>
           </li>)}
       </ol>
-      <details>
-        <summary>More achievements</summary>
-        <p>Five stars in C++ on HackerRank and over 1,000 problems solved on LeetCode and CodeChef.</p>
-        <p>Other hackathon wins include Learn2Build 2024, American Allegiance of Education, InsightMed Hacks, Concordia CS Hackathon and Aethra Global Hackathon.</p>
-      </details>
+      <a href="#achievements">Explore achievements ↓</a>
     </div>
   </section>
 }

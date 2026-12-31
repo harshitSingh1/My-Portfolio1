@@ -41,7 +41,7 @@ function DeferredSections() {
   useEffect(() => {
     if (ready) return
     const followLink = () => {
-      if (['#skills', '#experience', '#projects', '#contact'].includes(location.hash)) setReady(true)
+      if (['#skills', '#experience', '#projects', '#achievements', '#contact'].includes(location.hash)) setReady(true)
     }
     followLink()
     if (!('IntersectionObserver' in window)) {

@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { sampleDepth, zones } from '../src/ocean/depth.js'
 
-const stops = [0, 800, 1900, 2950, 4000, 6800]
+const stops = [0, 800, 1900, 2950, 4000, 5400, 6800]
 
 test('anchors stay at their milestone with or without scroll margin', () => {
   zones.forEach(([id, , meters], index) => {
