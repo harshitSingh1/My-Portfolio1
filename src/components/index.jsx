@@ -52,7 +52,7 @@ const ImageSeabedElement = ({ src, alt, className, style, size = 'w-32 h-auto', 
     />
 );
 
-const DeepSeaBackground = () => {
+const DeepSeaBackground = ({ paused }) => {
     const [loadFloor, setLoadFloor] = useState(false);
     const layer = useRef(null);
     const light = useRef(null);
@@ -176,7 +176,7 @@ const DeepSeaBackground = () => {
                 `}
             </style>
 
-            <div ref={deepSeaRef} aria-hidden="true" className="fixed top-0 left-0 w-full h-full pointer-events-none -z-10">
+            <div ref={deepSeaRef} data-paused={paused} aria-hidden="true" className="fixed top-0 left-0 w-full h-full pointer-events-none -z-10">
                 <div className="fixed top-0 left-0 w-full h-full water-flow-overlay pointer-events-none z-minus-5"></div>
 
                 <div
@@ -187,7 +187,7 @@ const DeepSeaBackground = () => {
                     }}
                 />
 
-                <SmallFishSwarm />
+                {!paused && <SmallFishSwarm />}
 
                 <div className="relative w-full h-[500vh]" ref={layer}>
                     <div className="relative w-full h-[calc(100vh-80px)]" style={{ background: 'linear-gradient(to bottom, #003f5c 0%, #001f2d 100%)', paddingTop: '80px' }}>

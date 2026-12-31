@@ -1,3 +1,5 @@
+import Companion from './ocean/Companion'
+import Crossing from './ocean/Crossing'
 import { Recovery } from './Recovery'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import Navbar from './sections/Navbar'
@@ -6,7 +8,7 @@ import About from './sections/About'
 const Depths = lazy(() => import('./sections/Depths'))
 const Ocean = lazy(() => import('./components'))
 
-function Background() {
+function Background({ paused }) {
   const [ready, setReady] = useState(false)
   useEffect(() => {
     if (!('IntersectionObserver' in window)) {
@@ -25,7 +27,7 @@ function Background() {
   }, [])
   return ready && (
     <Recovery fallback={null}>
-      <Suspense fallback={null}><Ocean /></Suspense>
+      <Suspense fallback={null}><Ocean paused={paused} /></Suspense>
     </Recovery>
   )
 }
@@ -70,6 +72,7 @@ function DeferredSections() {
 }
 
 export default function App() {
+  const [paused, setPaused] = useState(false)
   useEffect(() => {
     // Native fragment navigation may have run before React created the target.
     const target = document.getElementById(location.hash.slice(1))
@@ -79,9 +82,13 @@ export default function App() {
   return (
     <div className="relative isolate">
       <Navbar />
-      <Background />
+      <Recovery fallback={null}>
+        <Crossing paused={paused} />
+        <Companion paused={paused} setPaused={setPaused} />
+      </Recovery>
+      <Background paused={paused} />
       <main className="relative z-10">
-        <Hero id="home" />
+        <Hero id="home" paused={paused} setPaused={setPaused} />
         <About id="about" />
         <DeferredSections />
       </main>

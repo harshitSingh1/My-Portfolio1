@@ -1,0 +1,137 @@
+import { useEffect, useRef, useState } from 'react'
+import { subscribeDepth, zones } from './depth'
+import poster from '../assets/pip.webp'
+
+export default function Companion({ paused, setPaused }) {
+  const station = useRef(null)
+  const canvas = useRef(null)
+  const trigger = useRef(null)
+  const [open,setOpen] = useState(false)
+  const [zone,setZone] = useState(0)
+  const [hidden,setHidden] = useState(false)
+  const [requested,setRequested] = useState(false)
+  const state = useRef({dive:0,progress:0,x:0,y:0,still:false,inspect:false})
+  const model = useRef(null)
+  const pending = useRef(null)
+
+  useEffect(() => {
+    const media = matchMedia('(prefers-reduced-motion: reduce)')
+    const sync = () => {
+      state.current.still = paused || media.matches
+      if (!state.current.still) pending.current?.()
+      model.current?.wake()
+    }
+    sync()
+    media.addEventListener('change',sync)
+    return () => media.removeEventListener('change',sync)
+  },[paused])
+
+  useEffect(() => {
+    if (hidden) return
+    const node = station.current
+    const portrait = matchMedia('(max-aspect-ratio:11/10)')
+    const point = event => {
+      if (state.current.still || state.current.dive === 1) return
+      if (event.pointerType !== 'mouse' && !trigger.current?.contains(event.target)) return
+      state.current.x = event.clientX / innerWidth * 2 - 1
+      state.current.y = event.clientY / innerHeight * 2 - 1
+      model.current?.wake()
+    }
+    const dismiss = event => {
+      if (event.key === 'Escape' && open) {
+        setOpen(false)
+        trigger.current.focus()
+      } else if (event.type === 'pointerdown' && !node.contains(event.target)) setOpen(false)
+    }
+    const unsubscribe = subscribeDepth(({dive, progress, id}) => {
+      const motion = state.current
+      const moved = motion.dive !== dive
+      motion.dive = dive
+      motion.progress = progress
+      const travel = motion.still ? Number(dive > .06) : Math.min(1,dive*(portrait.matches ? 5 : 1.55))
+      const t = travel*travel*(3-2*travel)
+      node.style.setProperty('--travel',t)
+      node.classList.toggle('docked',t>.98)
+      setZone(zones.findIndex(([key]) => key === id))
+      if (moved) model.current?.wake()
+    })
+    window.addEventListener('pointermove',point)
+    document.addEventListener('pointerdown',dismiss)
+    document.addEventListener('keydown',dismiss)
+    return () => {
+      unsubscribe()
+      window.removeEventListener('pointermove',point)
+      document.removeEventListener('pointerdown',dismiss)
+      document.removeEventListener('keydown',dismiss)
+    }
+  },[hidden,open,paused])
+
+  useEffect(() => {
+    if (hidden) return
+    const view = canvas.current
+    let cancelled = false
+    const fallback = () => {delete view.dataset.live}
+    const start = async () => {
+      if (cancelled || model.current || navigator.connection?.saveData) return
+      if (state.current.still) {
+        pending.current = start
+        return
+      }
+      pending.current = null
+      try {
+        const gl = view.getContext('webgl2',{antialias:true,alpha:true})
+        if (!gl) return
+        const {mountSub} = await import('./pip')
+        if (cancelled) return
+        model.current = mountSub(view,gl,state.current)
+        view.dataset.live = 'yes'
+      } catch { fallback() }
+    }
+    // Give the first screen network priority. Interaction can start 3D immediately.
+    const timer = setTimeout(start, requested ? 0 : 3000)
+    view.addEventListener('webglcontextlost',fallback)
+    return () => {
+      cancelled = true
+      pending.current = null
+      clearTimeout(timer)
+      view.removeEventListener('webglcontextlost',fallback)
+      model.current?.dispose()
+      model.current = null
+      fallback()
+    }
+  },[hidden,requested])
+
+  useEffect(() => {
+    state.current.inspect = open
+    model.current?.wake()
+  },[open])
+
+  if (hidden) return <button className="restore-pip" onClick={() => setHidden(false)}>Show PIP</button>
+  const [next,label] = zone === zones.length-1 ? ['home','Return to surface'] :
+    [zones[zone+1][0], 'Dive to ' + zones[zone+1][0]]
+  return <div ref={station} className="pip-station">
+    <div className="pip-position">
+      <button className="pip" ref={trigger} aria-label="PIP dive guide" aria-expanded={open}
+        onClick={() => {
+          if (!model.current) setRequested(true)
+          setOpen(!open)
+        }}>
+        <img src={poster} alt="" />
+        <canvas aria-hidden="true" ref={canvas} />
+        <span>Meet PIP</span>
+      </button>
+    </div>
+    {open && <div className="pip-panel">
+      <strong>PIP · {zones[zone][1]} zone</strong>
+      <p>{['Ready for a dive? Meet Harshit just below the surface.',
+        'Explore the tools Harshit builds with at the reef.',
+        'Follow the lights to Harshit’s experience.',
+        'The next stop is the project gallery.',
+        'Have a project in mind? Send Harshit a message.',
+        'We’ve reached the seabed. Thanks for diving with me.'][zone]}</p>
+      <a href={'#'+next} onClick={() => setOpen(false)}>{label} {next==='home'?'↑':'↓'}</a>
+      <button onClick={() => setPaused(!paused)}>{paused?'Resume':'Pause'} motion</button>
+      <button onClick={() => {setOpen(false);setHidden(true)}}>Hide PIP</button>
+    </div>}
+  </div>
+}

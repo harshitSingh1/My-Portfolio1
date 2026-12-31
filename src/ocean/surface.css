@@ -90,3 +90,67 @@
   .seascape img {object-position:center 51%}
   .surface {padding-block:34svh 5rem}
 }
+
+/* Keep the guide outside the scrolling content and off the primary actions. */
+.crossing { position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:19 }
+[data-paused="true"] * { animation-play-state:paused !important }
+.pip-station {
+  --travel:0;
+  --start-x:73vw;
+  --start-y:58svh;
+  --size:min(38vw,59svh,620px);
+  position:fixed; inset:0; z-index:32; pointer-events:none;
+}
+.pip-position {
+  position:absolute;
+  width:calc(var(--size) + (86px - var(--size)) * var(--travel));
+  aspect-ratio:1.35;
+  top:calc(var(--start-y) + (100svh - 58px - var(--start-y))*var(--travel));
+  left:calc(var(--start-x) + (100vw - 58px - var(--start-x))*var(--travel));
+  transform:translate(-50%,-50%);
+  pointer-events:none;
+}
+.pip { width:100%;height:100%;cursor:pointer;position:relative;pointer-events:auto;border-radius:50%;touch-action:pan-y }
+.pip img,.pip canvas {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.pip canvas {opacity:0}
+.pip canvas[data-live] {opacity:1}
+.pip:has(canvas[data-live]) img {visibility:hidden}
+.pip::before,.pip::after {
+  content:"";position:absolute;z-index:-1;top:61%;right:63%;width:72%;height:17%;
+  background:linear-gradient(270deg,#fffac799,transparent);filter:blur(7px);
+  transform-origin:right;transform:rotate(-20deg);
+  clip-path:polygon(100% 45%,100% 55%,0 100%,0 0);
+}
+.pip::after {right:48%;top:65%;transform:rotate(-29deg)}
+.pip span,.restore-pip {
+  color:white;background:#031726cc;font:600 11px var(--font-sans);letter-spacing:.08em;
+  border:1px solid #c4f9ff70;border-radius:22px;padding:7px 13px;white-space:nowrap;
+}
+.pip span {position:absolute;bottom:-6%;left:50%;transform:translateX(-50%)}
+.pip:hover span,.pip:focus-visible span {background:var(--color-accent);color:#02243b}
+.docked .pip span,.pip[aria-expanded="true"] span {display:none}
+.docked .pip {background:#031825dc;box-shadow:0 0 0 1px #b9faff50;border-radius:2rem}
+.restore-pip {position:fixed;bottom:14px;right:14px;z-index:32;cursor:pointer}
+.pip-panel {
+  pointer-events:auto;position:absolute;bottom:clamp(100px,calc(43svh - var(--travel) * 35svh),100svh - 260px);right:clamp(1rem,calc(30vw - var(--travel) * 25vw),100vw - 290px);width:min(270px,85vw);max-height:65svh;overflow:auto;
+  padding:18px;color:white;background:#041d30f7;border:1px solid #9bfbff66;
+  border-radius:18px;font-size:14px;box-shadow:0 10px 45px #0006;
+}
+.pip-panel p {margin:.55rem 0;color:#d0e7f2}
+.pip-panel a {display:block;color:var(--color-accent);padding:.45rem 0;font-weight:700}
+.pip-panel button {cursor:pointer;font-size:12px;padding:.65rem 1rem 0 0}
+@media(max-aspect-ratio:11/10) {
+  .pip-station {--start-x:60vw;--start-y:36svh;--size:min(64vw,35svh)}
+  .pip span {bottom:-3%;font-size:10px;padding:5px 10px}
+  .pip-panel {right:5vw;bottom:clamp(100px,calc(44svh - var(--travel) * 35svh),100svh - 250px)}
+}
+
+.surface-foot {opacity:clamp(0,1 - var(--dive,0)*9,1)}
+.docked .pip::before,.docked .pip::after {display:none}
+#about {background:linear-gradient(#032c40,transparent 42svh)}
+@media(max-aspect-ratio:11/10) {
+  #about {background:linear-gradient(#021827,transparent 42svh)}
+}
+@media(max-height:460px) {
+  .pip-panel {bottom:10px;right:10px}
+}

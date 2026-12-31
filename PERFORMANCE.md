@@ -53,8 +53,26 @@ See [the concept gallery](docs/concepts/README.md) for the design system and pla
 
 ## Phases 05 and 06
 
-See the [desktop](docs/surface/1440.webp) and [phone](docs/surface/390.webp) captures of the production build. The homepage uses responsive WebP artwork with separate light and particle layers. The yellow submarine is part of the artwork. The terminal loads on demand. Opening the page at the surface defers the interactive ocean until the About section approaches.
+See the [desktop](docs/surface/1440.webp) and [phone](docs/surface/390.webp) captures of the production build. The homepage uses responsive WebP artwork with separate light and particle layers. The original yellow submarine was part of the artwork until Phase 08. The terminal loads on demand. Opening the page at the surface defers the interactive ocean until the About section approaches.
 
 In local Chromium at device pixel ratio 1, the initial request bodies totalled 615,901 bytes at 390 × 844 and 700,495 bytes at 1440 × 900, including fonts and the selected surface image. Entry JavaScript measured 121.22 kB gzipped. These measurements do not predict a particular connection speed.
 
 Run `node --test tests/depth.test.mjs` to verify section milestones, interpolation and lazy loading. The shared depth engine uses section anchors at 0, 30, 150, 500, 1000 and 4000 metres. The distances represent stages in the portfolio. Scrolling remains native.
+
+## Phases 07 and 08
+
+[Surface](docs/surface/1440.webp) · [Mobile](docs/surface/390.webp) · [Waterline crossing](docs/surface/dive.webp)
+
+The ocean is a photographic background with a separate Canvas 2D waterline, light and projected bubble effects driven by native scroll. PIP is an independent Three.js model. Its perspective camera moves through the first descent. The guide docks in a corner and links to the next section. Click or tap PIP to navigate, hide the companion or pause the dive. Escape closes the guide.
+
+Local Chromium sampled 627,173 bytes at 390 × 844 and 684,773 bytes at 1440 × 900 before the optional 3D download. The initial entry JavaScript was 123.16 kB gzipped. The separate 3D module adds 124.08 kB gzipped after three seconds or earlier interaction on supported devices. These counts use different compression conventions and should not be added together. The desktop initial sample fell slightly versus Phase 06. Mobile rose by about 11 kB.
+
+The poster is a render of the same model. It remains usable when WebGL 2 is unavailable, data saving is enabled or the module fails. Reduced motion skips the waterline canvas and automatic 3D startup. Slow frames switch PIP to rendering on demand. The guide does not require a running animation.
+
+### Browser checks
+
+- Scroll both ways between the surface and About. Check the gauge, bubbles, dock and return path.
+- Open PIP with a pointer or keyboard. Follow the next link and test hide, restore and Escape.
+- Disable WebGL and check the poster, guide, terminal, Projects and Contact links.
+- Enable reduced motion before opening the site. Check that the crossing is hidden.
+- Use npm run build to regenerate media and npm run preview to test the production output. The screenshots use local Chromium with software WebGL. Device GPU performance and hosted network timings require separate measurements.

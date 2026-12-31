@@ -33,4 +33,4 @@ The implemented foundation lives in [theme.css](../../src/theme.css). Use Playfa
 
 Use the solid ocean-action style for a primary link and its secondary variant for the alternative. Retain native fragments for all navigation. Do not make access to the résumé or contact dependent on completing a dive.
 
-The three illustrations were generated for this portfolio. The current branch implements the typography, navigation palette, buttons, focus treatment and wave mark. The waterline, companion and jellyfish scenes are planned separately.
+The three illustrations were generated for this portfolio. The current branch implements the typography, navigation palette, buttons, focus treatment and wave mark. See the [implemented waterline](../surface/dive.webp) and [3D companion](../surface/1440.webp). The jellyfish scene remains a concept.

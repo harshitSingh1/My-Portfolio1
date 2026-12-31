@@ -8,17 +8,17 @@ import '../ocean/surface.css'
 
 const Terminal = lazy(() => import('./Terminal'))
 
-export default function Hero({ id }) {
+export default function Hero({ id, paused, setPaused }) {
   const scene = useRef(null)
   const dialog = useRef(null)
   const [started, setStarted] = useState(false)
-  const [paused, setPaused] = useState(false)
 
   useEffect(() => {
     const reduced = matchMedia('(prefers-reduced-motion: reduce)')
     return subscribeDepth(({dive}) => {
       const still = paused || reduced.matches
       scene.current.style.setProperty('--dive', still ? 0 : dive)
+      scene.current.querySelector('.surface-foot').inert = !still && dive > .1
       scene.current.classList.toggle('still', paused || dive >= 1)
     })
   }, [paused])
