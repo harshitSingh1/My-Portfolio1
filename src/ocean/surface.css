@@ -202,3 +202,54 @@
   .ruins .city-index button {font-size:clamp(.69rem,3.1vw,.9rem)}
   .ruins .city-index button span {font-size:.68rem}
 }
+
+.fish-school {position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:15}
+.surface-copy {width:fit-content;max-width:100%}
+.expedition,.expedition.submerged,.expedition.expanded,
+.expedition:not(.submerged):not(.expanded),.expedition:has(~ .docked) {
+  top:14px;inset-inline:0;width:min(94%,1320px);height:62px;margin-inline:auto;padding:0 12px 0 22px;
+  border:1px solid #c7fff72e;border-radius:40px;
+  background:linear-gradient(110deg,#03182ee8,#092338de 60%,#071b2fea);
+  box-shadow:0 8px 32px #000d2238,inset 0 1px #ffffff12;
+  backdrop-filter:blur(22px) saturate(140%);text-shadow:none
+}
+.expedition .signature {font-size:1.16rem;letter-spacing:-.025em;gap:.6rem}
+.signature img {width:28px}
+.expedition .recruit-link {
+  display:inline-flex;align-items:center;gap:.42rem;padding:.72rem 1rem;min-height:40px;
+  color:#022538;background:linear-gradient(135deg,#d4fff4,#82e4e0);
+  box-shadow:inset 0 1px #fff9;transition:box-shadow .2s
+}
+.expedition .recruit-link:hover {box-shadow:0 0 22px #72ebe759}
+.expedition nav {gap:.18rem}
+.expedition nav a,.expedition nav a:last-child {
+  border:none;border-radius:2rem;font-size:.84rem;padding:.7rem clamp(.48rem,1vw,1rem);color:#e4eff8
+}
+.expedition nav [aria-current="location"]:not(:last-child) {text-decoration:none}
+.expedition nav a[aria-current],.expedition nav a:hover {color:#acfff6;background:#8cebe81a;box-shadow:inset 0 0 0 1px #8cebe822}
+@media(min-width:901px) {
+  .expedition .recruit-link {order:3}
+  .expedition nav {order:2}
+  main section[id] {scroll-margin-top:4rem}
+}
+@media(min-width:901px) and (max-width:1060px) {
+  .expedition nav a,.expedition nav a:last-child {font-size:.78rem;padding-inline:.45rem}
+  .expedition .recruit-link {padding-inline:.7rem;font-size:.77rem}
+  .expedition .signature {font-size:1rem}
+}
+@media(max-width:900px) {
+  .expedition,.expedition.submerged,.expedition.expanded,
+  .expedition:not(.submerged):not(.expanded),.expedition:has(~ .docked) {
+    top:5px;height:54px;width:96%;padding:0 5px 0 12px
+  }
+  .expedition .signature {font-size:1rem;gap:.4rem}
+  .expedition .recruit-link {font-size:.76rem;padding:.55rem .75rem;gap:.25rem}
+  .expedition.expanded nav {top:calc(100% + 8px);padding:10px;border-radius:22px;background:#051d31fa;border:1px solid #affffa38;max-height:calc(100dvh - 78px)}
+  .expedition.expanded nav a {width:100%;display:flex;justify-content:center;align-items:center;font-size:.95rem}
+}
+@media(max-width:385px) {
+  .expedition .signature {font-size:.9rem}
+  .signature img {width:21px}
+  .recruit-link svg {display:none}
+  .expedition .recruit-link {font-size:.7rem;padding-inline:.55rem;margin-right:0}
+}

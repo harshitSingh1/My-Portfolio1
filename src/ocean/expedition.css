@@ -1,9 +1,10 @@
 .twilight,.ruins {color:#eff7ff;position:relative;isolation:isolate;background:#030e20}
 .twilight {display:grid;grid-template-columns:1fr 1fr;background:linear-gradient(#031324,#0a1029 50%,#030e20)}
 .twilight header,.ruins header {isolation:isolate;position:relative}
-.twilight header {position:sticky;top:0;height:100svh;padding:14svh 0 0 7vw}
-.twilight .scene-art {mix-blend-mode:screen;top:26%;height:74%;mask-image:radial-gradient(ellipse,#000 25%,transparent 71%)}
-.twilight .scene-art img {object-fit:contain}
+.twilight header {mix-blend-mode:screen;position:sticky;top:0;height:100svh;padding:14svh 0 0 7vw}
+.twilight .scene-art {top:26%;height:74%;display:grid;place-items:center}
+.twilight .scene-art picture {height:100%;aspect-ratio:4/5;max-width:100%;position:relative;display:block;mask-image:radial-gradient(ellipse closest-side,#000 52%,transparent 100%)}
+.twilight .scene-art img {object-fit:cover;filter:contrast(1.16)}
 .twilight h2,.ruins h2 {font:500 clamp(3rem,5.5vw,6rem)/1.07 var(--font-display);letter-spacing:-.045em;margin:.18em 0}
 .twilight em {color:#c6bcff}
 .twilight a,.twilight summary {color:#cfcaff}
@@ -25,7 +26,7 @@
 .ruins h2 {font-size:clamp(3.25rem,6vw,7rem);text-shadow:0 2px 20px #021424}
 .ruins em,.ruins .log-label,.archive summary {color:var(--gold)}
 .archive {position:relative;width:min(85%,1180px);margin:auto;border:1px solid #ffdc9766;border-radius:1.35rem;background:#031322f5;box-shadow:0 25px 65px #01091980}
-.city-index {display:grid;grid-template-columns:repeat(6,1fr);border-bottom:1px solid #ffe3a633}
+.city-index {display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid #ffe3a633}
 .city-index button {font-size:clamp(.8rem,1.05vw,1rem);padding:1rem .25rem;font-weight:600;border-bottom:2px solid transparent}
 .city-index span {display:block;color:var(--gold);font-size:.72rem;letter-spacing:.14em;margin-bottom:.28rem}
 .city-index button:focus-visible,.city-index button[aria-pressed=true] {background:linear-gradient(transparent,#ffd79122);color:var(--gold);border-color:currentColor}
@@ -43,7 +44,7 @@
   .dive-path {margin:0;padding:1rem 9vw 5rem}
   .dive-path li,.dive-path details {padding-left:1.5rem}
   .archive {width:89%}
-  .city-index {grid-template-columns:repeat(3,1fr)}
+  .city-index {grid-template-columns:repeat(2,1fr)}
   .city-index button {font-size:clamp(.66rem,2.8vw,.88rem);padding:.68rem 0}
   .archive article {grid-template-columns:1fr;gap:1.2rem}
   .ruins header {padding-top:6rem;min-height:350px}
@@ -61,3 +62,11 @@
 @media (hover:hover) {
   .city-index button:hover {color:var(--gold);border-color:currentColor}
 }
+.project-art {
+  --ink:#90f6df;
+  background:radial-gradient(circle at 105% -10%,#327376 1%,transparent 54%),linear-gradient(130deg,#0c2334,#064849);
+  padding:clamp(1rem,2.4vw,2.5rem);border-radius:1rem;display:grid;gap:.6rem
+}
+.project-art.zustudy {--ink:#ffe697;background:radial-gradient(circle at 105% -10%,#ad6991,transparent 60%),linear-gradient(130deg,#261f45,#443274)}
+.project-art strong {font:500 clamp(2rem,3.5vw,4rem) var(--font-display);color:var(--ink);margin-bottom:.7rem}
+.project-art span {border-top:1px solid #ffffff38;padding-top:.6rem;font-size:.93rem}

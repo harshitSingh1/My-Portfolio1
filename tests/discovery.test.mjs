@@ -20,7 +20,7 @@ test('terminal numbers and links match the gallery', () => {
     assert.equal(result.lines[0], p.title)
     assert.deepEqual(result.links, p.links.map(l => [l.text,l.url]))
   })
-  for (let i=1; i<=4; i++) {
+  for (let i=1; i<=5; i++) {
     assert.equal(respond('certificates').lines[i-1], i+'. '+respond('view cert '+i).lines[0])
   }
   assert.equal(respond('skills').links[0][1], '#skills')
@@ -28,7 +28,7 @@ test('terminal numbers and links match the gallery', () => {
 })
 
 test('unknown commands and invalid indices return help', () => {
-  for (const input of ['constructor','__proto__','view project 0','view cert 5','view project '+(projects.length+1)]) {
+  for (const input of ['constructor','__proto__','view project 0','view cert 6','view project '+(projects.length+1)]) {
     assert.match(respond(input).lines[0], /No match/)
   }
 })

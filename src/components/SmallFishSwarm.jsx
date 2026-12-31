@@ -1,7 +1,41 @@
-import { useEffect, useRef } from "react"
+import { useEffect, useRef } from 'react'
+import { steer } from '../ocean/school'
 
-const fishColors = ["#fbbf24", "#f87171", "#60a5fa", "#34d399", "#f472b6", "#a78bfa", "#facc15", "#84cc16", "#22d3ee", "#f97316"]
-const sprinkleColors = ["#f87171", "#fbbf24", "#60a5fa", "#34d399", "#f472b6", "#a78bfa", "#facc15", "#22d3ee", "#fb7185"]
+const colors = ['#65ece7','#ffb358','#7bcfff','#ffc77e','#62ddd6']
+
+function paint(ctx, f, time) {
+  const beat = Math.sin(time * .016 + f.phase) * (2 + f.speed / 60)
+  ctx.save()
+  ctx.translate(f.x, f.y)
+  ctx.rotate(f.angle)
+  ctx.scale(f.scale, Math.cos(f.angle) < 0 ? -f.scale : f.scale)
+  ctx.fillStyle = f.color
+  ctx.strokeStyle = '#06273e99'
+  ctx.lineWidth = 1
+  ctx.beginPath()
+  ctx.moveTo(-7,0)
+  ctx.lineTo(-17,beat-5)
+  ctx.lineTo(-15,beat)
+  ctx.lineTo(-17,beat+5)
+  ctx.closePath()
+  ctx.fill()
+  ctx.stroke()
+  ctx.beginPath()
+  ctx.moveTo(-10,0)
+  ctx.bezierCurveTo(-3,-7,8,-7,12,0)
+  ctx.bezierCurveTo(8,6,-3,6,-10,0)
+  ctx.fill()
+  ctx.stroke()
+  ctx.fillStyle = '#e6fffecc'
+  ctx.beginPath()
+  ctx.ellipse(0,1,7,1.25,0,0,Math.PI*2)
+  ctx.fill()
+  ctx.fillStyle = '#06243c'
+  ctx.beginPath()
+  ctx.arc(7,-1,1.55,0,Math.PI*2)
+  ctx.fill()
+  ctx.restore()
+}
 
 export default function SmallFishSwarm() {
   const ref = useRef(null)
@@ -9,90 +43,114 @@ export default function SmallFishSwarm() {
     const canvas = ref.current
     const ctx = canvas.getContext('2d')
     if (!ctx) return
-    const motion = matchMedia('(prefers-reduced-motion: reduce)')
-    let width, height, frame, last = 0, lastFeed = 0
+    let width, height, frame, last = 0, lastFeed = -Infinity
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)')
     const food = []
-    const fish = Array.from({ length: innerWidth < 700 ? 12 : 25 }, (_, i) => ({
-      x: Math.random() * innerWidth, y: Math.random() * innerHeight,
-      speed: 40 + Math.random() * 45, color: fishColors[i % fishColors.length]
-    }))
+    let margins = [], dirty = true, waterline = 0, lane
+    function invalidate() { dirty = true }
+    function measure() {
+      dirty = false
+      const surface = document.querySelector('.seascape')?.getBoundingClientRect()
+      waterline = Math.max(72, surface ? surface.top + surface.height * .34 : 0)
+      // Give the shoal an open swimming lane on narrow, text-heavy scenes.
+      const about = document.querySelector('#about')?.getBoundingClientRect()
+      lane = undefined
+      if (width < 901) {
+        if (about?.top <= 90 && about.bottom > height * .7) lane = Math.max(105, about.top + 172)
+        else if (waterline > 72) lane = waterline + 68
+      }
+      const content = '.surface-copy,.surface-foot,.sunlight-copy,.dive-stats,.dive-path,.archive,.transmitter,.station header,.station footer,.reef-record,.reef header,.specimens-deep span,#glow-record,.twilight header h2,.glow h2,.ruins h2,.reef-map button span:last-child'
+      margins = Array.from(document.querySelectorAll(content), el => el.getBoundingClientRect())
+        .filter(r => r.bottom > 0 && r.top < height)
+    }
+    const school = Array.from({length:innerWidth < 700 ? 7 : 16}, (_,i) => {
+      const group = i % 2
+      const cruise = 48 + Math.random()*32
+      return {
+        x:innerWidth * (group ? .57 : .25) + Math.random()*120-60,
+        y:innerHeight * (innerWidth < 901 ? .34 : group ? .52 : .84) + Math.random()*64-32,
+        angle:group ? Math.PI : 0, group, cruise, speed:cruise,
+        phase:i * 2.4, scale:.65 + Math.random()*.47, color:colors[i%colors.length],
+      }
+    })
 
     function resize() {
+      const scale = Math.min(devicePixelRatio,1.5)
+      invalidate()
       width = innerWidth
       height = innerHeight
-      const scale = Math.min(devicePixelRatio, 1.5)
       canvas.width = width * scale
       canvas.height = height * scale
-      ctx.setTransform(scale, 0, 0, scale, 0, 0)
+      ctx.setTransform(scale,0,0,scale,0,0)
+      for (const f of school) {
+        f.x = Math.min(width-30, f.x)
+        f.y = Math.min(height-30, f.y)
+      }
     }
 
     function feed(event) {
-      if (motion.matches || event.target.closest?.('input,textarea,a,button')) return
-      if (event.type === 'pointermove' && (event.pointerType !== 'mouse' || event.timeStamp - lastFeed < 150)) return
+      if (reduced.matches || event.clientY < waterline || event.target.closest?.('input,textarea,button,a,summary,dialog,.expedition')) return
+      if (event.type === 'pointermove' && (event.pointerType !== 'mouse' || event.timeStamp-lastFeed < 115)) return
       lastFeed = event.timeStamp
-      if (food.length >= 16) food.shift()
-      food.push({ x: event.clientX, y: event.clientY, expires: performance.now() + 3000,
-        color: sprinkleColors[Math.floor(Math.random() * sprinkleColors.length)] })
+      if (food.length >= 18) food.shift()
+      food.push({x:event.clientX, y:event.clientY, born:performance.now()})
     }
 
     function draw(now) {
       frame = requestAnimationFrame(draw)
-      if (now - last < 32) return
-      const dt = Math.min(0.06, (now - last) / 1000)
+      if (now-last < 32) return
+      const dt = Math.min(.06,(now-last)/1000)
       last = now
-      ctx.clearRect(0, 0, width, height)
-      while (food.length && food[0].expires < now) food.shift()
-      for (const pellet of food) {
-        pellet.y += dt * 14
-        ctx.fillStyle = pellet.color
-        ctx.fillRect(pellet.x, pellet.y, 4, 4)
-      }
-      fish.forEach((f, i) => {
-        const target = food[0]
-        const dx = target ? target.x - f.x : 1
-        const dy = target ? target.y - f.y : Math.sin(now / 1200 + i) * 0.4
-        const distance = Math.hypot(dx, dy)
-        if (target && distance < 8) food.shift()
-        const step = dt * f.speed * (target ? 2 : 1) / Math.max(distance, 1)
-        f.x += dx * step
-        f.y = Math.max(0, Math.min(height, f.y + dy * step))
-        if (f.x > width + 16) f.x = -16
-        ctx.save()
-        ctx.translate(f.x, f.y)
-        ctx.scale(dx < 0 ? -1 : 1, 1)
-        ctx.fillStyle = f.color
+      if (dirty) measure()
+      ctx.clearRect(0,0,width,height)
+      while (food.length && now-food[0].born > 5500) food.shift()
+      for (const p of food) {
+        p.y += dt*19
+        p.x += dt*6*Math.sin((now-p.born)*.004)
         ctx.beginPath()
-        ctx.ellipse(0, 0, 10, 5, 0, 0, Math.PI * 2)
-        ctx.moveTo(-7, 0)
-        ctx.lineTo(-14, -5)
-        ctx.lineTo(-14, 5)
+        ctx.arc(p.x,p.y,3.3,0,Math.PI*2)
+        ctx.fillStyle = '#ffca59'
         ctx.fill()
-        ctx.fillStyle = '#101827'
-        ctx.fillRect(5, -2, 3, 3)
-        ctx.restore()
-      })
+        ctx.strokeStyle = '#fff4c6'
+        ctx.stroke()
+      }
+      for (const f of school) {
+        steer(f,school,food,width,height,now,dt,lane)
+        const nearContent = margins.some(r => f.x > r.left-12 && f.x < r.right+12 && f.y > r.top-10 && f.y < r.bottom+10)
+        const opacity = f.y < waterline ? 0 : nearContent ? .12 : .96
+        f.alpha = (f.alpha ?? 0) + (opacity - (f.alpha ?? 0)) * Math.min(1,dt*10)
+        if (f.alpha > .02) {
+          ctx.globalAlpha = f.alpha
+          paint(ctx,f,now)
+        }
+        ctx.globalAlpha = 1
+      }
     }
-
     function sync() {
       cancelAnimationFrame(frame)
-      if (motion.matches || document.hidden) ctx.clearRect(0, 0, width, height)
-      else frame = requestAnimationFrame(draw)
+      if (!document.hidden && !reduced.matches) frame = requestAnimationFrame(draw)
+      else ctx.clearRect(0,0,width,height)
     }
     resize()
     sync()
-    window.addEventListener('resize', resize)
-    window.addEventListener('pointermove', feed)
-    window.addEventListener('click', feed)
-    document.addEventListener('visibilitychange', sync)
-    motion.addEventListener('change', sync)
+    const observer = new ResizeObserver(invalidate)
+    observer.observe(document.querySelector('main'))
+    reduced.addEventListener('change',sync)
+    window.addEventListener('scroll',invalidate,{passive:true})
+    window.addEventListener('resize',resize)
+    window.addEventListener('pointermove',feed)
+    window.addEventListener('click',feed)
+    document.addEventListener('visibilitychange',sync)
     return () => {
       cancelAnimationFrame(frame)
-      window.removeEventListener('resize', resize)
-      window.removeEventListener('pointermove', feed)
-      window.removeEventListener('click', feed)
-      document.removeEventListener('visibilitychange', sync)
-      motion.removeEventListener('change', sync)
+      observer.disconnect()
+      reduced.removeEventListener('change',sync)
+      window.removeEventListener('scroll',invalidate)
+      window.removeEventListener('resize',resize)
+      window.removeEventListener('pointermove',feed)
+      window.removeEventListener('click',feed)
+      document.removeEventListener('visibilitychange',sync)
     }
-  }, [])
-  return <canvas ref={ref} className="fixed inset-0 w-full h-full pointer-events-none z-10" />
+  },[])
+  return <canvas className="fish-school" aria-hidden="true" ref={ref}/>
 }

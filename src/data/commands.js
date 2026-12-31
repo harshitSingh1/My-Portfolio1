@@ -5,6 +5,7 @@ export const certificates = [
   'Deloitte Cyber Job Simulation · Forage · Apr 2026',
   'Certified System Administrator · ServiceNow · Apr 2025',
   'Certified Application Developer · ServiceNow · Apr 2025',
+  'Skyscanner Front-End Software Engineering Job Simulation · Forage · Feb 2025',
 ]
 export const socials = [
   ['Email', 'mailto:sharshitsingh007@gmail.com'],
@@ -12,8 +13,8 @@ export const socials = [
   ['LinkedIn', 'https://linkedin.com/in/harshit-singh-06834221b'],
 ]
 const info = {
-  intro: ['Harshit Singh · Software engineer', 'B.Tech in Computer Science and Engineering, Bennett University · 2025 · CGPA 9.34', 'I build full-stack applications with a focus on AI, networking and security.'],
-  achievements: ['Hackathon wins include Learn2Build 2024 and InsightMed Hacks.', '3M+ impressions for an SEO platform', '5 stars in C++ on HackerRank', '1,000+ problems solved on LeetCode and CodeChef'],
+  intro: ['Harshit Singh · Software engineer', 'B.Tech in Computer Science and Engineering, Cybersecurity · Bennett University · 2025 · CGPA 9.34', 'I build full-stack applications with a focus on AI, networking and security.'],
+  achievements: ['9 hackathon wins · 20+ projects', 'DevTrack open source contributor · 5,291 Vitest tests passed', 'TCS iON NQT-IT · 600/600 each in programming and reasoning', '5 stars in C++ on HackerRank', '1,000+ problems solved on LeetCode and CodeChef'],
   certificates: [...certificates.map((item,i) => (i+1)+'. '+item), 'Try “view cert 1”.'],
   projects: [...projects.map((p,i) => (i+1)+'. '+p.title+' · '+p.summary), 'Try “view project 1”.'],
   contact: ['sharshitsingh007@gmail.com', '+91 6394441778'],

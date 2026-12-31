@@ -7,15 +7,15 @@ import '../ocean/abyss.css'
 
 const groups = [
   {
-    label: 'Hackathons', tint: '#8ffaf7', title: 'Two awards for First30.ai',
+    label: 'Hackathons', tint: '#8ffaf7', title: '9 hackathon wins',
     items: [
-      'StartupMed · Mahanc Venture Launch Award and Best Project with ElevenLabs',
-      'Other wins include Learn2Build 2024, InsightMed Hacks, American Allegiance of Education, Concordia CS Hackathon and Aethra Global Hackathon.',
+      'StartupMed 2026 · First30.ai earned the Mahanc Venture Launch Award and Best Project Built with ElevenLabs (Scale Tier).',
+      'CodeMentor won Next Byte Hacks 2026. BreakBuddy won Learn2Build 2024.',
     ],
   },
   {
     label: 'Coding', tint: '#d8b4ff', title: '1,000+ problems solved',
-    items: ['Data structures and algorithms on LeetCode and CodeChef', 'Five stars in C++ on HackerRank'],
+    items: ['LeetCode and CodeChef · 1,600+ rating · Five stars in C++ on HackerRank', 'Open source · I redesigned responsive Next.js components for DevTrack and validated the changes with 5,291 passing Vitest tests, ESLint and TypeScript.'],
   },
   {
     label: 'Credentials', tint: '#ffca91', title: 'Certifications and job simulations',

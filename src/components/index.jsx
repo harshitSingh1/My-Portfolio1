@@ -1,6 +1,5 @@
 import { subscribeDepth } from '../ocean/depth'
 import React, { useEffect, useRef, useState } from 'react';
-import SmallFishSwarm from './SmallFishSwarm';
 import Clownfish from './seaCreatures/Clownfish';
 import Anglerfish from './seaCreatures/Anglerfish';
 import Squid from './seaCreatures/Squid';
@@ -187,7 +186,6 @@ const DeepSeaBackground = ({ paused }) => {
                     }}
                 />
 
-                {!paused && <SmallFishSwarm />}
 
                 <div className="relative w-full h-[500vh]" ref={layer}>
                     <div className="relative w-full h-[calc(100vh-80px)]" style={{ background: 'linear-gradient(to bottom, #003f5c 0%, #001f2d 100%)', paddingTop: '80px' }}>

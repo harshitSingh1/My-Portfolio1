@@ -55,6 +55,20 @@ def check_page(browser, url, width, height, output):
         assert not any(f.name.startswith(('Depths-', 'components-', 'Terminal-', 'city', 'reef', 'turtle'))
                        for f in initial), initial
         assert page.evaluate("document.activeElement === document.body")
+        # A real mouse movement should leave a gold pellet on the visible canvas.
+        if width == 1440:
+            page.mouse.move(670, 390)
+            page.wait_for_function("""() => {
+                const c = document.querySelector('.fish-school')
+                const pixels = c.getContext('2d').getImageData(656,376,30,78).data
+                for (let i=0; i<pixels.length; i+=4) {
+                  if (pixels[i]===255 && pixels[i+1]===202 && pixels[i+2]===89 && pixels[i+3]>200) return true
+                }
+                return false
+            }""")
+            assert get('.fish-school').evaluate("""c =>
+                Number(getComputedStyle(c).zIndex) > Number(getComputedStyle(document.querySelector('main')).zIndex)
+                && getComputedStyle(c).pointerEvents === 'none'""")
         capture('home')
         get('.surface-actions button').focus()
         page.keyboard.press('Enter')
@@ -68,9 +82,12 @@ def check_page(browser, url, width, height, output):
             get('[aria-controls=dive-links]').click()
         get('nav a[href="#projects"]').click()
         expect(get('.bathymeter span')).to_have_text('1000 m', timeout=12000)
-        expect(get('.city-index button')).to_have_count(6)
+        expect(get('.city-index button')).to_have_count(8)
         page.wait_for_function("document.querySelector('.archive img').naturalWidth > 0")
         capture('projects')
+        for title in ['EligibleIQ', 'ZUSTUDY']:
+            get('.city-index button').filter(has_text=title).click()
+            expect(get('.project-art strong')).to_have_text(title)
         get('.city-index button').last.click()
         expect(get('.archive h3')).to_have_text('CodeMentor AI')
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')

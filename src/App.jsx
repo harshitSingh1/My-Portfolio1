@@ -1,3 +1,4 @@
+import SmallFishSwarm from './components/SmallFishSwarm'
 import { X } from 'lucide-react'
 import './ocean/discovery.css'
 import Companion from './ocean/Companion'
@@ -102,6 +103,7 @@ export default function App() {
       <a className="skip-link" href="#main">Skip to main content</a>
       <Navbar />
       <Recovery fallback={null}>
+        {!paused && <SmallFishSwarm />}
         <Crossing paused={paused} />
         <Companion paused={paused} setPaused={setPaused} />
       </Recovery>

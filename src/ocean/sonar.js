@@ -3,7 +3,7 @@ export const echoes = {
   about: 'A turtle drifts past with a tiny paper airplane tucked under its shell.',
   skills: 'A cleaner shrimp is debugging the reef. One bug remains.',
   experience: 'A jellyfish flashes three dots, three dashes, three dots. PIP flashes back.',
-  projects: 'Six illuminated windows. Someone is still coding in the sunken city.',
+  projects: 'Eight illuminated windows. Someone is still coding in the sunken city.',
   achievements: 'A comb jelly splits the beam into a ribbon of rainbows.',
   contact: 'A sealed bottle rests by the dome. Its label reads “abyss”. Try it in the terminal.',
 }

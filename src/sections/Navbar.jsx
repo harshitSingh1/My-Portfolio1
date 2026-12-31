@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Menu, X } from 'lucide-react'
+import { Menu, X, ArrowUpRight } from 'lucide-react'
 import { subscribeDepth, zones } from '../ocean/depth'
 import wave from '../assets/wave.svg'
 
@@ -41,7 +41,7 @@ export default function Navbar() {
       <a href="#home" className="signature" aria-label="Harshit Singh, back to surface" onClick={() => setOpen(false)}>
         <img src={wave} width="34" height="34" alt="" /> Harshit Singh
       </a>
-      <a className="recruit-link" href="./recruiter.html">Recruiter mode</a>
+      <a className="recruit-link" href="./recruiter.html">Recruiter mode <ArrowUpRight size={15} aria-hidden="true" /></a>
       <button ref={toggle} aria-label="Toggle navigation" aria-expanded={open}
         aria-controls="dive-links" onClick={() => setOpen(!open)}>
         {open ? <X /> : <Menu />}
