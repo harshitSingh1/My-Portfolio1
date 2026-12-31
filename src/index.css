@@ -165,3 +165,8 @@ img {
 
 
 
+
+main section[id] { scroll-margin-top: 4rem; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}

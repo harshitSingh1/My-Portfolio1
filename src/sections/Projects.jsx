@@ -125,15 +125,7 @@ const Projects = ({ id }) => {
   const { scrollY } = useScroll();
 
   useEffect(() => {
-    const updateDimensions = () => {
-      if (sectionRef.current) {
-        // No specific dimension updates needed here based on previous issues,
-        // but keeping the listener for general responsiveness if layout changes.
-      }
-    };
-    updateDimensions();
-    window.addEventListener('resize', updateDimensions);
-    return () => window.removeEventListener('resize', updateDimensions);
+    return () => clearInterval(shootIntervalRef.current);
   }, []);
 
   const submarineY = useTransform(scrollY, (latestScrollY) => {
@@ -304,7 +296,7 @@ const Projects = ({ id }) => {
                         loading="lazy"
                         className="w-full h-full object-cover rounded-md shadow-md"
                         style={{ filter: 'drop-shadow(0 0 8px rgba(0, 191, 255, 0.6))' }}
-                        onError={(e) => { e.target.onerror = null; e.target.src = `https://placehold.co/400x250/0f172a/60a5fa?text=${encodeURIComponent(project.title.replace(/\s/g, '+'))}`; }}
+                        onError={event => { event.currentTarget.hidden = true; }}
                       />
                     </div>
                     <div className="flex flex-col justify-center gap-2 w-1/5">
@@ -385,7 +377,6 @@ const Projects = ({ id }) => {
 
       {/* Tailwind CSS and Custom Styles */}
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap');
         .font-inter {
           font-family: 'Inter', sans-serif;
         }

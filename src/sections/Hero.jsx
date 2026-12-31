@@ -104,7 +104,7 @@ const Hero = ({ id }) => {
       setCurrentTitleIndex((prev) => (prev + 1) % titles.length);
     }, 3000);
     return () => clearInterval(interval);
-  }, []);
+  }, [titles.length]);
 
   useEffect(() => {
     if (!hasLoadedTerminal.current) {
@@ -125,37 +125,33 @@ const Hero = ({ id }) => {
     }
   }, [terminalContent]);
 
-  useEffect(() => {
-    const handleKeyDown = (e) => {
-      if (!isFocused) return;
+  const handleKeyDown = (e) => {
+    if (!isFocused) return;
 
-      if (e.key === 'ArrowUp' && historyIndex > 0) {
+    if (e.key === 'ArrowUp' && historyIndex > 0) {
+      e.preventDefault();
+      setHistoryIndex(historyIndex - 1);
+      setInputValue(commandHistory[historyIndex - 1]);
+    }
+
+    if (e.key === 'ArrowDown' && historyIndex < commandHistory.length) {
+      e.preventDefault();
+      const newIndex = historyIndex + 1;
+      setHistoryIndex(newIndex);
+      setInputValue(commandHistory[newIndex] || '');
+    }
+
+    if (e.key === 'Tab' && !e.shiftKey && inputValue.trim()) {
+      const matchingCommands = Object.keys(commands).filter(cmd =>
+        cmd.startsWith(inputValue.toLowerCase())
+      );
+      if (matchingCommands.length === 1 && matchingCommands[0] !== inputValue) {
         e.preventDefault();
-        setHistoryIndex(historyIndex - 1);
-        setInputValue(commandHistory[historyIndex - 1]);
+        setInputValue(matchingCommands[0]);
       }
+    }
+  };
 
-      if (e.key === 'ArrowDown' && historyIndex < commandHistory.length) {
-        e.preventDefault();
-        const newIndex = historyIndex + 1;
-        setHistoryIndex(newIndex);
-        setInputValue(commandHistory[newIndex] || '');
-      }
-
-      if (e.key === 'Tab') {
-        e.preventDefault();
-        const matchingCommands = Object.keys(commands).filter(cmd =>
-          cmd.startsWith(inputValue.toLowerCase())
-        );
-        if (matchingCommands.length === 1) {
-          setInputValue(matchingCommands[0]);
-        }
-      }
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isFocused, historyIndex, commandHistory, inputValue]);
 
   const addResponse = (lines) => {
     setTerminalContent(prev => [
@@ -174,7 +170,7 @@ const Hero = ({ id }) => {
     setTerminalContent(prev => [...prev, { type: 'command', content: inputValue }]);
 
     const cmd = inputValue.split(' ')[0].toLowerCase();
-    if (commands[cmd]) {
+    if (Object.hasOwn(commands, cmd)) {
       commands[cmd].execute();
     } else if (inputValue.startsWith('view cert')) {
       const num = parseInt(inputValue.split(' ')[2]);
@@ -250,7 +246,7 @@ const Hero = ({ id }) => {
       <div className="container mx-auto px-6 z-10">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
           <motion.div
-            initial={{ opacity: 0, x: -100 }}
+            initial={false}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.8, ease: "easeOut" }}
             className="text-left relative"
@@ -258,7 +254,7 @@ const Hero = ({ id }) => {
 
             <motion.div
               className="inline-block relative mb-0"
-              initial={{ opacity: 0, y: 20 }}
+              initial={false}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.5, duration: 0.8 }}
             >
@@ -271,7 +267,7 @@ const Hero = ({ id }) => {
             </motion.div>
             <motion.div
               className="inline-block relative mb-6"
-              initial={{ opacity: 0, y: 20 }}
+              initial={false}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.5, duration: 0.8 }}
             >
@@ -298,14 +294,14 @@ const Hero = ({ id }) => {
 
             <motion.div
               className="mb-8 h-12"
-              initial={{ opacity: 0 }}
+              initial={false}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.7, duration: 0.8 }}
             >
               <AnimatePresence mode="wait">
                 <motion.div
                   key={currentTitleIndex}
-                  initial={{ opacity: 0, y: 20 }}
+                  initial={false}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -20 }}
                   transition={{ duration: 0.5 }}
@@ -327,19 +323,19 @@ const Hero = ({ id }) => {
 
             <motion.p
               className="text-xl mb-8 text-blue-100 max-w-lg leading-relaxed relative"
-              initial={{ opacity: 0 }}
+              initial={false}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.9, duration: 0.8 }}
             >
               <span className="absolute inset-0 bg-gray-900 rounded-lg opacity-80 -z-10"></span>
               <span className="relative px-4 py-3 inline-block">
-                Checkout the terminal at left. Its simple and easy to use to get all information about me in quickest time, write commands after '@Input&gt;'.
+                Type help in the terminal to explore my projects, skills and experience.
               </span>
             </motion.p>
 
             <motion.div
               className="flex flex-wrap gap-6"
-              initial={{ opacity: 0 }}
+              initial={false}
               animate={{ opacity: 1 }}
               transition={{ delay: 1.1, duration: 0.8 }}
             >
@@ -432,11 +428,13 @@ const Hero = ({ id }) => {
                 <span className="text-purple-400 mr-2">{'@Input>'}</span>
                 <input
                   ref={inputRef}
+                  aria-label="Terminal command"
+                  onKeyDown={handleKeyDown}
                   type="text"
                   value={inputValue}
                   onChange={(e) => setInputValue(e.target.value)}
                   className="bg-transparent border-none outline-none text-green-100 w-full font-mono caret-blue-400"
-                  autoFocus
+
                   onFocus={() => setIsFocused(true)}
                   onBlur={() => setIsFocused(false)}
                 />

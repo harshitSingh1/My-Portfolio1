@@ -33,9 +33,10 @@ const ImageMarineAnimal = ({ src, alt, className, style, animationClass = 'anima
     <img
         src={src}
         alt={alt}
-        className={`absolute pointer-events-auto ${size} ${animationClass} ${className}`}
+        className={`absolute pointer-events-none ${size} ${animationClass} ${className}`}
         style={style}
-        onError={(e) => { e.target.onerror = null; e.target.src = "https://placehold.co/100x100?text=Error"; }}
+        decoding="async"
+        onError={e => { e.currentTarget.hidden = true; }}
     />
 );
 
@@ -43,26 +44,36 @@ const ImageSeabedElement = ({ src, alt, className, style, size = 'w-32 h-auto', 
     <img
         src={src}
         alt={alt}
-        className={`absolute pointer-events-auto ${size} ${animationClass} ${className}`}
+        className={`absolute pointer-events-none ${size} ${animationClass} ${className}`}
         style={style}
-        onError={(e) => { e.target.onerror = null; e.target.src = "https://placehold.co/100x100?text=Error"; }}
+        decoding="async"
+        onError={e => { e.currentTarget.hidden = true; }}
     />
 );
 
 const DeepSeaBackground = () => {
-    const [scrollProgress, setScrollProgress] = useState(0);
+    const [loadFloor, setLoadFloor] = useState(false);
+    const layer = useRef(null);
+    const light = useRef(null);
+    const floor = useRef(null);
     const deepSeaRef = useRef(null);
     const animalContainerRefs = useRef([]);
 
     useEffect(() => {
+        let frame;
         let ticking = false;
         const handleScroll = () => {
             if (!ticking) {
-                window.requestAnimationFrame(() => {
+                frame = window.requestAnimationFrame(() => {
                     const scrollY = window.scrollY;
                     const totalHeight = Math.max(1, document.body.scrollHeight - window.innerHeight);
                     const progress = Math.min(Math.max(0, scrollY / totalHeight), 1);
-                    setScrollProgress(progress || 0);
+                    layer.current.style.transform = `translateY(${-progress * 400}vh)`;
+                    light.current.style.opacity = Math.max(0, 1 - progress * 2);
+                    if (progress >= 0.6) setLoadFloor(true);
+                    floor.current.style.zIndex = progress > 0.75 ? 10 : -10;
+                    floor.current.style.opacity = Math.max(0, (progress - 0.75) * 4);
+                    floor.current.style.transform = `translateY(${Math.min(0, (0.9 - progress) * 100)}px)`;
 
                     animalContainerRefs.current.forEach((animalDiv, i) => {
                         if (animalDiv) {
@@ -84,7 +95,12 @@ const DeepSeaBackground = () => {
 
         window.addEventListener('scroll', handleScroll, { passive: true });
         handleScroll();
-        return () => window.removeEventListener('scroll', handleScroll);
+        window.addEventListener('resize', handleScroll);
+        return () => {
+            cancelAnimationFrame(frame);
+            window.removeEventListener('scroll', handleScroll);
+            window.removeEventListener('resize', handleScroll);
+        };
     }, []);
 
     const addAnimalRef = (el) => {
@@ -93,7 +109,6 @@ const DeepSeaBackground = () => {
         }
     };
 
-    const verticalOffset = `-${scrollProgress * 400}vh`;
 
     return (
         <>
@@ -182,20 +197,20 @@ const DeepSeaBackground = () => {
                 `}
             </style>
 
-            <div ref={deepSeaRef} className="fixed top-0 left-0 w-full h-full pointer-events-none -z-10">
+            <div ref={deepSeaRef} aria-hidden="true" className="fixed top-0 left-0 w-full h-full pointer-events-none -z-10">
                 <div className="fixed top-0 left-0 w-full h-full water-flow-overlay pointer-events-none z-minus-5"></div>
 
                 <div
-                    className="fixed top-0 left-0 w-full h-[calc(100vh-80px)] pointer-events-none z-0 transition-opacity duration-1000"
+                    ref={light} className="fixed top-0 left-0 w-full h-[calc(100vh-80px)] pointer-events-none z-0 transition-opacity duration-1000"
                     style={{
-                        opacity: 1 - scrollProgress * 2,
+                        opacity: 1,
                         background: 'radial-gradient(ellipse at top, rgba(160, 231, 255, 0.25) 0%, rgba(0, 0, 0, 0) 70%)',
                     }}
                 />
 
                 <SmallFishSwarm />
 
-                <div className="relative w-full h-[500vh]" style={{ transform: `translateY(${verticalOffset})` }}>
+                <div className="relative w-full h-[500vh]" ref={layer}>
                     <div className="relative w-full h-[calc(100vh-80px)]" style={{ background: 'linear-gradient(to bottom, #003f5c 0%, #001f2d 100%)', paddingTop: '80px' }}>
                         <div ref={addAnimalRef}><Clownfish /></div>
                         <div ref={addAnimalRef}><Clownfish className="absolute top-1/5 left-10 w-32 h-20" animationClass="animate-swim-left-right" /></div>
@@ -236,15 +251,12 @@ const DeepSeaBackground = () => {
                     </div>
 
                     <div
-                        className="fixed bottom-0 left-0 w-full h-screen flex flex-col justify-end items-center transition-opacity duration-1000"
+                        ref={floor} className="fixed bottom-0 left-0 w-full h-screen flex flex-col justify-end items-center transition-opacity duration-1000"
                         style={{
-                            zIndex: scrollProgress > 0.75 ? 10 : -10,
-                            opacity: Math.min(1, Math.max(0, (scrollProgress - 0.75) * 4)),
-                            transform: `translateY(${scrollProgress > 0.9 ? `${(scrollProgress - 0.9) * -100}px` : '0px'})`,
-                            background: 'transparent',
+                            opacity: 0,
                         }}
                     >
-                        <div className="relative w-full h-[350px]">
+                        {loadFloor && <div className="relative w-full h-[350px]">
                             <div className="absolute bottom-0 left-0 right-0 h-full bg-gradient-to-t from-[#000000] via-[#00050d] to-transparent"></div>
 
                             <div className="absolute bottom-0 left-0 w-full h-[150px] z-0 overflow-hidden"
@@ -310,7 +322,7 @@ const DeepSeaBackground = () => {
                             <ImageMarineAnimal src={starfish1} alt="Deep Sea Starfish" className="right-[45%] bottom-[3%] w-[70px] h-auto" style={{ zIndex: 4 }} animationClass="slow-pulse" />
                             <ImageMarineAnimal src={fish1} alt="Deep Sea Fish" className="left-[60%] bottom-[15%] w-[100px] h-auto" style={{ zIndex: 5 }} animationClass="animate-swim-gentle" />
                             <ImageMarineAnimal src={octopusImage} alt="Deep Sea Octopus" className="left-[25%] bottom-[-2%] w-[120px] h-auto" style={{ zIndex: 6 }} animationClass="octopus-float" />
-                        </div>
+                        </div>}
                     </div>
                 </div>
             </div>

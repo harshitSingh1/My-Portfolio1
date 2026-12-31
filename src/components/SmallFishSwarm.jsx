@@ -1,273 +1,98 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react'
+import { useEffect, useRef } from "react"
 
 const fishColors = ["#fbbf24", "#f87171", "#60a5fa", "#34d399", "#f472b6", "#a78bfa", "#facc15", "#84cc16", "#22d3ee", "#f97316"]
 const sprinkleColors = ["#f87171", "#fbbf24", "#60a5fa", "#34d399", "#f472b6", "#a78bfa", "#facc15", "#22d3ee", "#fb7185"]
 
-const SmallFish = React.memo(({ fishData }) => {
-  const { x, y, direction, color } = fishData
-  
-  return (
-    <svg
-      viewBox="0 0 24 12"
-      width="28"
-      height="14"
-      className="small-fish-interactive"
-      style={{
-        position: 'absolute',
-        left: `${x}px`,
-        top: `${y}px`,
-        transform: `scaleX(${direction})`,
-        willChange: 'transform',
-        filter: 'drop-shadow(0 0 2px rgba(0,0,0,0.2))',
-      }}
-    >
-      <ellipse cx="12" cy="6" rx="10" ry="5" fill={color} />
-      <polygon points="0,6 6,0 6,12" fill={color} style={{ filter: "brightness(0.8)" }} />
-      <circle cx="18" cy="6" r="1.5" fill="#000" />
-    </svg>
-  )
-})
-
-const FoodPellet = React.memo(({ pelletData }) => (
-  <div
-    className="food-pellet-interactive"
-    style={{
-      left: `${pelletData.x}px`,
-      top: `${pelletData.y}px`,
-      width: '6px',
-      height: '6px',
-      background: pelletData.color,
-      borderRadius: '50%',
-      position: 'fixed',
-      filter: 'drop-shadow(0 0 2px currentColor)',
-      zIndex: 50,
-      pointerEvents: 'none'
-    }}
-  />
-))
-
-const SmallFishSwarm = () => {
-  const [fishes, setFishes] = useState([])
-  const [foodPellets, setFoodPellets] = useState([])
-  const [groupPosition, setGroupPosition] = useState({ x: 0, y: 0 })
-  const cursorPosRef = useRef({ x: 0, y: 0 })
-  const lastFoodTimeRef = useRef(0)
-  const animationFrameId = useRef(null)
-  const foodPelletsRef = useRef([])
-
-  // Initialize fish swarm
+export default function SmallFishSwarm() {
+  const ref = useRef(null)
   useEffect(() => {
-    setGroupPosition({ 
-      x: window.innerWidth / 2 - 180, 
-      y: window.innerHeight / 2 + 80 
-    })
-
-    const initialFishes = Array.from({ length: 25 }, (_, i) => ({
-      id: `fish-${Date.now()}-${i}`,
-      x: Math.random() * 300,
-      y: Math.random() * 150,
-      z: Math.random() * 100 - 50,
-      speed: 0.8 + Math.random() * 0.7,
-      direction: Math.random() > 0.5 ? 1 : -1,
-      targetFoodId: null,
-      eating: false,
-      timeToEat: 0,
-      angleOffset: Math.random() * Math.PI * 2,
-      orbitRadius: 70 + Math.random() * 50,
-      currentAngle: Math.random() * Math.PI * 2,
-      color: fishColors[i % fishColors.length],
-      timeToChangeTarget: Math.random() * 2000 + 1000,
-      lastTargetCheck: Date.now(),
+    const canvas = ref.current
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return
+    const motion = matchMedia('(prefers-reduced-motion: reduce)')
+    let width, height, frame, last = 0, lastFeed = 0
+    const food = []
+    const fish = Array.from({ length: innerWidth < 700 ? 12 : 25 }, (_, i) => ({
+      x: Math.random() * innerWidth, y: Math.random() * innerHeight,
+      speed: 40 + Math.random() * 45, color: fishColors[i % fishColors.length]
     }))
-    setFishes(initialFishes)
-  }, [])
 
-  // Create food pellets at cursor position
-  const createFoodPellet = useCallback((x, y) => {
-    const newPellet = {
-      id: `pellet-${Date.now()}-${Math.random().toString(36).substr(2, 5)}`,
-      x,
-      y,
-      eaten: false,
-      fallDistance: 0,
-      fallSpeed: 1.3 + Math.random() * 0.15,
-      color: sprinkleColors[Math.floor(Math.random() * sprinkleColors.length)],
-      createdAt: Date.now(),
-      lifespan: 3000 + Math.random() * 1000
+    function resize() {
+      width = innerWidth
+      height = innerHeight
+      const scale = Math.min(devicePixelRatio, 1.5)
+      canvas.width = width * scale
+      canvas.height = height * scale
+      ctx.setTransform(scale, 0, 0, scale, 0, 0)
     }
-    setFoodPellets(prev => [...prev, newPellet])
-    return newPellet
-  }, [])
 
-  // Track cursor movement and create food
-  useEffect(() => {
-    const handleMouseMove = (e) => {
-      cursorPosRef.current = { x: e.clientX, y: e.clientY }
-      const now = Date.now()
-      if (now - lastFoodTimeRef.current > 100) {
-        createFoodPellet(e.clientX, e.clientY)
-        lastFoodTimeRef.current = now
+    function feed(event) {
+      if (motion.matches || event.target.closest?.('input,textarea,a,button')) return
+      if (event.type === 'pointermove' && (event.pointerType !== 'mouse' || event.timeStamp - lastFeed < 150)) return
+      lastFeed = event.timeStamp
+      if (food.length >= 16) food.shift()
+      food.push({ x: event.clientX, y: event.clientY, expires: performance.now() + 3000,
+        color: sprinkleColors[Math.floor(Math.random() * sprinkleColors.length)] })
+    }
+
+    function draw(now) {
+      frame = requestAnimationFrame(draw)
+      if (now - last < 32) return
+      const dt = Math.min(0.06, (now - last) / 1000)
+      last = now
+      ctx.clearRect(0, 0, width, height)
+      while (food.length && food[0].expires < now) food.shift()
+      for (const pellet of food) {
+        pellet.y += dt * 14
+        ctx.fillStyle = pellet.color
+        ctx.fillRect(pellet.x, pellet.y, 4, 4)
       }
+      fish.forEach((f, i) => {
+        const target = food[0]
+        const dx = target ? target.x - f.x : 1
+        const dy = target ? target.y - f.y : Math.sin(now / 1200 + i) * 0.4
+        const distance = Math.hypot(dx, dy)
+        if (target && distance < 8) food.shift()
+        const step = dt * f.speed * (target ? 2 : 1) / Math.max(distance, 1)
+        f.x += dx * step
+        f.y = Math.max(0, Math.min(height, f.y + dy * step))
+        if (f.x > width + 16) f.x = -16
+        ctx.save()
+        ctx.translate(f.x, f.y)
+        ctx.scale(dx < 0 ? -1 : 1, 1)
+        ctx.fillStyle = f.color
+        ctx.beginPath()
+        ctx.ellipse(0, 0, 10, 5, 0, 0, Math.PI * 2)
+        ctx.moveTo(-7, 0)
+        ctx.lineTo(-14, -5)
+        ctx.lineTo(-14, 5)
+        ctx.fill()
+        ctx.fillStyle = '#101827'
+        ctx.fillRect(5, -2, 3, 3)
+        ctx.restore()
+      })
     }
 
-    const handleClick = (e) => {
-      createFoodPellet(e.clientX, e.clientY)
+    function sync() {
+      cancelAnimationFrame(frame)
+      if (motion.matches || document.hidden) ctx.clearRect(0, 0, width, height)
+      else frame = requestAnimationFrame(draw)
     }
-
-    window.addEventListener('mousemove', handleMouseMove)
-    window.addEventListener('click', handleClick)
+    resize()
+    sync()
+    window.addEventListener('resize', resize)
+    window.addEventListener('pointermove', feed)
+    window.addEventListener('click', feed)
+    document.addEventListener('visibilitychange', sync)
+    motion.addEventListener('change', sync)
     return () => {
-      window.removeEventListener('mousemove', handleMouseMove)
-      window.removeEventListener('click', handleClick)
+      cancelAnimationFrame(frame)
+      window.removeEventListener('resize', resize)
+      window.removeEventListener('pointermove', feed)
+      window.removeEventListener('click', feed)
+      document.removeEventListener('visibilitychange', sync)
+      motion.removeEventListener('change', sync)
     }
-  }, [createFoodPellet])
-
-  // Animation loop
-useEffect(() => {
-    const distance = (x1, y1, x2, y2) => Math.hypot(x2 - x1, y2 - y1)
-    const animate = () => {
-      const now = Date.now()
-      setFoodPellets(prevPellets => {
-        const updated = prevPellets
-          .map(p => ({
-            ...p,
-            y: p.y + p.fallSpeed,
-            fallDistance: p.fallDistance + p.fallSpeed
-          }))
-          .filter(p => {
-            const isExpired = (now - p.createdAt) > p.lifespan
-            return p.fallDistance < 500 && !p.eaten && !isExpired
-          })
-        
-        foodPelletsRef.current = updated
-        return updated
-      })
-
-      // Update fish positions
-      setFishes(currentFishes => {
-        return currentFishes.map(fish => {
-          let newFish = { ...fish }
-          const now = Date.now()
-
-          if (newFish.eating) {
-            if (now > newFish.timeToEat) newFish.eating = false
-            return newFish
-          }
-
-          // Food targeting logic
-          if (now > newFish.lastTargetCheck + newFish.timeToChangeTarget) {
-            let nearestFood = null
-            let minDist = Infinity
-            const fishX = groupPosition.x + newFish.x
-            const fishY = groupPosition.y + newFish.y
-
-            foodPelletsRef.current.forEach(food => {
-              if (food.eaten) return
-              const dist = distance(fishX, fishY, food.x, food.y)
-              if (dist < minDist && dist < 200) {
-                minDist = dist
-                nearestFood = food
-              }
-            })
-
-            newFish.targetFoodId = nearestFood?.id || null
-            newFish.lastTargetCheck = now
-            newFish.timeToChangeTarget = Math.random() * 1500 + 800
-          }
-
-          // Movement logic
-          if (newFish.targetFoodId) {
-            const targetFood = foodPelletsRef.current.find(f => f.id === newFish.targetFoodId)
-            if (targetFood) {
-              const fishX = groupPosition.x + newFish.x
-              const fishY = groupPosition.y + newFish.y
-              const dx = targetFood.x - fishX
-              const dy = targetFood.y - fishY
-              const angle = Math.atan2(dy, dx)
-              const speed = newFish.speed * 1.8
-
-              newFish.x += Math.cos(angle) * speed
-              newFish.y += Math.sin(angle) * speed
-              newFish.direction = dx >= 0 ? 1 : -1
-
-              if (distance(fishX, fishY, targetFood.x, targetFood.y) < 10) {
-                newFish.eating = true
-                newFish.timeToEat = now + 600 + Math.random() * 400
-                setFoodPellets(prev => prev.map(p => 
-                  p.id === targetFood.id ? { ...p, eaten: true } : p
-                ))
-              }
-            } else {
-              newFish.targetFoodId = null
-            }
-          } else {
-            // Orbiting behavior
-            newFish.currentAngle += (newFish.speed * 0.02) / (newFish.orbitRadius / 80)
-            const centerX = 180
-            const centerY = 90
-            const targetX = centerX + newFish.orbitRadius * Math.cos(newFish.currentAngle + newFish.angleOffset)
-            const targetY = centerY + newFish.orbitRadius * 0.8 * Math.sin(newFish.currentAngle + newFish.angleOffset)
-            
-            newFish.x += (targetX - newFish.x) * 0.05
-            newFish.y += (targetY - newFish.y) * 0.05
-            newFish.x = Math.max(0, Math.min(360 - 28, newFish.x))
-            newFish.y = Math.max(0, Math.min(180 - 14, newFish.y))
-
-            if (Math.cos(newFish.currentAngle + newFish.angleOffset) > 0.05) newFish.direction = 1
-            if (Math.cos(newFish.currentAngle + newFish.angleOffset) < -0.05) newFish.direction = -1
-          }
-
-          return newFish
-        })
-      })
-
-      // Update group position to follow cursor
-      setGroupPosition(prev => {
-        const targetX = cursorPosRef.current.x - 180
-        const targetY = cursorPosRef.current.y + 80
-        const ease = 0.08
-        return {
-          x: prev.x + (targetX - prev.x) * ease,
-          y: prev.y + (targetY - prev.y) * ease
-        }
-      })
-
-      animationFrameId.current = requestAnimationFrame(animate)
-    }
-
-    animationFrameId.current = requestAnimationFrame(animate)
-    return () => cancelAnimationFrame(animationFrameId.current)
   }, [])
-
-  return (
-    <>
-      <div style={{ 
-        position: 'fixed',
-        top: 0,
-        left: 0,
-        width: '100vw',
-        height: '100vh',
-        pointerEvents: 'none',
-        zIndex: 45
-      }}>
-        {foodPellets.map(pellet => 
-          !pellet.eaten && <FoodPellet key={pellet.id} pelletData={pellet} />
-        )}
-      </div>
-      
-      <div style={{
-        position: 'fixed',
-        left: `${groupPosition.x}px`,
-        top: `${groupPosition.y}px`,
-        width: '360px',
-        height: '180px',
-        pointerEvents: 'none',
-        zIndex: 40,
-      }}>
-        {fishes.map(fish => <SmallFish key={fish.id} fishData={fish} />)}
-      </div>
-    </>
-  )
+  return <canvas ref={ref} className="fixed inset-0 w-full h-full pointer-events-none z-10" />
 }
-
-export default SmallFishSwarm

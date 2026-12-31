@@ -1,14 +1,7 @@
-import React, { useRef, useEffect } from 'react'
-import { motion, useScroll, useTransform, AnimatePresence } from 'framer-motion'
+import React from 'react'
+import { motion, AnimatePresence } from 'framer-motion'
 
 const Experience = ({ id }) => {
-  const ref = useRef(null)
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ["start start", "end end"]
-  })
-
-
   const experiences = [
     {
       icon: (
@@ -112,7 +105,6 @@ const Experience = ({ id }) => {
   return (
     <section 
       id={id} 
-      ref={ref}
       className="relative min-h-screen py-20 overflow-hidden"
       style={{ background: 'transparent' }}
     >

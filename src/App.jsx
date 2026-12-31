@@ -1,6 +1,5 @@
-import { useState, useEffect } from 'react' 
+import { Component, lazy, Suspense, useEffect, useState } from 'react'
 import Navbar from './sections/Navbar'
-import DeepSeaBackground from './components'
 import Hero from './sections/Hero'
 import About from './sections/About'
 import Skills from './sections/Skills'
@@ -8,58 +7,52 @@ import Experience from './sections/Experience'
 import Projects from './sections/Projects'
 import Contact from './sections/Contact'
 
-export default function App() {
-  const [activeSection, setActiveSection] = useState('home')
+const Ocean = lazy(() => import('./components'))
 
+export class Recovery extends Component {
+  state = { failed: false }
+
+  static getDerivedStateFromError() {
+    return { failed: true }
+  }
+
+  render() {
+    return this.state.failed ? this.props.fallback : this.props.children
+  }
+}
+
+function Background() {
+  const [ready, setReady] = useState(false)
   useEffect(() => {
-    const timeoutId = setTimeout(() => {
-      window.scrollTo(0, 0);
-    }, 100);
-    
-    let ticking = false;
-    const handleScroll = () => {
-      if (!ticking) {
-        window.requestAnimationFrame(() => {
-          const sections = ['home', 'about', 'skills', 'experience', 'projects', 'contact']
-          const scrollPosition = window.scrollY + 100
+    const frame = requestAnimationFrame(() => setReady(true))
+    return () => cancelAnimationFrame(frame)
+  }, [])
+  return ready && (
+    <Recovery fallback={null}>
+      <Suspense fallback={null}><Ocean /></Suspense>
+    </Recovery>
+  )
+}
 
-          for (const section of sections) {
-            const element = document.getElementById(section)
-            if (element) {
-              const offsetTop = element.offsetTop
-              const offsetHeight = element.offsetHeight
-
-              if (scrollPosition >= offsetTop && scrollPosition < offsetTop + offsetHeight) {
-                setActiveSection(section)
-                break
-              }
-            }
-          }
-          ticking = false;
-        });
-        ticking = true;
-      }
-    }
-
-    window.addEventListener('scroll', handleScroll, { passive: true })
-    return () => {
-      window.removeEventListener('scroll', handleScroll);
-      clearTimeout(timeoutId);
-    }
+export default function App() {
+  useEffect(() => {
+    // Native fragment navigation may have run before React created the target.
+    const target = document.getElementById(location.hash.slice(1))
+    if (target && !window.scrollY) target.scrollIntoView({ behavior: 'instant' })
   }, [])
 
   return (
     <div className="relative">
-      <Navbar activeSection={activeSection} />
-      <DeepSeaBackground />
-      <div className="relative z-10 pt-16">
+      <Navbar />
+      <Background />
+      <main className="relative z-10 pt-16">
         <Hero id="home" />
         <About id="about" />
         <Skills id="skills" />
         <Experience id="experience" />
         <Projects id="projects" />
         <Contact id="contact" />
-      </div>
+      </main>
     </div>
   )
 }

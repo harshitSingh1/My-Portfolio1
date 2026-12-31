@@ -34,7 +34,6 @@ const About = ({ id }) => {
     >
       <style>
         {`
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
 
         .font-inter {
             font-family: 'Inter', sans-serif;
@@ -164,7 +163,7 @@ const About = ({ id }) => {
                 }}
               />
               <motion.img
-                src={developerImage}
+                src={developerImage} loading="lazy" decoding="async"
                 alt="Developer Illustration"
                 className="relative z-10 w-full h-full object-contain drop-shadow-[0_0_20px_rgba(0,180,255,0.7)]"
                 animate={{

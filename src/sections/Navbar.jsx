@@ -25,26 +25,24 @@ const Navbar = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   useEffect(() => {
-    const handleScroll = () => {
-      const sections = ['home', 'about', 'skills', 'experience', 'projects', 'contact'];
-      const scrollPosition = window.scrollY + window.innerHeight / 2;
-
-      for (const section of sections) {
-        const element = document.getElementById(section);
-        if (element) {
-          const offsetTop = element.offsetTop;
-          const offsetHeight = element.offsetHeight;
-
-          if (scrollPosition >= offsetTop && scrollPosition < offsetTop + offsetHeight) {
-            setActiveSection(section);
-            break;
-          }
-        }
-      }
-    };
-
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
+    const sections = Array.from(document.querySelectorAll('main section[id]'))
+    let frame
+    function update() {
+      frame = null
+      const active = sections.filter(section => section.getBoundingClientRect().top <= window.innerHeight / 2).pop()
+      setActiveSection(active?.id ?? 'home')
+    }
+    function schedule() {
+      if (!frame) frame = requestAnimationFrame(update)
+    }
+    update()
+    window.addEventListener('scroll', schedule, { passive: true })
+    window.addEventListener('resize', schedule)
+    return () => {
+      window.removeEventListener('scroll', schedule)
+      window.removeEventListener('resize', schedule)
+      cancelAnimationFrame(frame)
+    }
   }, []);
 
   const navItems = [
@@ -55,15 +53,6 @@ const Navbar = () => {
     { id: 'projects', icon: LayoutGrid, label: 'Projects' },
     { id: 'contact', icon: Mail, label: 'Contact' }
   ];
-
-  const handleNavItemClick = (id) => {
-    const element = document.getElementById(id);
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
-      setActiveSection(id);
-    }
-    setMobileOpen(false);
-  };
 
   return (
     <>
@@ -92,7 +81,9 @@ const Navbar = () => {
             return (
               <li key={item.id} className="relative group mx-1">
                 <motion.a
-                  onClick={() => handleNavItemClick(item.id)}
+                  href={`#${item.id}`}
+                  aria-current={isActive ? 'location' : undefined}
+                  onClick={() => setMobileOpen(false)}
                   className={`
                     relative flex flex-col items-center p-3 rounded-full text-sm transition-all duration-300 ease-in-out
                     ${isActive ? 'text-white' : COLORS.textLight}
@@ -161,6 +152,8 @@ const Navbar = () => {
         transition={{ duration: 0.8, delay: 0.3, type: 'spring', damping: 15, stiffness: 100 }}
       >
         <button
+          aria-label="Toggle navigation"
+          aria-expanded={mobileOpen}
           onClick={() => setMobileOpen(!mobileOpen)}
           className="p-3 rounded-full border shadow-lg text-white relative overflow-hidden"
           style={{
@@ -219,7 +212,9 @@ const Navbar = () => {
                 return (
                   <li key={item.id} className="mb-1 last:mb-0">
                     <motion.a
-                      onClick={() => handleNavItemClick(item.id)}
+                      href={`#${item.id}`}
+                      aria-current={isActive ? 'location' : undefined}
+                      onClick={() => setMobileOpen(false)}
                       className={`
                         relative flex items-center px-4 py-3 rounded-lg text-sm w-full
                         ${isActive ? 'text-white' : COLORS.textLight}

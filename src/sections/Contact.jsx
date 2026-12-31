@@ -1,5 +1,5 @@
 import React, { useState, useRef } from 'react';
-import { motion, useAnimation, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import {
   FaEnvelope,
   FaPhone,
@@ -13,6 +13,12 @@ import {
 } from 'react-icons/fa';
 import { RiSendPlaneFill } from 'react-icons/ri';
 
+const service = import.meta.env.VITE_EMAILJS_SERVICE_ID
+const template = import.meta.env.VITE_EMAILJS_TEMPLATE_ID
+const publicKey = import.meta.env.VITE_EMAILJS_PUBLIC_KEY
+const configured = Boolean(service && template && publicKey)
+const inbox = 'sharshitsingh007@gmail.com'
+
 const App = ({ id }) => {
   const [formData, setFormData] = useState({
     name: '',
@@ -21,7 +27,9 @@ const App = ({ id }) => {
   });
   const [isSubmitted, setIsSubmitted] = useState(false);
   const formRef = useRef();
-  const controls = useAnimation();
+  const busy = useRef(false)
+  const [sending, setSending] = useState(false)
+  const [error, setError] = useState('')
 
   const contactItems = [
     {
@@ -89,11 +97,34 @@ const App = ({ id }) => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    await controls.start({
-      scale: [1, 1.05, 1],
-      transition: { duration: 0.3 }
-    });
-    setIsSubmitted(true);
+    if (busy.current) return
+    const name = formData.name.trim()
+    const email = formData.email.trim()
+    const message = formData.message.trim()
+    if (!name || !email || !message) {
+      setError('Please complete all fields.')
+      return
+    }
+    setError('')
+    if (!configured) {
+      const body = encodeURIComponent(`${message}\n\n${name}\n${email}`)
+      window.location.href = `mailto:${inbox}?subject=Portfolio%20inquiry&body=${body}`
+      return
+    }
+    busy.current = true
+    setSending(true)
+    try {
+      const { send } = await import('@emailjs/browser')
+      const response = await send(service, template, { name, email, reply_to: email, message }, { publicKey })
+      if (response.status !== 200) throw new Error('Delivery request rejected')
+      setIsSubmitted(true)
+      setFormData({ name: '', email: '', message: '' })
+    } catch {
+      setError(`Unable to confirm sending. Your draft is preserved. Try again or email ${inbox}.`)
+    } finally {
+      busy.current = false
+      setSending(false)
+    }
   };
 
   const floatingVariants = {
@@ -209,7 +240,7 @@ const App = ({ id }) => {
                   className="bg-gray-900/80 backdrop-blur-sm rounded-xl p-8 border border-green-500/30 text-center"
                 >
                   <div className="text-green-400 text-6xl mb-4">✓</div>
-                  <h3 className="text-2xl font-bold mb-2">Message Sent!</h3>
+                  <h3 className="text-2xl font-bold mb-2">Message submitted</h3>
                   <p className="text-blue-100 mb-6">
                     Thank you for reaching out. I'll get back to you soon!
                   </p>
@@ -244,11 +275,12 @@ const App = ({ id }) => {
                         <input
                           type="text"
                           id="name"
-                          name="name"
+                          name="name" maxLength={100}
                           value={formData.name}
                           onChange={handleChange}
                           className="w-full px-4 py-3 bg-blue-900/30 border border-blue-700/50 rounded-lg focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent text-white placeholder-blue-300/50"
                           placeholder="Your name"
+                          disabled={sending}
                           required
                         />
                         <div className="absolute right-3 top-3 text-blue-300">
@@ -266,11 +298,12 @@ const App = ({ id }) => {
                         <input
                           type="email"
                           id="email"
-                          name="email"
+                          name="email" maxLength={254}
                           value={formData.email}
                           onChange={handleChange}
                           className="w-full px-4 py-3 bg-blue-900/30 border border-blue-700/50 rounded-lg focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent text-white placeholder-blue-300/50"
                           placeholder="your.email@example.com"
+                          disabled={sending}
                           required
                         />
                         <div className="absolute right-3 top-3 text-blue-300">
@@ -287,12 +320,13 @@ const App = ({ id }) => {
                       <div className="relative">
                         <textarea
                           id="message"
-                          name="message"
+                          name="message" maxLength={1500}
                           rows="5"
                           value={formData.message}
                           onChange={handleChange}
                           className="w-full px-4 py-3 bg-blue-900/30 border border-blue-700/50 rounded-lg focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent text-white placeholder-blue-300/50"
                           placeholder="Your message..."
+                          disabled={sending}
                           required
                         ></textarea>
                         <div className="absolute right-3 top-3 text-blue-300">
@@ -301,6 +335,8 @@ const App = ({ id }) => {
                       </div>
                     </motion.div>
 
+                    {!configured && <p>Send the draft in your email app. If it doesn’t open, email {inbox} directly.</p>}
+                    {error && <p role="alert">{error}</p>}
                     <motion.button
                       type="submit"
                       className="w-full px-6 py-4 bg-gradient-to-r from-purple-500 via-purple-800 to-purple-500 text-white rounded-xl font-semibold shadow-lg hover:shadow-xl transition-all duration-300 flex items-center justify-center space-x-2"
@@ -309,9 +345,9 @@ const App = ({ id }) => {
                         boxShadow: '0 0 20px rgba(255, 127, 80, 0.5)'
                       }}
                       whileTap={{ scale: 0.98 }}
-                      animate={controls}
+                      disabled={sending}
                     >
-                      <span>Send Message</span>
+                      <span>{sending ? 'Sending…' : configured ? 'Send Message' : 'Open email draft'}</span>
                       <FaPaperPlane className="animate-bounce" />
                     </motion.button>
                   </form>
