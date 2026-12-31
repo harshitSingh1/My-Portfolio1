@@ -38,7 +38,7 @@ export default function Navbar() {
           toggle.current.focus()
         }
       }}>
-      <a href="#home" className="signature" onClick={() => setOpen(false)}>
+      <a href="#home" className="signature" aria-label="Harshit Singh, back to surface" onClick={() => setOpen(false)}>
         <img src={wave} width="34" height="34" alt="" /> Harshit Singh
       </a>
       <a className="recruit-link" href="./recruiter.html">Recruiter mode</a>

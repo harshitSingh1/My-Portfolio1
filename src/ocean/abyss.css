@@ -57,5 +57,4 @@
   .station .scene-art::after {background:linear-gradient(#020f20aa,#020f20bf 49%,transparent 68%)}
   .station .scene-art {top:4rem}
   .station header {min-height:23rem}
-  body:has(.transmitter:focus-within) :is(.pip-station,.restore-pip) {visibility:hidden}
 }

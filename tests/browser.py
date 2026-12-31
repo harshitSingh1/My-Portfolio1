@@ -1,0 +1,137 @@
+"""Exercise dist using Playwright. Run after npm run build."""
+import argparse
+import gzip
+import os
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from threading import Thread
+from urllib.parse import urlsplit
+
+from playwright.sync_api import expect, sync_playwright
+
+DIST = Path(__file__).resolve().parents[1] / 'dist'
+
+
+class Static(SimpleHTTPRequestHandler):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, directory=str(DIST), **kwargs)
+
+    def log_message(self, *args):
+        pass
+
+
+def check_page(browser, url, width, height, output):
+    errors, files = [], []
+    page = browser.new_page(viewport=dict(width=width, height=height),
+                            reduced_motion='reduce' if width == 320 else 'no-preference',
+                            device_scale_factor=2 if width == 390 else 1)
+    page.on('pageerror', lambda error: errors.append(str(error)))
+
+    def received(response):
+        if response.status >= 400:
+            errors.append(response.url)
+        path = urlsplit(response.url).path.lstrip('/') or 'index.html'
+        files.append(DIST / path)
+
+    page.on('response', received)
+    page.set_default_timeout(15000)
+    get = page.locator
+
+    def capture(name):
+        if output:
+            output.mkdir(exist_ok=True, parents=True)
+            page.screenshot(path=output / f'{width}-{name}.png', animations='disabled')
+
+    try:
+        page.goto(url)
+        expect(get('#home h1')).to_be_visible()
+        page.wait_for_function("document.querySelector('#home img').naturalWidth > 0")
+        page.evaluate('document.fonts.ready')
+        # Budget the first screen before the optional desktop 3D timer.
+        initial = list(files)
+        size = sum(f.stat().st_size for f in initial)
+        print(width, 'initial bytes', size, flush=True)
+        assert size <= (480000 if width <= 600 else 550000), initial
+        assert not any(f.name.startswith(('Depths-', 'components-', 'Terminal-', 'city', 'reef', 'turtle'))
+                       for f in initial), initial
+        assert page.evaluate("document.activeElement === document.body")
+        capture('home')
+        get('.surface-actions button').focus()
+        page.keyboard.press('Enter')
+        expect(get('.console-body input')).to_be_focused()
+        page.keyboard.type('resume')
+        page.keyboard.press('Enter')
+        expect(get('.console-log a')).to_have_count(2)
+        page.keyboard.press('Escape')
+        expect(get('.surface-actions button')).to_be_focused()
+        if width <= 900:
+            get('[aria-controls=dive-links]').click()
+        get('nav a[href="#projects"]').click()
+        expect(get('.bathymeter span')).to_have_text('1000 m', timeout=12000)
+        expect(get('.city-index button')).to_have_count(6)
+        page.wait_for_function("document.querySelector('.archive img').naturalWidth > 0")
+        capture('projects')
+        get('.city-index button').last.click()
+        expect(get('.archive h3')).to_have_text('CodeMentor AI')
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+        if width <= 900:
+            assert not any(f.name.startswith('components-') for f in files)
+        # A fresh document exercises the lazy section on a direct visit.
+        page.goto(url+'?direct=1#contact')
+        expect(get('.bathymeter span')).to_have_text('4000 m', timeout=12000)
+        assert get('.transmitter form').evaluate('e => !e.checkValidity()')
+        if width <= 900:
+            dock = get('.docked .pip').bounding_box()
+            logo = get('.signature').bounding_box()
+            recruiter = get('.recruit-link').bounding_box()
+            assert dock['y'] >= 0 and dock['y'] + dock['height'] <= 64, dock
+            assert logo['x'] + logo['width'] <= dock['x'], (logo,dock)
+            assert dock['x'] + dock['width'] <= recruiter['x'], (recruiter,dock)
+        capture('contact')
+        assert not errors, errors
+    except Exception:
+        capture('failure')
+        raise
+    finally:
+        page.close()
+
+
+def fallback(browser, url):
+    page = browser.new_page(java_script_enabled=False)
+    page.goto(url)
+    page.locator('a[href="./recruiter.html"]').click()
+    expect(page.locator('h1')).to_have_text('Harshit Singh')
+    link = page.locator('a[download]').get_attribute('href')
+    pdf = page.request.get(url + link.removeprefix('./'))
+    assert pdf.ok and pdf.body().startswith(b'%PDF-')
+    assert pdf.body() == (DIST / 'Harshit-Singh-Resume.pdf').read_bytes()
+    page.close()
+
+
+def run():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--browser', choices=['chromium','firefox','webkit'], required=True)
+    parser.add_argument('--screens', type=Path)
+    args = parser.parse_args()
+    entry, = (DIST / 'assets').glob('index-*.js')
+    size = len(gzip.compress(entry.read_bytes()))
+    print('entry gzip bytes', size, flush=True)
+    assert size < 85000
+    with ThreadingHTTPServer(('127.0.0.1', 0), Static) as server, sync_playwright() as pw:
+        Thread(target=server.serve_forever, daemon=True).start()
+        url = f'http://127.0.0.1:{server.server_port}/'
+        options = {}
+        if args.browser == 'chromium' and os.getenv('CHROMIUM_PATH'):
+            options = dict(executable_path=os.environ['CHROMIUM_PATH'], args=['--disable-webgl'])
+        browser = getattr(pw, args.browser).launch(**options)
+        print(args.browser, browser.version, flush=True)
+        for width, height in [(390,844),(1440,900),(320,640),(844,390)]:
+            check_page(browser, url, width, height, args.screens)
+        fallback(browser, url)
+        browser.close()
+        server.shutdown()
+        print('PASS', args.browser)
+
+
+if __name__ == '__main__':
+    run()

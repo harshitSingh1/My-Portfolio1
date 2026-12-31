@@ -1,8 +1,16 @@
 {
-  "rewrites": [
+  "headers": [
     {
-      "source": "/(.*)",
-      "destination": "/index.html"
+      "source": "/assets/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+      ]
+    },
+    {
+      "source": "/Harshit-Singh-Resume.pdf",
+      "headers": [
+        { "key": "Content-Disposition", "value": "inline; filename=Harshit-Singh-Resume.pdf" }
+      ]
     }
   ]
 }

@@ -103,10 +103,10 @@
 }
 .pip-position {
   position:absolute;
-  width:calc(var(--size) + (86px - var(--size)) * var(--travel));
+  width:calc(var(--size) + (var(--dock-size,86px) - var(--size)) * var(--travel));
   aspect-ratio:1.35;
-  top:calc(var(--start-y) + (100svh - 58px - var(--start-y))*var(--travel));
-  left:calc(var(--start-x) + (100vw - 58px - var(--start-x))*var(--travel));
+  top:calc(var(--start-y) + (var(--dock-y,100svh - 58px) - var(--start-y))*var(--travel));
+  left:calc(var(--start-x) + (var(--dock-x,100vw - 58px) - var(--start-x))*var(--travel));
   transform:translate(-50%,-50%);
   pointer-events:none;
 }
@@ -177,3 +177,28 @@
   .sonar-ring:after {animation-delay:.28s}
 }
 @keyframes sonar-sweep {from {opacity:.95;transform:scale(.45)} to {opacity:0;transform:scale(7)}}
+
+/* Keep the compact guide out of the reading column and above form fields. */
+.expedition:not(.submerged):not(.expanded) {
+  background:linear-gradient(#020c20bd, #02102866 65%, transparent);
+  text-shadow:0 1px 5px #001024;
+}
+.expedition nav [aria-current="location"]:not(:last-child) {
+  text-decoration:underline;text-underline-offset:.55em;text-decoration-thickness:2px
+}
+@media(max-width:900px) {
+  .pip-station {--dock-size:60px;--dock-x:calc(5vw + 222px);--dock-y:32px}
+  .pip-station.docked {z-index:51}
+  .docked .pip-panel {inset:72px auto auto 5vw;max-height:calc(100dvh - 86px);overscroll-behavior:contain}
+  .docked .pip {box-shadow:0 0 0 1px #89e9ee55;background:#09263e}
+  .expedition:has(~ .docked) {height:64px;background-color:var(--nav-glass)}
+  .expedition.expanded ~ .pip-station {visibility:hidden}
+  .station footer {gap:1.5rem}
+  .station footer div:first-child {gap:0}
+}
+@media(max-width:520px) {
+  .pip-station {--dock-x:calc(5vw + 78px)}
+  .expedition:has(~ .docked) .signature {font-size:0;min-width:44px;min-height:44px}
+  .ruins .city-index button {font-size:clamp(.69rem,3.1vw,.9rem)}
+  .ruins .city-index button span {font-size:.68rem}
+}

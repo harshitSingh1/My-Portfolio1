@@ -90,3 +90,27 @@ Both HTML entry points include static metadata. The canonical origin comes from 
 The analytics loader requests Vercel Web Analytics on the production origin only for the portfolio and recruiter pages. It skips Do Not Track and Global Privacy Control and normalizes page URLs before sending. No custom form or terminal events are configured. The hosting project must have Web Analytics enabled. Check the production script response and page views in the project dashboard after deployment. Local tests exercise the loader with a stub, without sending live analytics.
 
 Run `npm run build`, `npm run lint` and `node --test tests/*.test.mjs`.
+
+## Release verification (phases 19 and 20)
+
+Run `npm ci` and `npm run verify` with Node 22. This runs lint, the Node tests, a production build and release asset checks. Install Python Playwright in an isolated environment with `python -m pip install 'playwright>=1.55,<2'` and `python -m playwright install --with-deps chromium firefox webkit`. Run each engine against the same completed build. Avoid rebuilding dist while the server is running.
+
+```sh
+npm run test:browser -- --browser chromium --screens screenshots/chromium
+npm run test:browser -- --browser firefox --screens screenshots/firefox
+npm run test:browser -- --browser webkit --screens screenshots/webkit
+```
+
+The browser check serves only dist on an ephemeral loopback port. It covers a high-density 390×844 viewport, 1440×900 desktop, 320×640 with reduced motion, and 844×390 landscape. Each case checks the hero, initial focus, keyboard terminal, project navigation and selection, direct contact URL, form validation and horizontal overflow. Mobile checks also guard the guide position. Each engine checks the recruiter page and PDF bytes with JavaScript disabled. Screenshots support visual review. No test sends an email.
+
+| Budget | Limit | Observed locally |
+| --- | ---: | ---: |
+| Entry JavaScript, gzip | 85,000 B | 77,772 B (Node) |
+| Cold phone, initial resource bodies | 480,000 B | 420,405–420,710 B |
+| Cold desktop, initial resource bodies | 550,000 B | 478,005–478,310 B |
+
+The byte totals use local file sizes for responses through hero image and font readiness, including the HTML. They exclude request headers and later interaction costs. They differ from the historical fixed 2.5-second sample above. Budgets allow roughly 10–15% headroom while guarding against a large module or scenery returning to the initial load. These are reproducible regression limits, not live Core Web Vitals.
+
+### Public release check
+
+After deploying, run `npm run test:release -- https://harshit-singh-portfolio1.vercel.app/` to check the HTML fingerprints, entry files, PDF, social card, sitemap, crawler rules and analytics loader over HTTPS. The command is read-only. A passing local check says nothing about which branch is deployed. The public site checked during development still served the original homepage and returned HTML at the new static asset paths. The new hosting configuration uses static files and fragment links without a blanket rewrite. Cache immutable hashed Vite assets only. Keep HTML and unversioned files revalidatable.
