@@ -343,9 +343,8 @@ const Hero = ({ id }) => {
                 whileHover={{ y: -5, scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
                 href="#contact"
-                className="px-8 py-3 bg-accent text-white rounded-full font-semibold shadow-lg hover:shadow-xl transition-all duration-300 flex items-center group relative overflow-hidden"
+                className="ocean-action"
               >
-                <span className="absolute inset-0 bg-gradient-to-r from-blue-600 to-purple-600 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></span>
                 <span className="relative z-10 flex items-center">
                   Contact Me
                   <motion.span
@@ -362,9 +361,8 @@ const Hero = ({ id }) => {
                 whileHover={{ y: -5, scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
                 href="#projects"
-                className="px-8 py-3 border-2 border-accent text-accent rounded-full font-semibold hover:bg-accent hover:text-white transition-all duration-300 flex items-center relative overflow-hidden"
+                className="ocean-action secondary"
               >
-                <span className="absolute inset-0 bg-accent opacity-0 hover:opacity-10 transition-opacity duration-300"></span>
                 <span className="relative z-10 flex items-center">
                   View Projects
                   <FaExternalLinkAlt className="ml-2" />

@@ -1,0 +1,71 @@
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  src: url("@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2") format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Playfair Display";
+  src: url("@fontsource-variable/playfair-display/files/playfair-display-latin-wght-normal.woff2") format("woff2");
+  font-weight: 400 900;
+  font-display: swap;
+}
+
+@theme static {
+  --color-abyss: #020712;
+  --color-midnight: #061a35;
+  --color-current-blue: #03658c;
+  --color-accent: #63fff1;
+  --color-pearl: #f5faff;
+  --color-sunset: #ff987e;
+  --color-luminous: #b6a2ff;
+  --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-display: "Playfair Display", Georgia, serif;
+  --radius-panel: 1.25rem;
+  --ease-current: cubic-bezier(.2,.7,.2,1);
+}
+
+:root {
+  --nav-glass: rgb(6 26 53 / 94%);
+  --nav-edge: rgb(3 76 103 / 90%);
+  --gutter: clamp(1rem, 4vw, 3rem);
+  --display-size: clamp(2.4rem, 5.5vw, 4.75rem);
+  --section-size: clamp(2rem, 4vw, 3.5rem);
+}
+
+@layer components {
+  .ocean-action {
+    display: inline-flex;
+    position: relative;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    padding: .8rem 1.6rem;
+    border-radius: 999px;
+    border: 1px solid var(--color-accent);
+    background: var(--color-accent);
+    color: var(--color-midnight);
+    font-weight: 700;
+    transition: color 180ms var(--ease-current), background 180ms var(--ease-current);
+  }
+  .ocean-action.secondary {
+    background: var(--nav-glass);
+    color: var(--color-accent);
+  }
+  .ocean-action:hover {
+    color: var(--color-midnight);
+    background: var(--color-pearl);
+  }
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-sunset);
+  outline-offset: 4px;
+}
+::selection { background: var(--color-accent); color: var(--color-abyss); }
+#home h1 { font-size: var(--display-size); line-height: 1.1; }
+main section > .container { padding-inline: var(--gutter); }
+main section h2 { font-size: var(--section-size); line-height: 1.15; }
+@media (prefers-reduced-motion: reduce) {
+  .ocean-action { transition: none; }
+}

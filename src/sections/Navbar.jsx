@@ -12,12 +12,10 @@ import {
 } from 'lucide-react'; 
 
 const COLORS = {
-  deepOcean: 'rgba(10, 25, 47, 0.7)',
-  lightOcean: 'rgba(0, 194, 203, 0.8)',
-  seafoam: 'rgba(128, 224, 235, 0.9)',
-  waveBlue: 'rgba(0, 123, 138, 0.6)',
-  textLight: '#E0F2F7',
-  textHover: '#FFFFFF',
+  deepOcean: 'var(--nav-glass)',
+  lightOcean: 'var(--color-current-blue)',
+  seafoam: 'var(--color-accent)',
+  waveBlue: 'var(--nav-edge)',
 };
 
 const Navbar = () => {
@@ -25,7 +23,8 @@ const Navbar = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   useEffect(() => {
-    const sections = Array.from(document.querySelectorAll('main section[id]'))
+    const main = document.querySelector('main')
+    let sections = []
     let frame
     function update() {
       frame = null
@@ -35,12 +34,19 @@ const Navbar = () => {
     function schedule() {
       if (!frame) frame = requestAnimationFrame(update)
     }
-    update()
+    const refresh = () => {
+      sections = Array.from(main.querySelectorAll('section[id]'))
+      schedule()
+    }
+    const observer = new MutationObserver(refresh)
+    observer.observe(main, { childList: true })
+    refresh()
     window.addEventListener('scroll', schedule, { passive: true })
     window.addEventListener('resize', schedule)
     return () => {
       window.removeEventListener('scroll', schedule)
       window.removeEventListener('resize', schedule)
+      observer.disconnect()
       cancelAnimationFrame(frame)
     }
   }, []);
@@ -86,7 +92,7 @@ const Navbar = () => {
                   onClick={() => setMobileOpen(false)}
                   className={`
                     relative flex flex-col items-center p-3 rounded-full text-sm transition-all duration-300 ease-in-out
-                    ${isActive ? 'text-white' : COLORS.textLight}
+                    ${isActive ? 'text-white' : 'text-pearl'}
                     hover:text-white cursor-pointer overflow-hidden
                   `}
                   whileHover={{ y: -5 }}
@@ -217,7 +223,7 @@ const Navbar = () => {
                       onClick={() => setMobileOpen(false)}
                       className={`
                         relative flex items-center px-4 py-3 rounded-lg text-sm w-full
-                        ${isActive ? 'text-white' : COLORS.textLight}
+                        ${isActive ? 'text-white' : 'text-pearl'}
                         hover:text-white cursor-pointer overflow-hidden
                       `}
                       whileTap={{ scale: 0.95 }}

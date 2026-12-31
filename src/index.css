@@ -1,12 +1,14 @@
 @import "tailwindcss";
+@import "./theme.css";
 
 html {
   scroll-behavior: smooth;
 }
 
 body {
-  font-family: 'Plus Jakarta Sans', sans-serif;
-  @apply bg-gradient-to-br from-slate-900 via-slate-800 to-zinc-900 text-slate-100;
+  font-family: var(--font-sans);
+  background: linear-gradient(var(--color-midnight), var(--color-abyss));
+  color: var(--color-pearl);
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -14,7 +16,7 @@ body {
 }
 
 h1, h2, h3, h4, h5, h6 {
-  font-family: 'Playfair Display', serif;
+  font-family: var(--font-display);
 }
 
 .container {

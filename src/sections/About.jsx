@@ -1,6 +1,6 @@
 import React, { useRef } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
-import developerImage from '../assets/developer-illustration1.png'; 
+import developerImage from '../generated/developer-illustration1.webp';
 
 const About = ({ id }) => {
   const ref = useRef(null);
@@ -30,14 +30,11 @@ const About = ({ id }) => {
     <section 
       id={id} 
       ref={ref}
-      className="relative min-h-[150vh] overflow-hidden text-white font-inter" 
+      className="relative min-h-[150vh] overflow-hidden text-white"
     >
       <style>
         {`
 
-        .font-inter {
-            font-family: 'Inter', sans-serif;
-        }
 
         .text-glow {
             text-shadow:
@@ -163,7 +160,7 @@ const About = ({ id }) => {
                 }}
               />
               <motion.img
-                src={developerImage} loading="lazy" decoding="async"
+                src={developerImage} width="500" height="500" loading="lazy" decoding="async"
                 alt="Developer Illustration"
                 className="relative z-10 w-full h-full object-contain drop-shadow-[0_0_20px_rgba(0,180,255,0.7)]"
                 animate={{

@@ -49,13 +49,16 @@ const Submarine = ({ submarineRef }) => (
 );
 
 
+const images = import.meta.glob('../generated/*-{384,768}.webp', { eager: true, import: 'default' })
+const preview = (name, width) => images[`../generated/${name}-${width}.webp`]
+
 const Projects = ({ id }) => {
   const projects = [
     {
       title: "ShikshaSathi AI",
       technologies: ["React 19", "TypeScript", "Tailwind", "Node.js", "ElevenLabs"],
       description: "Designed voice-first AI teaching platform generating multilingual lessons, quizzes, visual learning flows, and AI narration with Gemini, ElevenLabs, structured prompt engineering, and speech recognition. Engineered a resilient AI pipeline with 3-tier provider fallback, Zod schema validation, smart-board optimized UI, session management, and modular component architecture for reliable classroom delivery.",
-      imageUrl: "/shikshasathi.png",
+      image: "shikshasathi",
       links: [
         { icon: <GithubIcon />, url: "https://github.com/harshitSingh1/ShikshaSathi", text: "Code" },
         { icon: <ExternalLinkIcon />, url: "https://shiksha-sathi-seven.vercel.app/", text: "Live" }
@@ -65,7 +68,7 @@ const Projects = ({ id }) => {
       title: "SpendSense",
       technologies: ["Next.js", "Tailwind", "Node.js", "Express", "MongoDB"],
       description: "Built a scalable AI-powered financial intelligence platform with 15+ wealth planning tools, modular REST APIs, secure authentication, and MongoDB-backed architecture for personalized financial insights. Developed backend services featuring OTP protection, API rate limiting, payload sanitization, AI powered recommendations, and scalable database workflows for secure financial management.",
-      imageUrl: "/spendsense.png",
+      image: "spendsense",
       links: [
         { icon: <GithubIcon />, url: "https://github.com/harshitSingh1/SpendSense", text: "Code" },
         { icon: <ExternalLinkIcon />, url: "https://spendsense-kzv9.onrender.com/", text: "Live" }
@@ -75,7 +78,7 @@ const Projects = ({ id }) => {
       title: "First30.ai",
       technologies: ["React", "TypeScript", "Tailwind", "ElevenLabs", "Supabase"],
       description: "A voice-guided emergency assistance platform designed for the critical first 30 minutes before professional help arrives. It provides step by step guidance for 15+ emergency types, multilingual voice narration powered by ElevenLabs, and location based help to find nearby hospitals, transforming bystanders into capable first responders.",
-      imageUrl: "/first30ai.png",
+      image: "first30ai",
       links: [
         { icon: <GithubIcon />, url: "https://github.com/harshitSingh1/First-30", text: "Code" },
         { icon: <ExternalLinkIcon />, url: "https://preview--first-30-aid.lovable.app/", text: "Live" }
@@ -85,7 +88,7 @@ const Projects = ({ id }) => {
       title: "PuzzleLogicHub",
       technologies: ["Next.js 14", "TypeScript", "Tailwind", "React Query", "REST API"],
       description: "A modern Next.js web application delivering daily step-by-step solutions for LinkedIn puzzle games. Features Server-Side Rendering (SSR) and Static Site Generation (SSG) for optimal SEO, seamlessly integrated with a decoupled backend REST API to fetch daily puzzle guides, videos, and dynamic content.",
-      imageUrl: "/puzzlelogichub.png",
+      image: "puzzlelogichub",
       links: [
         { icon: <GithubIcon />, url: "https://github.com/harshitSingh1/DailyPuzzleSolve", text: "Code" },
         { icon: <ExternalLinkIcon />, url: "https://www.logicpuzzlehub.xyz/", text: "Live" }
@@ -95,7 +98,7 @@ const Projects = ({ id }) => {
       title: "CivicLens",
       technologies: ["React", "TypeScript", "Nodejs", "Express.js", "MongoDB"],
       description: "Built a scalable full-stack platform with role-based access control (RBAC) and structured workflows, similar to CRM-style data management systems. Integrated modular backend APIs for handling submissions, validations, status tracking in different user roles. Implemented features like upvote, comment, and verification, improving user engagement by 40%.",
-      imageUrl: "/civiclens.png",
+      image: "civiclens",
       links: [
         { icon: <GithubIcon />, url: "https://github.com/harshitSingh1/CivicLens", text: "Code" },
         { icon: <ExternalLinkIcon />, url: "https://civiclens-frontend.onrender.com/", text: "Live" }
@@ -105,7 +108,7 @@ const Projects = ({ id }) => {
       title: "CodeMentor AI",
       technologies: ["Chrome Extension (MV3)", "JavaScript", "AI APIs", "DOM Mutation"],
       description: "An AI-powered DSA mentor Chrome Extension that guides users through LeetCode, Codeforces, and HackerRank problems. Features a progressive hint ladder, stuck detector, real-time approach comparator, and mistake pattern radar—all designed to coach algorithm solving skills without ever spoiling the final solution.",
-      imageUrl: "/codementor.png",
+      image: "codementor",
       links: [
         { icon: <GithubIcon />, url: "https://github.com/harshitSingh1/CodeMentor", text: "Code" },
         { icon: <ExternalLinkIcon />, url: "https://github.com/harshitSingh1/CodeMentor", text: "Extension" }
@@ -228,9 +231,9 @@ const Projects = ({ id }) => {
           viewport={{ once: true }}
           className="text-center mb-16"
         >
-          <h2 className="text-4xl md:text-5xl font-bold mb-4 text-glow font-inter">Projects</h2>
+          <h2 className="text-4xl md:text-5xl font-bold mb-4 text-glow">Projects</h2>
           <div className="w-20 h-1 bg-accent mx-auto mb-8"></div>
-          <p className="text-xl max-w-3xl mx-auto text-blue-100 font-inter">
+          <p className="text-xl max-w-3xl mx-auto text-blue-100">
             Innovative solutions developed to solve real-world problems across various domains.
           </p>
         </motion.div>
@@ -289,9 +292,12 @@ const Projects = ({ id }) => {
                 <div className="flex flex-col h-full">
                   {/* Image and Links */}
                   <div className="flex items-stretch mb-4 gap-8"> {/* Changed gap-4 to gap-8 here */}
-                    <div className="flex-shrink-0 w-4/5">
+                    <div className="flex-shrink-0 w-4/5 aspect-[2/1]">
                       <img
-                        src={project.imageUrl}
+                        src={preview(project.image, 384)}
+                        srcSet={`${preview(project.image, 384)} 384w, ${preview(project.image, 768)} 768w`}
+                        sizes="clamp(200px, 33vw, 360px)"
+                        decoding="async"
                         alt={project.title}
                         loading="lazy"
                         className="w-full h-full object-cover rounded-md shadow-md"
@@ -315,10 +321,10 @@ const Projects = ({ id }) => {
                   </div>
 
                   <div className="flex flex-col mb-3">
-                    <h3 className="text-2xl font-bold text-cyan-200 font-inter mb-2 whitespace-nowrap truncate">{project.title}</h3>
+                    <h3 className="text-2xl font-bold text-cyan-200 mb-2 whitespace-nowrap truncate">{project.title}</h3>
                     <div className="flex flex-wrap gap-1.5">
                       {project.technologies.map((tech, i) => (
-                        <span key={i} className="px-2.5 py-0.5 bg-blue-800/50 text-xs rounded-full flex items-center font-inter border border-blue-700 hover:bg-blue-700/50 transition-colors">
+                        <span key={i} className="px-2.5 py-0.5 bg-blue-800/50 text-xs rounded-full flex items-center border border-blue-700 hover:bg-blue-700/50 transition-colors">
                           {tech}
                         </span>
                       ))}
@@ -327,7 +333,7 @@ const Projects = ({ id }) => {
 
                   {/* Description */}
                   <div className="mb-0 flex-grow">
-                    <p className="text-blue-100 text-sm font-inter">{project.description}</p>
+                    <p className="text-blue-100 text-sm">{project.description}</p>
                   </div>
                 </div>
               </motion.div>
@@ -377,9 +383,6 @@ const Projects = ({ id }) => {
 
       {/* Tailwind CSS and Custom Styles */}
       <style>{`
-        .font-inter {
-          font-family: 'Inter', sans-serif;
-        }
 
         .text-glow {
           text-shadow: 0 0 8px rgba(6, 182, 212, 0.8), 0 0 15px rgba(6, 182, 212, 0.4);

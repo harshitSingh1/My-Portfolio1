@@ -82,9 +82,8 @@ const Skills = ({ id }) => {
   ];
 
   return (
-    <section id={id} className="relative min-h-screen py-20 overflow-hidden font-inter text-white">
+    <section id={id} className="relative min-h-screen py-20 overflow-hidden text-white">
       <style>{`
-        body { font-family: 'Inter', sans-serif; margin: 0; }
         .text-glow {
           text-shadow: 0 0 8px rgba(0, 180, 255, 0.6), 0 0 15px rgba(0, 180, 255, 0.4);
         }

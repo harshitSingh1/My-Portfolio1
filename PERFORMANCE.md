@@ -32,3 +32,21 @@ The file total is uncompressed and excludes deferred assets loaded on descent. I
 Without configuration, the form opens a mail draft. The visitor sends it in their mail app. The page also displays a direct email address.
 
 For inline delivery, configure VITE_EMAILJS_SERVICE_ID, VITE_EMAILJS_TEMPLATE_ID and VITE_EMAILJS_PUBLIC_KEY in the deployment environment and rebuild. Use only browser-safe values. Set the recipient to your fixed inbox in the EmailJS template. Bind name, email, reply_to and message, and use reply_to as the reply address. Restrict allowed origins to trusted portfolio domains and enable provider abuse controls. Verify receipt with a real submission after configuration. A successful provider response means acceptance, not guaranteed inbox delivery.
+
+## Phases 03 and 04
+
+Compared with e822a01 using the same local sampling method, including the new local fonts.
+
+| Measurement | Phases 01–02 | Phases 03–04 |
+| --- | ---: | ---: |
+| Initial file bytes, median | 807,082 | 616,003 |
+| Entry JS gzip, kB | 161.33 | 136.47 |
+| Initial DOM elements, median | 915 | 388 |
+| Full production output, bytes | 20,425,557 | 2,659,148 |
+| Direct runtime dependencies | 27 | 8 |
+
+The production folder includes all deferred code and media. Its size is separate from first-visit traffic. The new build contains two self-hosted variable fonts, whereas the earlier test blocked external font requests. These are local build measurements, not live Core Web Vitals.
+
+Use npm ci followed by npm run dev or npm run build. Both scripts generate media before Vite starts. Original files in public and src/assets remain authoring inputs. Only referenced assets and the static directory ship. The six animated WebPs retain the original frame counts and durations. Direct links load the deeper section bundle immediately, while normal scrolling starts it near the end of About.
+
+See [the concept gallery](docs/concepts/README.md) for the design system and planned scenes.
