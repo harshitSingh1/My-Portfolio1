@@ -37,3 +37,7 @@ Open PIP and select Scan zone. Repeated scans replay the signal and count once p
 Move the mouse through open water or tap an empty area to drop food. The school renders on its own transparent canvas between the artwork and the guide. Fish slow into turns, swim along their heading and separate from their neighbours. Pause motion or enable reduced motion to stop the animation.
 
 The recruiter page and the downloadable PDF are maintained separately. The public PDF remains the earlier one-page edition.
+
+[Feeding prompts](idle1440.webp) · [PIP warning](warn1440.webp) · [Mobile school](idle390.webp)
+
+After three seconds without pointer movement, one or two fish ask for food. Moving the pointer dismisses the prompt. While PIP is visible the school warns about the submarine every seven to ten seconds. A dashed ring marks its firing radius during a shot. Each shot has a 60% chance to hit. A hit sends the fish darting away briefly.

@@ -32,3 +32,7 @@ await mkdir('static/licenses', { recursive: true })
 for (const family of ['playfair-display', 'plus-jakarta-sans']) {
   await copyFile(`node_modules/@fontsource-variable/${family}/LICENSE`, `static/licenses/${family}.txt`)
 }
+
+// Use the original shell mark at up to 3x the navbar size.
+await sharp('public/icon.svg').resize(108,108,{fit:'contain',background:'#00000000'})
+  .png().toFile('static/shell.png')

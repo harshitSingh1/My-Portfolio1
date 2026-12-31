@@ -44,5 +44,37 @@ export function steer(f, school, food, width, height, time, dt, lane) {
   if (!target) dy += .12 * Math.sin(time * .002 + f.phase)
   if (f.x < 24 || f.x > width-24) dx += f.x < 24 ? 1.6 : -1.6
   if (f.y < 84 || f.y > height-24) dy += f.y < 84 ? 1.6 : -1.6
+  if (f.fleeUntil > time && f.x > 30 && f.x < width-30 && f.y > 90 && f.y < height-30) {
+    swim(f, f.x - f.sourceX, f.y - f.sourceY, 235, dt)
+    return
+  }
   swim(f, dx, dy, target ? Math.min(260, f.cruise + nearest * .9) : f.cruise, dt)
+}
+
+export const fishColors = [
+  '#55eaff','#ff759f','#ffba40','#90f087','#aa8cff','#ff7554',
+  '#43ffd1','#ffe858','#80aaff','#ff89ef','#cdf66b','#6ab5ff',
+]
+export const foodColors = ['#ffca59','#fa548a','#4beeff','#9bff60','#cb88ff','#ff744a']
+
+export function warningDelay(random = Math.random) {
+  return 7000 + random() * 3000
+}
+
+// Fire one bubble at a time. Misses pass beside the target.
+export function fire(pip, candidates, now, random = Math.random) {
+  const target = candidates.find(f => {
+    const distance = Math.hypot(f.x-pip.x,f.y-pip.y)
+    return distance <= pip.range && distance > pip.hull && !(f.fleeUntil > now)
+  })
+  if (!target) return null
+  const angle = Math.atan2(target.y-pip.y,target.x-pip.x)
+  const hit = random() < .6
+  return {
+    target, hit, start:now,
+    x:pip.x + pip.hull*Math.cos(angle),
+    y:pip.y + pip.hull*Math.sin(angle),
+    missX:hit ? 0 : -42*Math.sin(angle),
+    missY:hit ? 0 : 42*Math.cos(angle),
+  }
 }

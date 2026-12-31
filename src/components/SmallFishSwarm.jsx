@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
-import { steer } from '../ocean/school'
+import { fishColors, foodColors, steer } from '../ocean/school'
 
-const colors = ['#65ece7','#ffb358','#7bcfff','#ffc77e','#62ddd6']
+import { fishEffects } from '../ocean/fishEffects'
 
 function paint(ctx, f, time) {
   const beat = Math.sin(time * .016 + f.phase) * (2 + f.speed / 60)
@@ -46,6 +46,8 @@ export default function SmallFishSwarm() {
     let width, height, frame, last = 0, lastFeed = -Infinity
     const reduced = matchMedia('(prefers-reduced-motion: reduce)')
     const food = []
+    let pellet = 0
+    const effects = fishEffects()
     let margins = [], dirty = true, waterline = 0, lane
     function invalidate() { dirty = true }
     function measure() {
@@ -63,14 +65,14 @@ export default function SmallFishSwarm() {
       margins = Array.from(document.querySelectorAll(content), el => el.getBoundingClientRect())
         .filter(r => r.bottom > 0 && r.top < height)
     }
-    const school = Array.from({length:innerWidth < 700 ? 7 : 16}, (_,i) => {
+    const school = Array.from({length:innerWidth < 700 ? 10 : 22}, (_,i) => {
       const group = i % 2
       const cruise = 48 + Math.random()*32
       return {
         x:innerWidth * (group ? .57 : .25) + Math.random()*120-60,
         y:innerHeight * (innerWidth < 901 ? .34 : group ? .52 : .84) + Math.random()*64-32,
         angle:group ? Math.PI : 0, group, cruise, speed:cruise,
-        phase:i * 2.4, scale:.65 + Math.random()*.47, color:colors[i%colors.length],
+        phase:i * 2.4, scale:.65 + Math.random()*.47, color:fishColors[i%fishColors.length],
       }
     })
 
@@ -89,11 +91,12 @@ export default function SmallFishSwarm() {
     }
 
     function feed(event) {
+      effects.moved(performance.now())
       if (reduced.matches || event.clientY < waterline || event.target.closest?.('input,textarea,button,a,summary,dialog,.expedition')) return
       if (event.type === 'pointermove' && (event.pointerType !== 'mouse' || event.timeStamp-lastFeed < 115)) return
       lastFeed = event.timeStamp
       if (food.length >= 18) food.shift()
-      food.push({x:event.clientX, y:event.clientY, born:performance.now()})
+      food.push({x:event.clientX, y:event.clientY, born:performance.now(), color:foodColors[pellet++ % foodColors.length]})
     }
 
     function draw(now) {
@@ -109,9 +112,9 @@ export default function SmallFishSwarm() {
         p.x += dt*6*Math.sin((now-p.born)*.004)
         ctx.beginPath()
         ctx.arc(p.x,p.y,3.3,0,Math.PI*2)
-        ctx.fillStyle = '#ffca59'
+        ctx.fillStyle = p.color
         ctx.fill()
-        ctx.strokeStyle = '#fff4c6'
+        ctx.strokeStyle = '#fffbe5'
         ctx.stroke()
       }
       for (const f of school) {
@@ -125,8 +128,10 @@ export default function SmallFishSwarm() {
         }
         ctx.globalAlpha = 1
       }
+      effects.draw(ctx,now,school,width,waterline,margins)
     }
     function sync() {
+      effects.reset(performance.now())
       cancelAnimationFrame(frame)
       if (!document.hidden && !reduced.matches) frame = requestAnimationFrame(draw)
       else ctx.clearRect(0,0,width,height)

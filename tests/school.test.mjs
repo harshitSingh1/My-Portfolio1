@@ -25,3 +25,22 @@ test('a fish turns toward a sinking pellet and consumes it', () => {
   }
   assert.equal(food.length,0)
 })
+
+test('PIP fires outside its hull and only in range with a 60% hit threshold', async () => {
+  const {fire, warningDelay, fishColors, foodColors} = await import('../src/ocean/school.js')
+  const pip = {x:0,y:0,hull:25,range:135}
+  assert.equal(fire(pip,[{x:0,y:20},{x:140,y:0}],0),null)
+  const school = [{x:80,y:0,fleeUntil:1000},{x:0,y:120}]
+  let hits = 0
+  for (let i=0;i<100;i++) {
+    const shot = fire(pip,school,500,()=>i/100)
+    assert.equal(shot.target,school[1])
+    if (shot.hit) hits++
+    else assert.ok(Math.hypot(shot.missX,shot.missY)>30)
+    const delay = warningDelay(()=>i/100)
+    assert.ok(delay>=7000 && delay<=10000)
+  }
+  assert.equal(hits,60)
+  assert.equal(new Set(fishColors).size,12)
+  assert.equal(new Set(foodColors).size,6)
+})

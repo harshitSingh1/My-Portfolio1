@@ -25,3 +25,4 @@ dist-ssr
 /src/generated/
 /static/licenses/
 /screenshots/
+/static/shell.png
