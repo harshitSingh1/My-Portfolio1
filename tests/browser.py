@@ -99,6 +99,14 @@ def check_page(browser, url, width, height, output):
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
         if width <= 900:
             assert not any(f.name.startswith('components-') for f in files)
+        get('.medals button').nth(1).click()
+        expect(get('#glow-record')).to_contain_text('DevTrack')
+        get('[aria-label="Next achievement category"]').click()
+        expect(get('#glow-record li')).to_have_count(5)
+        get('[aria-label="Next achievement category"]').click()
+        expect(get('#glow-record')).to_contain_text('First30.ai')
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+        capture('achievements')
         # A fresh document exercises the lazy section on a direct visit.
         page.goto(url+'?direct=1#contact')
         expect(get('.bathymeter span')).to_have_text('4000 m', timeout=12000)
@@ -108,6 +116,10 @@ def check_page(browser, url, width, height, output):
             menu = get('.expedition button').bounding_box()
             assert dock['y'] >= 0 and dock['y'] + dock['height'] <= 64, dock
             assert dock['x'] + dock['width'] <= menu['x'], (menu,dock)
+        expect(get('.social-strip a')).to_have_count(4)
+        get('a[href="#contact-name"]').click()
+        expect(get('#contact-name')).to_be_focused()
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
         capture('contact')
         assert not errors, errors
     except Exception:

@@ -1,3 +1,4 @@
+import { Mail, Phone, MapPin, Send, Github, Linkedin, BookOpen, Twitter, ArrowUp, CheckCircle2 } from 'lucide-react'
 import { useRef, useState } from 'react'
 import SceneArt from '../ocean/SceneArt'
 import small from '../assets/station840.webp'
@@ -9,6 +10,12 @@ const template = import.meta.env.VITE_EMAILJS_TEMPLATE_ID
 const publicKey = import.meta.env.VITE_EMAILJS_PUBLIC_KEY
 const configured = Boolean(service && template && publicKey)
 const inbox = 'sharshitsingh007@gmail.com'
+
+const platforms = [
+  [...socials[1], Github], [...socials[2], Linkedin],
+  ['Medium','https://medium.com/@sharshitsingh007', BookOpen],
+  ['X','https://x.com/HarshitSingh157', Twitter],
+]
 
 export default function Contact({ id }) {
   const [formData, setFormData] = useState({
@@ -62,45 +69,49 @@ export default function Contact({ id }) {
     <SceneArt small={small} large={large} />
     <header>
       <p className="log-label">06 / Deep sea observatory · 4,000 m</p>
-      <h2 id="contact-title">Let’s <em>talk.</em></h2>
-      <p>Have a role in mind or a project to build together?</p>
+      <h2 id="contact-title">Let’s <em>Connect</em></h2>
     </header>
-    <div className="transmitter">
+    <div className="connect-grid">
+      <div className="contact-cards">
+        <a href={'mailto:'+inbox}><Mail/><h3>Email</h3><span>{inbox}</span></a>
+        <a href="tel:+916394441778"><Phone/><h3>Phone</h3><span>+91 63944 41778</span></a>
+        <div><MapPin/><h3>Location</h3><span>Greater Noida, Uttar Pradesh, India</span></div>
+        <a href="#contact-name" onClick={e=>{
+          e.preventDefault()
+          setIsSubmitted(false)
+          requestAnimationFrame(()=>document.getElementById('contact-name')?.focus())
+        }}><Send/><h3>Inquiries</h3><span>Have a role or project in mind? Send me a message ↗</span></a>
+        <div className="social-strip"><h3>Follow me</h3>
+          <div>{platforms.map(([name,url,Icon]) =>
+            <a key={name} aria-label={name} title={name} href={url} target="_blank" rel="noreferrer"><Icon/></a>)}</div>
+        </div>
+      </div>
+      <div className="transmitter">
       {isSubmitted ? <div role="status">
-        <h3>Message sent.</h3>
+        <CheckCircle2/><h3>Message sent.</h3>
         <button onClick={() => setIsSubmitted(false)}>Write another message</button>
       </div> :
         <form onSubmit={handleSubmit} aria-busy={sending}>
           <label>Your name
-            <input name="name" autoComplete="name" maxLength={100} required disabled={sending}
+            <input id="contact-name" placeholder="Your full name" name="name" autoComplete="name" maxLength={100} required disabled={sending}
               value={formData.name} onChange={handleChange} />
           </label>
           <label>Email address
-            <input name="email" type="email" autoComplete="email" maxLength={254} required disabled={sending}
+            <input placeholder="you@example.com" name="email" type="email" autoComplete="email" maxLength={254} required disabled={sending}
               value={formData.email} onChange={handleChange} />
           </label>
           <label>Message
-            <textarea name="message" rows={4} maxLength={1500} required disabled={sending}
+            <textarea placeholder="Tell me about your idea…" name="message" rows={4} maxLength={1500} required disabled={sending}
               value={formData.message} onChange={handleChange} />
           </label>
-          {!configured && <p>Your email app will open with a draft. Press Send there, or use my email address below.</p>}
+          {!configured && <p>Your email app will open with a draft. Press Send there, or use the email link.</p>}
           {error && <p role="alert">{error}</p>}
           <button type="submit" disabled={sending}>
-            {sending ? 'Sending…' : configured ? 'Send message ↗' : 'Open email draft ↗'}
+            <Send size={18}/> {sending ? 'Sending…' : configured ? 'Send message ↗' : 'Open email draft ↗'}
           </button>
         </form>}
-      <a href={'mailto:'+inbox}>{inbox}</a>
+      </div>
     </div>
-    <footer>
-      <div>
-        <a href="tel:+916394441778">+91 6394441778</a>
-        <span>Greater Noida, Uttar Pradesh, India</span>
-      </div>
-      <div>
-        {[...socials.slice(1), ['Medium','https://medium.com/@sharshitsingh007'], ['X','https://x.com/HarshitSingh157']].map(([name,url]) =>
-          <a key={name} href={url} target="_blank" rel="noreferrer">{name} ↗</a>)}
-      </div>
-      <a href="#home">Return to surface ↑</a>
-    </footer>
+    <footer><a href="#home">Return to surface <ArrowUp size={17}/></a></footer>
   </section>
 }
