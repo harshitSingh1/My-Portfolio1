@@ -1,18 +1,14 @@
-import { Recovery } from '../Recovery'
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
-import { ArrowDown, TerminalSquare, X } from 'lucide-react'
+import { useEffect, useRef } from 'react'
+import { ArrowDown, TerminalSquare } from 'lucide-react'
 import { subscribeDepth } from '../ocean/depth'
 import surface from '../assets/surface-1672.webp'
 import small from '../assets/surface-960.webp'
 import '../ocean/surface.css'
 
-const Terminal = lazy(() => import('./Terminal'))
 
-export default function Hero({ id, paused, setPaused }) {
+
+export default function Hero({ id, paused, setPaused, openTerminal }) {
   const scene = useRef(null)
-  const dialog = useRef(null)
-  const [started, setStarted] = useState(false)
-
   useEffect(() => {
     const reduced = matchMedia('(prefers-reduced-motion: reduce)')
     return subscribeDepth(({dive}) => {
@@ -42,7 +38,7 @@ export default function Hero({ id, paused, setPaused }) {
         <h1>Beneath the<br/><em>surface.</em></h1>
         <div className="surface-actions">
           <a href="#projects">Explore my work <ArrowDown size={18}/></a>
-          <button onClick={() => { setStarted(true); dialog.current.showModal() }}>
+          <button onClick={openTerminal}>
             <TerminalSquare size={17}/> Terminal
           </button>
         </div>
@@ -53,15 +49,6 @@ export default function Hero({ id, paused, setPaused }) {
           {paused ? 'Resume motion' : 'Pause motion'}
         </button>
       </div>
-      <dialog ref={dialog} aria-label="Portfolio terminal" className="console-dialog"
-        onClick={event => { if (event.target === dialog.current) dialog.current.close() }}>
-        <button className="close-console" aria-label="Close terminal" onClick={() => dialog.current.close()}><X size={18}/></button>
-        {started && (
-          <Recovery fallback={<p className="p-12">Terminal unavailable. Close this window to keep exploring.</p>}>
-            <Suspense fallback={<p className="p-12">Opening terminal…</p>}><Terminal /></Suspense>
-          </Recovery>
-        )}
-      </dialog>
     </section>
   )
 }

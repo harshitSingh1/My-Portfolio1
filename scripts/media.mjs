@@ -15,7 +15,6 @@ async function encode(file, width, suffix = '') {
     .toFile(`${output}/${name}${suffix}.webp`)
 }
 
-await encode('src/assets/developer-illustration1.png', 500)
 for (const file of await readdir('public')) {
   if (!file.endsWith('.png')) continue
   for (const width of [384, 768]) await encode('public/' + file, width, '-' + width)

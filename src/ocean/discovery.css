@@ -1,0 +1,86 @@
+.sunlight,.reef {
+  isolation:isolate;position:relative;overflow:hidden;color:#f7f8f2;
+  background:#021726;min-height:100svh;
+}
+.scene-art,.scene-art img {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.scene-art {z-index:-1}
+.scene-art img {object-fit:cover;animation:surface-in .6s ease-out both}
+@keyframes surface-in {from{opacity:0}to{opacity:1}}
+.log-label {font:600 .72rem/1.55 var(--font-sans);letter-spacing:.16em;text-transform:uppercase;color:#8debe7}
+.sunlight {padding:clamp(6rem,13svh,10rem) 7vw;display:grid;align-items:center;background:linear-gradient(#032c40,#053952,#021726)}
+.sunlight .scene-art {left:12%;mask-image:linear-gradient(transparent,#000 18%,#000 78%,transparent)}
+.sunlight .scene-art img {object-position:60% 50%}
+.sunlight:before {content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#021c2e 5%,#031e30ed 28%,#02182aab 44%,transparent 68%)}
+.sunlight .scene-art {z-index:-2}
+.sunlight-copy {max-width:min(42vw,37rem)}
+.sunlight h2,.reef h2 {font:500 clamp(3.4rem,6vw,6.7rem)/1.07 var(--font-display);letter-spacing:-.045em;margin:.24em 0 .42em}
+.sunlight h2 em,.reef h2 em {font-weight:400;color:#c9faf5}
+.sunlight-copy > p:not(.log-label),.reef header p:last-child {font-size:clamp(1rem,1.17vw,1.18rem);line-height:1.72;color:#e1f1f7;margin-top:.9rem}
+.sunlight details {border-block:1px solid #92dacf47;margin:1.6rem 0;font-size:.92rem}
+.sunlight details p {line-height:1.7;padding-bottom:.9rem;color:#c4dfe8}
+.sunlight summary {padding:1rem 0;cursor:pointer}
+.sunlight summary::marker {color:var(--color-accent)}
+.sunlight summary b {display:inline-block;margin-left:.7rem;color:var(--color-accent)}
+.sunlight-links,.sunlight-links > *,.specimens,.reef-projects,.quick-commands,.console-body footer,.console-body form {display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
+.sunlight-links {gap:1.4rem;font-size:.94rem}
+.sunlight-links button {background:#e5fffa;color:#032336;border-radius:2rem;font-weight:700;padding:.85rem 1.35rem}
+.sunlight-links a:hover,.console-body a:hover,.reef-record a:hover {color:var(--color-accent);text-decoration:underline}
+.sunlight button,.reef button,.console-body button {cursor:pointer}
+.reef {padding:clamp(5rem,11svh,9rem) 0 6rem;background:linear-gradient(#021726,#003552 50%,#031324 90%)}
+.reef header {text-align:center;padding:0 7vw}
+.reef header h2 {margin:.16em 0 .1em}
+.reef-map {display:grid;grid-template-columns:repeat(4,1fr);position:relative;isolation:isolate;min-height:clamp(290px,37svh,500px);padding:0 2vw}
+.reef-map .scene-art {height:164%;top:-32%;mask-image:linear-gradient(transparent,#000 32%,#000 72%,transparent)}
+.reef-map .scene-art img {object-position:50% 58%}
+.reef-map button {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;position:relative;padding-top:3vw}
+.reef-map button:before {content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse,var(--coral),transparent 66%);opacity:0;transition:opacity .35s}
+.reef-map button:hover:before,.reef-map button[aria-pressed=true]:before {opacity:.32}
+.locator {height:1rem;width:1rem;background:var(--coral);border:3px solid #021726;border-radius:50%;box-shadow:0 0 0 1px white,0 0 18px var(--coral)}
+.reef-map [aria-pressed=true] .locator:after {content:'';display:block;inset:0;border:1px solid white;border-radius:50%;width:100%;height:100%;animation:ping-reef 2.4s ease-out infinite}
+@keyframes ping-reef {from{transform:scale(2);opacity:1}to{transform:scale(6);opacity:0}}
+.reef-map button span:last-child {background:#021728e8;padding:.65rem 1.2rem;border-radius:2rem;font-weight:700;font-size:.93rem;border:1px solid var(--coral)}
+.reef-map button[aria-pressed=true] span:last-child {background:var(--coral);color:#011828}
+.reef-record {position:relative;width:min(86%,1150px);margin:-2vh auto 0;padding:1.8rem 2.2rem;display:grid;grid-template-columns:1fr 1fr;gap:2rem;background:#031728f5;border:1px solid #82c8df55;border-top:2px solid var(--tint);border-radius:1.25rem}
+.reef-record .log-label {color:var(--tint)}
+.reef-record>div+div {border-left:1px solid #b6f1ff38;padding-left:2rem}
+.specimens,.reef-projects {margin:.95rem 0}
+.specimens button,.quick-commands button {border:1px solid #bddcea60;border-radius:2rem;padding:.55rem .9rem;font-size:.88rem}
+.specimens button:hover,.specimens button[aria-pressed=true] {background:var(--tint);color:#011728}
+.reef-projects a {padding:.35rem 0;margin-right:.6rem;font-weight:600}
+.reef-record p {font-size:.88rem;line-height:1.65;color:#b6cfdd}
+.reef-record p a {display:inline-block;color:var(--tint)}
+.console-dialog {border:1px solid #72c7c894;box-shadow:0 22px 90px #00101c99}
+.console-body {display:flex;flex-direction:column;gap:1rem;padding:1.5rem;background:linear-gradient(135deg,#062e3d,#020f21);height:min(35rem,82dvh);font: .94rem/1.65 ui-monospace,monospace;overflow:auto}
+.quick-commands button {padding:.35rem .68rem;border-radius:.55rem}
+.quick-commands button:hover,.console-body form button {background:var(--color-accent);color:#001727}
+.console-log {flex:1;min-height:7rem;overflow:auto;padding:1rem;background:#00111f99;border-radius:.8rem;overflow-wrap:anywhere}
+.console-log>div+div {margin-top:1rem}
+.console-log b {color:var(--color-accent)}
+.console-log a {display:inline-block;margin-right:1rem;color:#ffd6a9}
+.console-body form {border-bottom:1px solid #89e9ee75;flex-wrap:nowrap;color:#93f9ee;padding-bottom:.6rem}
+.console-body input {flex:1;min-width:0;color:white;font:inherit;font-size:16px}
+.console-body form button {border-radius:.55rem;padding:.4rem .8rem}
+.console-body footer {gap:1.2rem;font-size:.82rem}
+@media(max-width:900px) {
+  .sunlight {padding:clamp(250px,51vw,400px) 6vw 5rem}
+  .sunlight-copy {max-width:38rem}
+  .sunlight .scene-art {left:0;height:clamp(310px,64vw,500px);mask-image:linear-gradient(transparent,#000 25%,#000 62%,transparent)}
+  .sunlight:before {display:none}
+  .sunlight .scene-art img {object-position:right center}
+  .sunlight h2,.reef h2 {font-size:clamp(2.6rem,10vw,4.4rem)}
+  .reef-record {grid-template-columns:1fr;padding:1.4rem;gap:1rem;width:90%;margin-top:0}
+  .reef-record>div+div {padding:1rem 0 0;border:0;border-top:1px solid #b6f1ff38}
+  .reef-map {min-height:clamp(190px,53vw,400px);padding:0}
+  .reef-map .scene-art {height:100%;top:0;mask-image:linear-gradient(transparent,#000 25%,#000 78%,transparent)}
+  .reef-map button {gap:1.8rem;padding-top:18vw}
+  .reef-map button span:last-child {font-size:clamp(.65rem,2.65vw,.88rem);padding:.65rem .4rem}
+  .console-body {padding:1rem;gap:.7rem}
+  .console-body .log-label {padding-right:2rem}
+  .quick-commands button {font-size:.78rem;padding:.36rem .5rem}
+  .sunlight-links {gap:.85rem;font-size:.86rem}
+  .sunlight-links button {padding:.8rem 1rem}
+}
+@media(prefers-reduced-motion:reduce){
+  .scene-art img,.reef-map [aria-pressed=true] .locator:after {animation:none}
+}
+.reef > header {position:relative;z-index:1;pointer-events:none}

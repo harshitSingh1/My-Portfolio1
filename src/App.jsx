@@ -1,3 +1,5 @@
+import { X } from 'lucide-react'
+import './ocean/discovery.css'
 import Companion from './ocean/Companion'
 import Crossing from './ocean/Crossing'
 import { Recovery } from './Recovery'
@@ -5,6 +7,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import Navbar from './sections/Navbar'
 import Hero from './sections/Hero'
 import About from './sections/About'
+const Terminal = lazy(() => import('./sections/Terminal'))
 const Depths = lazy(() => import('./sections/Depths'))
 const Ocean = lazy(() => import('./components'))
 
@@ -47,7 +50,7 @@ function DeferredSections() {
     }
     const observer = new IntersectionObserver(entries => {
       if (entries.some(entry => entry.isIntersecting)) setReady(true)
-    }, { rootMargin: '1000px' })
+    }, { rootMargin: '45% 0px' })
     observer.observe(marker.current)
     window.addEventListener('hashchange', followLink)
     return () => {
@@ -72,6 +75,13 @@ function DeferredSections() {
 }
 
 export default function App() {
+  const dialog = useRef(null)
+  const [started, setStarted] = useState(false)
+  function openTerminal() {
+    setStarted(true)
+    dialog.current.showModal()
+    dialog.current.querySelector('input')?.focus()
+  }
   const [paused, setPaused] = useState(false)
   useEffect(() => {
     // Native fragment navigation may have run before React created the target.
@@ -80,7 +90,7 @@ export default function App() {
   }, [])
 
   return (
-    <div className="relative isolate">
+    <div className="relative isolate" data-paused={paused}>
       <Navbar />
       <Recovery fallback={null}>
         <Crossing paused={paused} />
@@ -88,10 +98,19 @@ export default function App() {
       </Recovery>
       <Background paused={paused} />
       <main className="relative z-10">
-        <Hero id="home" paused={paused} setPaused={setPaused} />
-        <About id="about" />
+        <Hero openTerminal={openTerminal} id="home" paused={paused} setPaused={setPaused} />
+        <About id="about" openTerminal={openTerminal} />
         <DeferredSections />
       </main>
+      <dialog ref={dialog} aria-label="Portfolio terminal" className="console-dialog"
+        onClick={event => { if (event.target === dialog.current) dialog.current.close() }}>
+        <button className="close-console" aria-label="Close terminal" onClick={() => dialog.current.close()}><X size={18}/></button>
+        {started && (
+          <Recovery fallback={<p className="p-12">Terminal unavailable. Close this window to keep exploring.</p>}>
+            <Suspense fallback={<p className="p-12">Opening terminal…</p>}><Terminal /></Suspense>
+          </Recovery>
+        )}
+      </dialog>
     </div>
   )
 }

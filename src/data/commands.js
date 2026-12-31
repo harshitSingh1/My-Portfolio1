@@ -1,0 +1,40 @@
+import { projects } from './projects.js'
+
+const certificates = [
+  'Working as a Software Engineer at a Start Up Job Simulation · Forage · Jul 2026',
+  'Deloitte Cyber Job Simulation · Forage · Apr 2026',
+  'Certified System Administrator · ServiceNow · Apr 2025',
+  'Certified Application Developer · ServiceNow · Apr 2025',
+]
+export const socials = [
+  ['Email', 'mailto:sharshitsingh007@gmail.com'],
+  ['GitHub', 'https://github.com/harshitSingh1'],
+  ['LinkedIn', 'https://linkedin.com/in/harshit-singh-06834221b'],
+]
+const info = {
+  intro: ['Harshit Singh · Software engineer', 'B.Tech in Computer Science and Engineering, Bennett University · 2025 · CGPA 9.34', 'I build full-stack applications with a focus on AI, networking and security.'],
+  achievements: ['Hackathon wins include Learn2Build 2024 and InsightMed Hacks.', '3M+ impressions for an SEO platform', '5 stars in C++ on HackerRank', '1,000+ problems solved on LeetCode and CodeChef'],
+  certificates: [...certificates.map((item,i) => (i+1)+'. '+item), 'Try “view cert 1”.'],
+  projects: [...projects.map((p,i) => (i+1)+'. '+p.title+' · '+p.summary), 'Try “view project 1”.'],
+  contact: ['sharshitsingh007@gmail.com', '+91 6394441778'],
+}
+export const commands = ['help', ...Object.keys(info), 'skills', 'view project ', 'view cert ', 'clear']
+
+export function respond(raw) {
+  const command = raw.trim().toLowerCase().replace(/\s+/g, ' ')
+  if (command === 'clear') return null
+  if (command === 'help') return {lines:['Available commands:', 'intro · projects · skills · achievements · certificates · contact · clear', 'view project <number> · view cert <number>', '↑ ↓ history · Tab completes a unique command · Esc closes']}
+  if (Object.hasOwn(info,command)) return {lines:info[command], links:command === 'contact' ? socials : []}
+  if (command === 'skills') return {lines:[...new Set(projects.flatMap(p => p.technologies))],links:[['Explore the reef','#skills']]}
+  const match = command.match(/^view (project|cert) ([1-9]\d*)$/)
+  if (match) {
+    const i = Number(match[2])-1
+    if (match[1] === 'cert' && certificates[i]) return {lines:[certificates[i]]}
+    const p = projects[i]
+    if (match[1] === 'project' && p) return {
+      lines:[p.title, p.description, p.technologies.join(' · ')],
+      links:p.links.map(link => [link.text,link.url]),
+    }
+  }
+  return {lines:['No match. Type “help” or pick a command above.']}
+}

@@ -147,10 +147,6 @@
 
 .surface-foot {opacity:clamp(0,1 - var(--dive,0)*9,1)}
 .docked .pip::before,.docked .pip::after {display:none}
-#about {background:linear-gradient(#032c40,transparent 42svh)}
-@media(max-aspect-ratio:11/10) {
-  #about {background:linear-gradient(#021827,transparent 42svh)}
-}
 @media(max-height:460px) {
   .pip-panel {bottom:10px;right:10px}
 }
