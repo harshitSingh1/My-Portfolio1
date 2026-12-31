@@ -16,7 +16,7 @@ export const projects = [
       technologies: ["Next.js", "React", "TypeScript", "PostgreSQL", "Supabase", "Firestore"],
       description: "I built an eligibility passport for students and early-career applicants. SQL migrations and row-level security isolate workspaces. I added DNS checks, rate limits and validation before importing listings.",
       image: "eligibleiq",
-      features: ["Eligibility passport", "Application tracker", "Deadline calendar"],
+      homepage: '/eligibleiq.webp',
       links: [{ url: "https://github.com/harshitSingh1/EligibleIQ", text: "Code" }]
     },
     {
@@ -25,7 +25,7 @@ export const projects = [
       technologies: ["React", "TypeScript", "Tailwind", "Zustand", "Supabase", "Cloudflare Workers"],
       description: "I built multilingual timed assessments and adaptive practice with Radix UI and Zustand. Supabase stores study progress, and the focus timer syncs after a connection drops.",
       image: "zustudy",
-      features: ["Study planner", "Timed practice", "Spaced revision"],
+      homepage: '/zustudy.webp',
       links: [{ url: "https://github.com/harshitSingh1/zustudy", text: "Code" }]
     },
     {

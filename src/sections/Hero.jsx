@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { ArrowDown, TerminalSquare } from 'lucide-react'
+import { ArrowDown } from 'lucide-react'
 import { subscribeDepth } from '../ocean/depth'
 import surface from '../assets/surface-1672.webp'
 import small from '../assets/surface-960.webp'
@@ -7,7 +7,7 @@ import '../ocean/surface.css'
 
 
 
-export default function Hero({ id, paused, setPaused, openTerminal }) {
+export default function Hero({ id, paused, setPaused }) {
   const scene = useRef(null)
   useEffect(() => {
     const reduced = matchMedia('(prefers-reduced-motion: reduce)')
@@ -36,16 +36,11 @@ export default function Hero({ id, paused, setPaused, openTerminal }) {
           }} />)}
         </div>
       </div>
-      <div className="surface-copy">
-        <p>Harshit Singh <span>/</span> Software Engineer</p>
-        <h1 aria-label="Harshit Singh, Software Engineer. Beneath the surface.">Beneath the<br/><em>surface.</em></h1>
-        <p className="inspiration">I chose the ocean because it reminds me of learning to code. Every time I dive deeper, I find another question worth exploring.</p>
-        <div className="surface-actions">
-          <a href="#projects">Explore my work <ArrowDown size={18}/></a>
-          <button onClick={openTerminal}>
-            <TerminalSquare size={17}/> Terminal
-          </button>
-        </div>
+      <div className="surface-copy ocean-story">
+        <h1><span>The ocean rewards</span>{' '}<em>curiosity.</em></h1>
+        <p>So does learning.</p>
+        <p>Every dive reveals a little more.</p>
+        <p>This is my ocean of projects, each one a question I learned to answer with code.</p>
       </div>
       <div className="surface-foot">
         <a href="#about"><ArrowDown size={15}/> Scroll to dive</a>

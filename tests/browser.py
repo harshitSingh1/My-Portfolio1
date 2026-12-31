@@ -70,14 +70,17 @@ def check_page(browser, url, width, height, output):
                 Number(getComputedStyle(c).zIndex) > Number(getComputedStyle(document.querySelector('main')).zIndex)
                 && getComputedStyle(c).pointerEvents === 'none'""")
         capture('home')
-        get('.surface-actions button').focus()
+        expect(get('.ocean-story h1')).to_be_visible()
+        expect(get('.signature, .surface-actions')).to_have_count(0)
+        get('.sunlight-links button').scroll_into_view_if_needed()
+        get('.sunlight-links button').focus()
         page.keyboard.press('Enter')
         expect(get('.console-body input')).to_be_focused()
         page.keyboard.type('resume')
         page.keyboard.press('Enter')
         expect(get('.console-log a')).to_have_count(2)
         page.keyboard.press('Escape')
-        expect(get('.surface-actions button')).to_be_focused()
+        expect(get('.sunlight-links button')).to_be_focused()
         if width <= 900:
             get('[aria-controls=dive-links]').click()
         expect(get('nav a')).to_have_count(6)
@@ -89,7 +92,8 @@ def check_page(browser, url, width, height, output):
         capture('projects')
         for title in ['EligibleIQ', 'ZUSTUDY']:
             get('.city-index button').filter(has_text=title).click()
-            expect(get('.project-art strong')).to_have_text(title)
+            expect(get('.archive img')).to_have_attribute('alt', title+' homepage')
+            page.wait_for_function("document.querySelector('.archive img').naturalWidth === 1152")
         get('.city-index button').last.click()
         expect(get('.archive h3')).to_have_text('CodeMentor AI')
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
@@ -101,10 +105,8 @@ def check_page(browser, url, width, height, output):
         assert get('.transmitter form').evaluate('e => !e.checkValidity()')
         if width <= 900:
             dock = get('.docked .pip').bounding_box()
-            logo = get('.signature').bounding_box()
             menu = get('.expedition button').bounding_box()
             assert dock['y'] >= 0 and dock['y'] + dock['height'] <= 64, dock
-            assert logo['x'] + logo['width'] <= dock['x'], (logo,dock)
             assert dock['x'] + dock['width'] <= menu['x'], (menu,dock)
         capture('contact')
         assert not errors, errors

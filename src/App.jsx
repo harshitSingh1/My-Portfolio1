@@ -109,7 +109,7 @@ export default function App() {
       </Recovery>
       {!paused && !lightweight && <Background />}
       <main id="main" tabIndex={-1} className="relative z-10">
-        <Hero openTerminal={openTerminal} id="home" paused={paused} setPaused={setPaused} />
+        <Hero id="home" paused={paused} setPaused={setPaused} />
         <About id="about" openTerminal={openTerminal} />
         <DeferredSections />
       </main>

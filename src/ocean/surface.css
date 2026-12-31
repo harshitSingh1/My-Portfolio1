@@ -247,11 +247,7 @@
 
 }
 
-.surface-copy .inspiration {
-  max-width:min(43vw,49ch); margin:0 0 1.25rem; color:#e1f5ff;
-  font:500 clamp(.91rem,1.1vw,1.1rem)/1.55 var(--font-sans);
-  letter-spacing:normal; text-transform:none; text-wrap:pretty; text-shadow:0 1px 6px #031728
-}
+
 .surface {padding-top:31svh}
 .surface h1 {margin-bottom:.18em}
 header.expedition, header.expedition:is(.expanded,.submerged),
@@ -284,8 +280,38 @@ header.expedition:not(.submerged):not(.expanded),header.expedition:has(~ .docked
 }
 @media(max-aspect-ratio:11/10){
   .surface {padding-top:52svh}
-  .surface-copy .inspiration {max-width:42ch;font-size:.9rem;margin-bottom:.9rem}
+  
 }
 @media(max-height:460px) and (min-aspect-ratio:11/10) {
   .surface {padding-top:5rem}
 }
+
+@media(min-width:901px) {
+  header.expedition#ocean-nav {width:max-content;max-width:96vw;padding:0 10px}
+}
+@media(max-width:900px) {
+  header.expedition#ocean-nav {width:54px;left:auto;right:3vw;padding:0 5px;margin:0}
+  #ocean-nav.expanded nav {left:auto;right:0;width:min(94vw,340px)}
+  .pip-station {--dock-x:46px}
+}
+#home .ocean-story {color:#f9fcff;text-shadow:0 2px 16px #031326ac}
+#home .ocean-story h1 {font-size:min(5.1vw,9svh);line-height:1.06;margin:0 0 .3em}
+.ocean-story h1 span,.ocean-story h1 em {display:block}
+.ocean-story h1 em {color:#a7fff2}
+#home .ocean-story p {
+  font:500 clamp(.95rem,1.22vw,1.25rem)/1.5 var(--font-sans);
+  max-width:min(40vw,43ch);margin:.35em 0;letter-spacing:normal;text-transform:none;text-wrap:pretty
+}
+#home .ocean-story p:first-of-type {font:italic 500 clamp(1.35rem,2.2vw,2.4rem)/1.25 var(--font-display);color:#ffe1bc}
+@media(max-aspect-ratio:11/10){
+  #home .ocean-story h1 {font-size:min(9vw,6.5svh)}
+  #home .ocean-story p {max-width:min(86vw,40ch)}
+}
+@media(prefers-reduced-motion:no-preference){
+  .surface .ocean-story :is(h1 span,h1 em,p) {animation-name:rise-copy;animation-duration:.65s;animation-timing-function:ease-out;animation-fill-mode:backwards}
+  .ocean-story h1 em {animation-delay:.14s}
+  .ocean-story p:nth-child(2) {animation-delay:.3s}
+  .ocean-story p:nth-child(3) {animation-delay:.46s}
+  .ocean-story p:nth-child(4) {animation-delay:.62s}
+}
+@keyframes rise-copy {from{opacity:0;transform:translateY(10px)}}

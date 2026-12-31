@@ -25,10 +25,9 @@ export default function Projects({ id }) {
       </div>
       <div aria-live="polite">
         <article key={project.image}>
-          {project.features ? <div className={'project-art '+project.image}>
-            <strong>{project.title}</strong>
-            {project.features.map((feature,i) => <span key={feature}>0{i+1} · {feature}</span>)}
-          </div> : <img src={preview(project.image,768)}
+          {project.homepage ? <img src={project.homepage} width="1152" height="580"
+            style={{aspectRatio:'1152 / 580',height:'auto'}} loading="lazy" decoding="async"
+            alt={project.title+' homepage'} /> : <img src={preview(project.image,768)}
             srcSet={preview(project.image,384)+' 384w, '+preview(project.image,768)+' 768w'}
             sizes="(max-width: 760px) 88vw, 42vw" loading="lazy" decoding="async"
             alt={project.title+' interface'} />}

@@ -32,14 +32,13 @@ export default function Navbar() {
   }, [open])
 
   return <>
-    <header ref={header} className={'expedition' + (open ? ' expanded' : '')}
+    <header id="ocean-nav" ref={header} className={'expedition' + (open ? ' expanded' : '')}
       onKeyDown={event => {
         if (open && event.key === 'Escape') {
           setOpen(false)
           toggle.current.focus()
         }
       }}>
-      <span className="signature"><img src="/shell.png" width="28" height="28" alt="" /> Harshit Singh</span>
       <button ref={toggle} aria-label="Toggle navigation" aria-expanded={open}
         aria-controls="dive-links" onClick={() => setOpen(!open)}>
         {open ? <X /> : <Menu />}
