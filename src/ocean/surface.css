@@ -328,3 +328,79 @@ header.expedition:not(.submerged):not(.expanded),header.expedition:has(~ .docked
   width:44px;height:44px;padding:0;border-radius:50%;color:#acf6f0
 }
 .pip-panel .subo-close:is(:hover,:focus-visible) {background:#ffffff1c;color:white}
+
+/* Surface signature. The mirrored glyphs share hit areas with their originals. */
+.sunlit-name {
+  position:relative;isolation:isolate;display:flex;align-items:start;
+  width:max-content;max-width:100%;padding:0;margin:0 0 .29em;
+  background:none;border:0;color:#fff4d7;
+  font:500 min(6.6vw,10svh,7.5rem)/1 var(--font-display);
+  letter-spacing:-.045em;text-shadow:0 2px 14px #032337bb;
+  transform-origin:35% 100%;
+}
+.sunlit-name:disabled {cursor:default;color:#fff4d7}
+.sunlit-name:focus-visible {outline:2px solid #abfff3;outline-offset:6px}
+.sunlit-name:after {
+  content:"";position:absolute;inset:1em -4% auto;height:1px;
+  background:linear-gradient(90deg,transparent,#ffedba 29%,#cffdfb99 67%,transparent);
+  box-shadow:0 0 9px #aafaff55;pointer-events:none;
+}
+.sunlit-name span {position:relative;display:inline-block;padding-bottom:.52em;white-space:pre}
+.sunlit-name span:after {
+  content:attr(data-letter);position:absolute;top:1em;left:0;color:#a9fff9;
+  transform:scaleY(-.52);transform-origin:center 34%;
+  mask-image:linear-gradient(transparent 4%,#0009 90%);filter:blur(.8px);
+}
+.sunlit-name svg {display:none}
+.wake {position:absolute;left:0;top:32%;width:100%;height:68%;pointer-events:none}
+@media(max-aspect-ratio:11/10) {
+  .sunlit-name {font-size:min(12.5vw,5rem)}
+}
+@media(prefers-reduced-motion:no-preference) {
+  .surface:not(.still) .seascape img {
+    transform-origin:50% 34%;
+    transform:translate(calc(var(--look,0)*-13px),calc(var(--tilt,0)*-6px))
+      scale(calc(1.035 + var(--approach,0)*.13));
+    transition:transform .24s ease-out;
+  }
+  .seascape:before {
+    content:"";position:absolute;z-index:1;inset:0;pointer-events:none;
+    background:radial-gradient(ellipse 25% 30% at 66% 27%,#ffdf9d4a,transparent);
+    transform:translate(calc(var(--look,0)*8%),calc(var(--tilt,0)*4%));
+    transition:transform .38s ease-out;
+  }
+  .sunlit-name {
+    transform:translateY(calc(-8svh * var(--approach,0))) scale(calc(1 + var(--approach,0)*.14));
+    opacity:clamp(0,calc(1.6 - var(--approach,0)*1.6),1);
+    filter:blur(calc(var(--bend,0)*1.3px));
+  }
+  .sunlit-name span {
+    transform:translateY(calc(sin(var(--phase) + var(--approach,0)*12rad)*var(--bend,0)*.17em))
+      skewX(calc(cos(var(--phase) + var(--approach,0)*10rad)*var(--bend,0)*14deg));
+  }
+  .sunlit-name span:after {transition:transform .38s,filter .38s}
+  .sunlit-name:enabled span:hover:after {
+    transform:scaleY(-.67) skewX(23deg) translateX(.05em);filter:blur(2px)
+  }
+  .sunlit-name:enabled span:hover {animation:float-type .78s ease-out both}
+  .sunlit-name:enabled span:hover:before {
+    content:"";position:absolute;top:.2em;left:62%;width:.09em;height:.09em;
+    border:1px solid #dcffff;border-radius:50%;pointer-events:none;
+    box-shadow:.12em -.13em 0 -.018em #ccffffa8,-.08em .09em 0 -.025em #fff;
+    animation:type-fizz .85s ease-out both;
+  }
+  .sunlit-name:enabled svg {
+    display:block;position:absolute;z-index:-1;pointer-events:none;
+    top:.56em;left:0;width:.73em;opacity:0;animation:curious 15s 1s linear infinite
+  }
+  .still .sunlit-name svg {animation-play-state:paused}
+}
+@keyframes float-type {
+  0% {translate:0 0} 36% {translate:0 -.18em} 65% {translate:0 -.055em} 100% {translate:0 -.1em}
+}
+@keyframes type-fizz {to {translate:.12em -.64em;opacity:0}}
+@keyframes curious {
+  0% {left:-7%;opacity:0} 3% {opacity:1} 9% {transform:translateY(-.38em) rotate(-8deg)}
+  15% {transform:translateY(.1em) rotate(9deg)} 22% {opacity:1}
+  26%,100% {left:102%;opacity:0}
+}
