@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180">
+  <title>Golden manta ray</title>
+  <defs>
+    <linearGradient id="shine" x2=".3" y2="1"><stop offset="0" stop-color="#fff6c9"/><stop offset="0.3333333333333333" stop-color="#ffc460"/><stop offset="0.6666666666666666" stop-color="#ef6c42"/><stop offset="1" stop-color="#722664"/></linearGradient>
+    <radialGradient id="aura"><stop stop-color="#ffc460" stop-opacity=".27"/><stop offset="1" stop-color="#ffc460" stop-opacity="0"/></radialGradient>
+  </defs>
+  <ellipse cx="120" cy="90" rx="120" ry="90" fill="url(#aura)"/>
+  <g fill="none" stroke="#fff6c9" stroke-linecap="round" stroke-linejoin="round">
+    <path stroke-dasharray=".1 19 .1 30" stroke-width="2.4" opacity=".7" d="M32 78Q102 -32 205 62M34 113Q150 195 211 86"/>
+    <path d="M119 108C153 148 89 151 145 174" stroke="#ffac67" stroke-width="2"/>
+    <g transform="rotate(-9 120 85)">
+      <path fill="url(#shine)" d="M105 53Q120 47 135 53Q153 50 145 32Q162 39 151 56C174 74 207 41 232 45C213 59 205 111 161 109Q138 108 120 130Q102 108 79 109C35 111 27 59 8 45C33 41 66 74 89 56Q78 39 95 32Q87 50 105 53Z"/>
+      <path fill="#8c334f" stroke="none" opacity=".58" d="M12 46C60 59 48 104 99 96L120 128L141 96C192 104 180 59 228 46Q191 111 151 105Q128 112 120 128Q102 108 87 105Q44 111 12 46"/>
+      <path d="M27 53Q81 79 99 58Q99 98 120 121Q141 98 141 58Q159 79 213 53" opacity=".8"/>
+      <path stroke-width="3" stroke-dasharray=".1 7" d="M42 66Q90 99 95 66M198 66Q150 99 145 66M119 64L120 104"/>
+      <path stroke="#4e253a" stroke-width="5" d="M98 57h2m40 0h2"/>
+    </g>
+  </g>
+</svg>

@@ -1,6 +1,5 @@
 import { Mail, Phone, MapPin, Send, Github, Linkedin, BookOpen, Twitter, User, ArrowUp, CheckCircle2 } from 'lucide-react'
 import { useRef, useState } from 'react'
-import MarineLife from '../components'
 import Seabed from '../components/Seabed'
 import { socials } from '../data/commands'
 
@@ -65,7 +64,6 @@ export default function Contact({ id }) {
   };
 
   return <section tabIndex={-1} id={id} className="station" aria-labelledby="contact-title">
-    <MarineLife zone={id}/>
     <Seabed/>
     <header>
       <p className="log-label">06 / Ocean floor · 4,000 m</p>

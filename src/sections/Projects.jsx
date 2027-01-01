@@ -12,7 +12,7 @@ export default function Projects({ id }) {
   const project = projects[index]
   return <section tabIndex={-1} id={id} className="ruins" aria-labelledby="projects-title">
     <header>
-      <SceneArt zone={id} small={small} large={large} />
+      <SceneArt small={small} large={large} />
       <p className="log-label">04 / Projects · 1,000 m</p>
       <h2 id="projects-title">The sunken <em>city.</em></h2>
     </header>

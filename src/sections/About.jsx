@@ -5,7 +5,7 @@ import large from '../assets/turtle1672.webp'
 
 export default function About({ id, openTerminal }) {
   return <section tabIndex={-1} id={id} className="sunlight" aria-labelledby="about-title">
-    <SceneArt zone={id} small={small} large={large} />
+    <SceneArt small={small} large={large} />
     <dl className="dive-stats" aria-label="Career highlights">
       <div><dt>Projects</dt><dd>20+</dd></div>
       <div><dt>Hackathon wins</dt><dd>9</dd></div>

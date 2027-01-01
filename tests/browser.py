@@ -97,7 +97,7 @@ def check_page(browser, url, width, height, output):
         get('.city-index button').last.click()
         expect(get('.archive h3')).to_have_text('CodeMentor AI')
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
-        expect(get('#projects .swimmer')).to_have_count(2)
+        expect(get('.swimmer')).to_have_count(0)
         expect(get('.medals .specimen img')).to_have_count(3)
         get('.medals button').nth(1).click()
         expect(get('#glow-record')).to_contain_text('DevTrack')
@@ -106,6 +106,7 @@ def check_page(browser, url, width, height, output):
         get('[aria-label="Next achievement category"]').click()
         expect(get('#glow-record')).to_contain_text('First30.ai')
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+        page.wait_for_function("Array.from(document.querySelectorAll('.specimen img')).every(img=>img.naturalWidth>0 && img.clientHeight>50)")
         capture('achievements')
         # A fresh document exercises the lazy section on a direct visit.
         page.goto(url+'?direct=1#contact')
@@ -121,8 +122,8 @@ def check_page(browser, url, width, height, output):
         expect(get('#contact-name')).to_be_focused()
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
         get('.seabed').scroll_into_view_if_needed()
-        page.wait_for_function("Array.from(document.querySelectorAll('.seabed img')).every(img=>img.naturalWidth>0)")
-        expect(get('#contact .swimmer')).to_have_count(3)
+        page.wait_for_function("document.querySelector('img.seabed').naturalWidth > 0")
+
         capture('contact')
         assert not errors, errors
     except Exception:

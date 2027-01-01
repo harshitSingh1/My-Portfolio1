@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 200">
+  <defs>
+    <linearGradient id="sand" x2="0" y2="1"><stop stop-color="#226978"/><stop offset=".22" stop-color="#0e4259"/><stop offset="1" stop-color="#021021"/></linearGradient>
+    <linearGradient id="kelp" x2=".3" y2="1"><stop stop-color="#58ecc1"/><stop offset=".5" stop-color="#118d93"/><stop offset="1" stop-color="#073049"/></linearGradient>
+    <linearGradient id="fan" x2="0" y2="1"><stop stop-color="#ffb193"/><stop offset=".55" stop-color="#e45883"/><stop offset="1" stop-color="#763970"/></linearGradient>
+    <path id="leaf" fill="url(#kelp)" d="M0 0C-36 -60 11 -81 -19 -144C23 -102 -9 -60 0 0Z"/>
+    <g id="grass">
+      <use href="#leaf" transform="rotate(-36) scale(.87)"/><use href="#leaf" transform="rotate(36) scale(.8)"/>
+      <use href="#leaf" transform="rotate(-12)"/><use href="#leaf" transform="rotate(16) scale(1.14)"/>
+      <use href="#leaf" transform="rotate(60) scale(.55)"/>
+    </g>
+    <g id="coral" stroke="url(#fan)" fill="none" stroke-linecap="round">
+      <path stroke-width="10" d="M0 0Q-12 -31 4 -52T3 -110M-3 -30Q-47 -44 -42 -82M3 -55Q43 -56 39 -94"/>
+      <path stroke-width="5" d="M-26 -42Q-59 -36 -65 -64M-38 -58Q-16 -70 -24 -89M-44 -70L-56 -86M8 -79Q-18 -83 -12 -105M6 -90Q26 -98 23 -119M29 -65L27 -83M39 -76Q66 -84 57 -103M-5 -19Q45 -25 50 -55M30 -32L26 -46"/>
+    </g>
+    <g id="rock"><path fill="#0b2c48" d="M-88 0Q-68 -47 -45 -37Q-9 -83 39 -43Q75 -47 91 0Z"/><path fill="#255b70" d="M-74 -17Q-62 -42 -45 -37Q-9 -83 39 -43Q15 -52 -4 -34L-47 -28Z"/></g>
+    <g id="bubble" fill="#95ffff"><circle r="2"/><circle cx="8" cy="-17" r="1"/><circle cx="-4" cy="-29" r="3" fill="none" stroke="#96ffff"/></g>
+  </defs>
+  <path fill="#05283c" d="M0 70Q166 110 271 135T580 138T957 123L1200 72V200H0Z"/>
+  <g opacity=".48"><use href="#grass" transform="translate(197 146) scale(.6)"/><use href="#coral" transform="translate(314 151) scale(.6)"/><use href="#grass" transform="translate(930 144) scale(-.8 .8)"/><use href="#coral" transform="translate(1116 130)"/></g>
+  <use href="#rock" transform="translate(106 135) scale(1.7)"/><use href="#rock" transform="translate(1090 148) scale(1.7)"/>
+  <path fill="url(#sand)" d="M0 114C202 89 285 177 523 147S809 184 992 128Q1090 107 1200 128V200H0Z"/>
+  <path stroke="#78e6de" opacity=".44" fill="none" d="M203 133Q338 174 518 150M612 150Q819 172 899 155M490 175Q583 151 663 172M698 185Q782 193 876 168"/>
+  <use href="#grass" transform="translate(70 174)"/><use href="#coral" transform="translate(155 167) scale(.94)"/>
+  <use href="#grass" transform="translate(251 173) scale(.43)"/><use href="#rock" transform="translate(112 189)"/>
+  <use href="#coral" transform="translate(1030 171) scale(-1.2 1.2)"/><use href="#grass" transform="translate(1145 183) scale(-1 1)"/>
+  <use href="#grass" transform="translate(967 179) scale(.51)"/><use href="#rock" transform="translate(1088 193)"/>
+  <use href="#coral" transform="translate(355 181) scale(.38)"/><use href="#grass" transform="translate(831 175) scale(.37)"/>
+  <g opacity=".7"><use href="#bubble" x="210" y="67"/><use href="#bubble" x="977" y="48"/><use href="#bubble" x="330" y="110"/><use href="#bubble" x="815" y="113"/></g>
+  <path fill="#ffaf79" stroke="#ffd8a2" d="M660 156L677 165L699 160L686 172L695 182L674 176L655 183L664 171L645 166L665 166Z"/>
+</svg>

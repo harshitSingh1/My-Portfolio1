@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180">
+  <title>Violet nautilus</title>
+  <defs>
+    <linearGradient id="shine" x2=".3" y2="1"><stop offset="0" stop-color="#ffe0fc"/><stop offset="0.3333333333333333" stop-color="#de89ff"/><stop offset="0.6666666666666666" stop-color="#8b5ee5"/><stop offset="1" stop-color="#362787"/></linearGradient>
+    <radialGradient id="aura"><stop stop-color="#de89ff" stop-opacity=".27"/><stop offset="1" stop-color="#de89ff" stop-opacity="0"/></radialGradient>
+  </defs>
+  <ellipse cx="120" cy="90" rx="120" ry="90" fill="url(#aura)"/>
+  <g fill="none" stroke="#ffe0fc" stroke-linecap="round" stroke-linejoin="round">
+    <path stroke-dasharray=".1 19 .1 30" stroke-width="2.4" opacity=".7" d="M32 78Q102 -32 205 62M34 113Q150 195 211 86"/>
+    <g stroke="url(#shine)" stroke-width="2">
+    <path d="M94 99C27 63 55 145 14 101M98 111C40 94 64 164 26 137M107 119C38 112 104 181 43 157M109 120C102 155 140 148 109 170M98 115Q52 118 46 149"/>
+    </g>
+    <path fill="url(#shine)" d="M117 89Q66 74 66 121Q88 112 106 142L134 127Z"/>
+    <circle cx="80" cy="110" r="6" fill="#291e4f" stroke-width="3"/>
+    <path fill="url(#shine)" d="M92 87C70 27 149 -13 194 39C242 100 182 174 110 143Q94 126 92 87Z"/>
+    <path d="M93 88C95 137 173 155 190 98C206 42 129 19 115 67C105 103 152 116 162 87C169 65 140 58 136 76Q134 88 146 84" stroke-width="3"/>
+    <path d="M94 73L88 53M109 114L139 100M130 130L154 98M158 132L163 88M182 115L164 76M192 85L155 68M183 59L146 67M157 44L137 73M132 47L135 77M115 67L134 82M116 87L139 86M110 142L131 151M149 148L145 133M178 138L166 128M201 115L188 104M211 84L192 83M202 50L185 60M178 25L165 46M145 15L144 44M113 22L127 49M94 43L115 63" opacity=".68"/>
+    <path stroke-width="3" stroke-dasharray=".1 6" d="M101 50Q160 -20 202 73"/>
+  </g>
+</svg>

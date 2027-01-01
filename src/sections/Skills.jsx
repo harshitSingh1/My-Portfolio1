@@ -23,7 +23,7 @@ export default function Skills({ id }) {
       <p>Choose a coral, then a skill to see where I used it.</p>
     </header>
     <div className="reef-map" role="group" aria-label="Skill families">
-      <SceneArt zone={id} small={small} large={large} />
+      <SceneArt small={small} large={large} />
       {colonies.map(({name,color},i) =>
         <button key={name} style={{'--coral':color}} aria-pressed={i===index} onClick={() => select(i)}>
           <span className="locator" aria-hidden="true"/>

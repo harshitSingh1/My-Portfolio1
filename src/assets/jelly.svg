@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180">
+  <title>Luminous jellyfish</title>
+  <defs>
+    <linearGradient id="shine" x2=".3" y2="1"><stop offset="0" stop-color="#c2fff5"/><stop offset="0.3333333333333333" stop-color="#36eddc"/><stop offset="0.6666666666666666" stop-color="#178ac9"/><stop offset="1" stop-color="#413195"/></linearGradient>
+    <radialGradient id="aura"><stop stop-color="#36eddc" stop-opacity=".27"/><stop offset="1" stop-color="#36eddc" stop-opacity="0"/></radialGradient>
+  </defs>
+  <ellipse cx="120" cy="90" rx="120" ry="90" fill="url(#aura)"/>
+  <g fill="none" stroke="#c2fff5" stroke-linecap="round" stroke-linejoin="round">
+    <path stroke-dasharray=".1 19 .1 30" stroke-width="2.4" opacity=".7" d="M32 78Q102 -32 205 62M34 113Q150 195 211 86"/>
+    <g transform="rotate(12 120 86)">
+    <g stroke="url(#shine)" stroke-width="2.6">
+      <path d="M76 74C41 101 111 122 64 153M93 70C67 104 133 123 95 166M119 73C165 113 97 134 132 171M150 70C189 102 127 143 173 149M167 73Q151 91 182 121"/>
+      <path stroke-width="7" opacity=".8" d="M104 72C145 104 76 108 112 147M137 74C112 92 171 114 144 138"/>
+    </g>
+    <path fill="url(#shine)" d="M59 77C63 -11 177 -11 181 77Q168 92 157 78Q144 96 131 80Q120 96 109 80Q96 96 83 78Q72 92 59 77Z"/>
+    <path d="M60 76Q120 54 180 76M82 77Q84 21 120 12Q156 21 158 77M108 78Q102 42 120 12Q138 42 132 78" opacity=".8"/>
+    <path stroke-width="4" stroke-dasharray=".1 8" d="M68 65Q120 44 172 65"/>
+    <path d="M77 42Q84 27 105 21" stroke-width="5" opacity=".7"/>
+    </g>
+  </g>
+</svg>
