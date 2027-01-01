@@ -70,3 +70,16 @@ export function subscribeDepth(listener) {
     window.removeEventListener('pageshow', measure)
   }
 }
+
+// Use the same measured milestones as the depth gauge, including lazy sections.
+export function suboTarget(progress) {
+  return Math.min(1, progress * (zones.length - 1) / 2)
+}
+
+// Cap the rate on a fast swipe, then ease into the requested position.
+export function advanceSubo(current, target, seconds) {
+  const gap = target - current
+  const dt = Math.min(.05, seconds)
+  if (Math.abs(gap) < .001) return target
+  return current + Math.sign(gap) * Math.min(dt * .9, Math.abs(gap) * (1 - Math.exp(-9 * dt)))
+}

@@ -86,7 +86,7 @@ export function mountSub(canvas, context, state) {
     frame = null
     if (stopped || document.hidden || context.isContextLost()) return
     const {still,dive,progress,x,y,inspect} = state
-    const idle = still || (dive === 1 && !inspect)
+    const idle = still || (dive > 0 && !inspect && !state.travelling)
     if (last && now-last < 32) {
       frame = requestAnimationFrame(draw)
       return
@@ -98,7 +98,7 @@ export function mountSub(canvas, context, state) {
     }
     const dt = Math.min(.064,(now-last)/1000)
     last = now
-    const width = dive > .66 ? 140 : Math.min(onDemand ? 260 : 520,Math.round(innerWidth*.78))
+    const width = dive > .87 ? 140 : Math.min(onDemand ? 260 : 520,Math.round(innerWidth*.78))
     if (pixels !== width) {
       pixels = width
       renderer.setSize(width, Math.round(width/1.35), false)

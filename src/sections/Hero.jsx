@@ -49,7 +49,7 @@ export default function Hero({ id, paused, setPaused }) {
         <Passage start={1550}>The deeper we dive, the more wonders we uncover.</Passage>
         <Passage start={4100}>Knowledge is no different.</Passage>
         <Passage start={5600}>On the surface, things may seem simple, but as we explore deeper into any subject or idea, we discover layers we never imagined.</Passage>
-        <Passage start={11600}>This portfolio is inspired by that journey — a digital ocean that reflects my passion for diving deep into learning, creating, and growing as a developer.</Passage>
+        <Passage start={11600}>This portfolio is inspired by that journey. It’s a digital ocean that reflects my passion for diving deep into learning, creating, and growing as a developer.</Passage>
       </div>
       <div className="surface-foot">
         <a href="#about"><ArrowDown size={15}/> Scroll to dive</a>

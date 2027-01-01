@@ -76,7 +76,7 @@ export const projects = [
       title: "CodeMentor AI",
       summary: "Progressive hints for coding challenges in the browser.",
       technologies: ["Chrome Extension (MV3)", "JavaScript", "AI APIs", "DOM Mutation"],
-      description: "An AI-powered DSA mentor Chrome Extension that guides users through LeetCode, Codeforces, and HackerRank problems. Features a progressive hint ladder, stuck detector, real-time approach comparator, and mistake pattern radar—all designed to coach algorithm solving skills without ever spoiling the final solution.",
+      description: "An AI-powered DSA mentor Chrome Extension that guides users through LeetCode, Codeforces, and HackerRank problems. Features a progressive hint ladder, stuck detector, real-time approach comparator, and mistake pattern radar, all designed to coach algorithm solving skills without ever spoiling the final solution.",
       image: "codementor",
       links: [
         { url: "https://github.com/harshitSingh1/CodeMentor", text: "Code" },

@@ -18,7 +18,7 @@ export default function About({ id, openTerminal }) {
       <p>Both my parents are teachers. With ShikshaSathi, I explored how a teacher could turn a spoken idea into a lesson. With CodeMentor, I wanted to give a stuck programmer a hint without giving away the answer.</p>
       <details>
         <summary>Bennett University · B.Tech CSE <b>9.34 CGPA</b></summary>
-        <p>Computer Science &amp; Engineering (Cybersecurity), Greater Noida · 2021–2025</p>
+        <p>Computer Science &amp; Engineering (Cybersecurity), Greater Noida · 2021 to 2025</p>
         <p>Vidyagyan Leadership Academy, Bulandshahar · CBSE<br/>Class XII · 96.4% (2021) &nbsp; / &nbsp; Class X · 94.8% (2019)</p>
       </details>
       <div className="sunlight-links">

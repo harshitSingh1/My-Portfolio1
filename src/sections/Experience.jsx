@@ -5,10 +5,10 @@ import '../ocean/expedition.css'
 
 const milestones = [
   ['Jul 2024', 'Cisco', 'Computer networking intern · Virtual', 'I configured VLANs, access control lists and NAT in Cisco Packet Tracer, then tested connectivity and traced network faults.'],
-  ['Jan – Jun 2025', 'Chinmaye Automotives (TVS)', 'DBMS operator internship', 'I managed relational database operations, organized business records and supported daily data requests across dealership systems.'],
+  ['Jan to Jun 2025', 'Chinmaye Automotives (TVS)', 'DBMS operator internship', 'I managed relational database operations, organized business records and supported daily data requests across dealership systems.'],
   ['Apr 2025', 'ServiceNow', 'Certifications', 'I earned the Certified System Administrator and Certified Application Developer credentials.'],
   ['Jan 2026', 'StartupMed', 'Hackathon', 'First30.ai won the Mahanc Venture Launch Award and Best Project with ElevenLabs for voice-guided emergency assistance.'],
-  ['Apr – Jul 2026', 'Forage', 'Job simulations', 'I completed the Deloitte Cyber simulation in April and Working as a Software Engineer at a Start Up in July.'],
+  ['Apr to Jul 2026', 'Forage', 'Job simulations', 'I completed the Deloitte Cyber simulation in April and Working as a Software Engineer at a Start Up in July.'],
   ['Sep 2026', 'TCS iON NQT-IT', 'Programming and reasoning', 'I scored 600/600 in C++ programming and 600/600 in reasoning ability, with an overall cognitive score of 89.95%.'],
 ]
 

@@ -1,6 +1,6 @@
 import { echoes, scan } from './sonar'
 import { useEffect, useRef, useState } from 'react'
-import { subscribeDepth, zones } from './depth'
+import { subscribeDepth, zones, suboTarget, advanceSubo } from './depth'
 import poster from '../assets/pip.webp'
 
 export default function Companion({ paused }) {
@@ -30,7 +30,7 @@ export default function Companion({ paused }) {
 
   useEffect(() => {
     const node = station.current
-    const portrait = matchMedia('(max-aspect-ratio:11/10)')
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)')
     let recoil
     function aim(target) {
       const motion = state.current
@@ -77,18 +77,42 @@ export default function Companion({ paused }) {
         trigger.current.focus()
       } else if (event.type === 'pointerdown' && !node.contains(event.target)) setOpen(false)
     }
-    const unsubscribe = subscribeDepth(({dive, progress, id}) => {
-      const motion = state.current
-      const moved = motion.dive !== dive
-      motion.dive = dive
-      motion.progress = progress
-      const travel = motion.still ? Number(dive > .06) : Math.min(1,dive*(portrait.matches ? 5 : 1.55))
-      const t = travel*travel*(3-2*travel)
-      node.style.setProperty('--travel',t)
-      node.classList.toggle('docked',t>.98)
-      setZone(zones.findIndex(([key]) => key === id))
+    const motion = state.current
+    let frame, last, target = motion.dive
+    function paint(t) {
+      motion.dive = t
+      motion.travelling = t !== target
+      const arc = motion.still ? 0 : Math.sin(Math.PI * t)
+      node.style.setProperty('--travel', t)
+      node.style.setProperty('--bank', (arc * Math.cos(Math.PI * t) * 24) + 'deg')
+      node.style.setProperty('--swell', arc)
+      node.classList.toggle('docked', t === 1)
       if (!recoil) aim(motion.pointer)
-      if (moved || motion.aim) model.current?.wake()
+      model.current?.wake()
+    }
+    function tick(now) {
+      frame = null
+      paint(advanceSubo(motion.dive, target, Math.max(0, now - last) / 1000))
+      last = now
+      if (motion.dive !== target) frame = requestAnimationFrame(tick)
+    }
+    function follow() {
+      if (!motion.initialized || motion.still) {
+        motion.initialized = true
+        cancelAnimationFrame(frame)
+        frame = null
+        paint(target)
+      } else if (frame == null && motion.dive !== target) {
+        last = performance.now()
+        frame = requestAnimationFrame(tick)
+      }
+    }
+    reduced.addEventListener('change', follow)
+    const unsubscribe = subscribeDepth(({progress, id}) => {
+      motion.progress = progress
+      target = suboTarget(progress)
+      setZone(zones.findIndex(([key]) => key === id))
+      follow()
     })
     window.addEventListener('pointermove',point)
     document.addEventListener('pointerdown',dismiss)
@@ -96,6 +120,8 @@ export default function Companion({ paused }) {
     return () => {
       clearTimeout(recoil)
       node.removeEventListener('subo-fire',fire)
+      cancelAnimationFrame(frame)
+      reduced.removeEventListener('change', follow)
       unsubscribe()
       window.removeEventListener('pointermove',point)
       document.removeEventListener('pointerdown',dismiss)
