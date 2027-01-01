@@ -52,6 +52,29 @@ function DeferredSections() {
 }
 
 export default function App() {
+  // Let the hero paint first. Buffer the first feeding gesture during import.
+  const [schoolReady, setSchoolReady] = useState(false)
+  const firstFeed = useRef(null)
+  useEffect(() => {
+    if (schoolReady) return
+    let timer
+    const start = () => setSchoolReady(true)
+    const afterLoad = () => { timer = setTimeout(start, 650) }
+    function wake(event) {
+      firstFeed.current = event
+      start()
+    }
+    if (document.readyState === 'complete') afterLoad()
+    else window.addEventListener('load', afterLoad)
+    window.addEventListener('pointermove', wake)
+    window.addEventListener('click', wake)
+    return () => {
+      clearTimeout(timer)
+      window.removeEventListener('load', afterLoad)
+      window.removeEventListener('pointermove', wake)
+      window.removeEventListener('click', wake)
+    }
+  }, [schoolReady])
   const dialog = useRef(null)
   const [started, setStarted] = useState(false)
   function openTerminal() {
@@ -72,7 +95,7 @@ export default function App() {
       <Navbar />
       <Recovery fallback={null}><Suspense fallback={null}><Finish/></Suspense></Recovery>
       <Recovery fallback={null}>
-        <Suspense fallback={null}>{!paused && <SmallFishSwarm />}</Suspense>
+        <Suspense fallback={null}>{schoolReady && !paused && <SmallFishSwarm firstFeed={firstFeed} />}</Suspense>
       </Recovery>
       <Recovery fallback={null}>
         <Suspense fallback={null}><Crossing paused={paused} /></Suspense>

@@ -47,7 +47,7 @@ function paint(ctx, f, time) {
   ctx.restore()
 }
 
-export default function SmallFishSwarm() {
+export default function SmallFishSwarm({ firstFeed }) {
   const [allow,setAllow]=useState(false)
   const ref = useRef(null)
   useEffect(() => {
@@ -253,6 +253,10 @@ export default function SmallFishSwarm() {
     reduced.addEventListener('change',sync)
     window.addEventListener('scroll',invalidate,{passive:true})
     window.addEventListener('resize',resize)
+    if (firstFeed.current) {
+      feed(firstFeed.current)
+      firstFeed.current = null
+    }
     window.addEventListener('pointermove',feed)
     window.addEventListener('click',feed)
     document.addEventListener('visibilitychange',sync)
@@ -274,6 +278,6 @@ export default function SmallFishSwarm() {
       window.removeEventListener('click',feed)
       document.removeEventListener('visibilitychange',sync)
     }
-  },[allow])
+  },[allow, firstFeed])
   return <><button className="fish-toggle" aria-pressed={allow} onClick={()=>setAllow(v=>!v)}>{allow?"Hide fish":"Show fish"}</button><canvas className="fish-school" style={{position:"fixed",inset:0,width:"100vw",height:"100%",zIndex:28,pointerEvents:"none"}} aria-hidden="true" ref={ref}/></>
 }
