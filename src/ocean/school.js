@@ -19,7 +19,12 @@ export function steer(f, school, food, width, height, time, dt, lane) {
       target = pellet
     }
   }
-  if (nearest < 11) food.splice(food.indexOf(target), 1)
+  if (nearest < 11) {
+    food.splice(food.indexOf(target), 1)
+    f.meals = f.ateAt>time-3600 ? f.meals+1 : 1
+    f.ateAt=time
+    if (f.meals>=3) {f.full=time+4400;f.meals=0}
+  }
   const phase = time * .00029 + f.group * Math.PI
   let dx = (width * (.5 + .39 * Math.cos(phase)) - f.x) / width
   let dy = (height * (.58 + .24 * Math.sin(phase * 2)) - f.y) / height
@@ -29,7 +34,7 @@ export function steer(f, school, food, width, height, time, dt, lane) {
     dy = (target.y - f.y) / Math.max(nearest,1)
   }
   for (const other of school) {
-    if (other === f || other.diedAt != null) continue
+    if (other === f || other.hidden || other.diedAt != null) continue
     const x = f.x - other.x, y = f.y - other.y
     const d = Math.hypot(x,y)
     if (d < 36) {
@@ -62,18 +67,18 @@ export function warningDelay(random = Math.random) {
 }
 
 // Fire one bolt at a time. Misses pass beside the target.
-export function fire(pip, candidates, now, random = Math.random) {
+export function fire(subo, candidates, now, random = Math.random) {
   const target = candidates.find(f => {
-    const distance = Math.hypot(f.x-pip.x,f.y-pip.y)
-    return f.diedAt == null && distance <= pip.range && distance > pip.hull && !(f.fleeUntil > now)
+    const distance = Math.hypot(f.x-subo.x,f.y-subo.y)
+    return f.diedAt == null && distance <= subo.range && distance > subo.hull && !(f.fleeUntil > now)
   })
   if (!target) return null
-  const angle = Math.atan2(target.y-pip.y,target.x-pip.x)
+  const angle = Math.atan2(target.y-subo.y,target.x-subo.x)
   const hit = random() < .6
   return {
     target, hit, start:now,
-    x:pip.x + pip.hull*Math.cos(angle),
-    y:pip.y + pip.hull*Math.sin(angle),
+    x:subo.x + subo.hull*Math.cos(angle),
+    y:subo.y + subo.hull*Math.sin(angle),
     missX:hit ? 0 : -42*Math.sin(angle),
     missY:hit ? 0 : 42*Math.cos(angle),
   }

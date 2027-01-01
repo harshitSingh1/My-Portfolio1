@@ -1,0 +1,24 @@
+.sunlight.laboratory {gap:3rem;padding-block:clamp(6rem,12svh,9rem) 5rem}
+.laboratory .scene-art {height:74%;mask-image:linear-gradient(transparent,#000 20%,#000 65%,transparent)}
+.career-numbers {display:grid;grid-template-columns:repeat(5,1fr);border-block:1px solid #80deda55;padding:1.7rem 0;margin:0;width:100%;text-align:center;gap:1.6rem 0}
+.career-numbers div {display:flex;flex-direction:column-reverse;justify-content:end;gap:.55rem}
+.career-numbers div+div {border-left:1px solid #80deda40}
+.career-numbers dd {margin:0;color:#abfff0;font:600 clamp(2rem,3.5vw,3.6rem)/1.1 var(--font-display);font-variant-numeric:lining-nums}
+.career-numbers dt {font:600 clamp(.78rem,1.12vw,1rem)/1.4 var(--font-sans);color:#effaff}
+@media(max-width:900px){
+  .sunlight.laboratory {padding-top:clamp(230px,48vw,380px);gap:2rem}
+  .laboratory .scene-art {height:clamp(290px,60vw,470px)}
+  .career-numbers {grid-template-columns:repeat(6,1fr)}
+  .career-numbers div {grid-column:span 2}
+  .career-numbers div:nth-child(4) {grid-column:2/span 2;border:0}
+  .career-numbers dd {font-size:clamp(1.6rem,6vw,2.5rem)}
+  .career-numbers dt {font-size:clamp(.65rem,2.5vw,.85rem)}
+}
+.quick-commands button[aria-pressed] {color:#acf9ee;border-color:#60fce7;background:#0b4e5b}
+@media(prefers-reduced-motion:no-preference){
+  .career-numbers.adrift div {animation:drift-number 2s ease-in-out 6 alternate}
+  [data-mood=dance] .subo {animation:subo-groove .62s ease-in-out infinite}
+  [data-mood=coffee] .subo {animation:subo-groove .23s ease-in-out infinite}
+}
+@keyframes drift-number {to{translate:0 -10px}}
+@keyframes subo-groove {0%,100%{rotate:-6deg}50%{rotate:8deg;translate:0 -8px}}

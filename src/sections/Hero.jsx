@@ -1,11 +1,18 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ArrowDown } from 'lucide-react'
 import { subscribeDepth } from '../ocean/depth'
 import surface from '../assets/surface-1672.webp'
 import small from '../assets/surface-960.webp'
 import '../ocean/surface.css'
+import { wake } from '../ocean/wake'
 
-
+function WaveTitle() {
+  return <h1 className="wave-title" aria-label="The ocean holds endless mysteries.">
+    {['The','ocean','holds','endless','mysteries.'].map((word,i)=>
+      <span key={word} aria-hidden="true">{i?' ':''}<b>{Array.from(word,(letter,j)=>
+        <i key={j} style={{'--delay':(i*182+j*30)+'ms'}}>{letter}</i>)}</b></span>)}
+  </h1>
+}
 
 // Reserve the full paragraph height while each phrase comes into view.
 function Passage({ as: Tag = 'p', start, children }) {
@@ -17,15 +24,26 @@ function Passage({ as: Tag = 'p', start, children }) {
 
 export default function Hero({ id, paused, setPaused }) {
   const scene = useRef(null)
+  const [reduce, setReduce] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches)
   useEffect(() => {
     const reduced = matchMedia('(prefers-reduced-motion: reduce)')
-    return subscribeDepth(({dive}) => {
+    const sync = () => setReduce(reduced.matches)
+    reduced.addEventListener('change', sync)
+    const root = scene.current
+    const stopWake = paused || reduce ? () => {} : wake(root)
+    const stop = subscribeDepth(({dive}) => {
       const still = paused || reduced.matches
       scene.current.style.setProperty('--dive', still ? 0 : dive)
-      scene.current.querySelector('.surface-foot').inert = !still && dive > .1
-      scene.current.classList.toggle('still', paused || dive >= 1)
+      root.classList.toggle('still', still || dive >= 1)
+      const approach = still ? 0 : Math.min(1, dive * 2.65)
+      root.style.setProperty('--approach', approach)
     })
-  }, [paused])
+    return () => {
+      stop()
+      stopWake()
+      reduced.removeEventListener('change', sync)
+    }
+  }, [paused, reduce])
 
   return (
     <section tabIndex={-1} id={id} ref={scene} className="surface">
@@ -35,7 +53,7 @@ export default function Hero({ id, paused, setPaused }) {
           <img src={surface} srcSet={small+' 960w, '+surface+' 1672w'} sizes="100vw"
           fetchPriority="high" alt="" width="1672" height="941" />
         </picture>
-        <div className="shafts" />
+        <canvas className="wake" aria-hidden="true" />
         <div className="plankton">
           {Array.from({length: 28}, (_, i) => <i key={i} style={{
             left: (i * 37 % 100) + '%', top: (42 + (i * 13 % 58)) + '%',
@@ -45,7 +63,7 @@ export default function Hero({ id, paused, setPaused }) {
         </div>
       </div>
       <div className="surface-copy ocean-story">
-        <Passage as="h1" start={0}>The ocean holds endless mysteries.</Passage>
+        <WaveTitle/>
         <Passage start={1550}>The deeper we dive, the more wonders we uncover.</Passage>
         <Passage start={4100}>Knowledge is no different.</Passage>
         <Passage start={5600}>On the surface, things may seem simple, but as we explore deeper into any subject or idea, we discover layers we never imagined.</Passage>

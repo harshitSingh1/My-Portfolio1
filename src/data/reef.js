@@ -10,3 +10,10 @@ export const colonies = [
 export function examplesFor(skill) {
   return projects.filter(project => project.technologies.includes(skill))
 }
+
+export const additional = [[],['Python','C++'],['AWS','Git'],[]]
+
+export function relatedTo(skill) {
+  const matches=examplesFor(skill)
+  return new Set(matches.flatMap(project=>project.technologies).filter(name=>name!==skill))
+}

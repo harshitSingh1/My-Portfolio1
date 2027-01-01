@@ -39,6 +39,7 @@ export default function Navbar() {
           toggle.current.focus()
         }
       }}>
+      <a className="shell-home" href="#home" aria-label="Return to the surface"><svg viewBox="0 0 36 36" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M4 20Q0 7 10 8Q18 0 26 8Q36 7 32 20L18 24Z M10 8L18 23L26 8 M18 6V21"/><circle cx="18" cy="20" r="4" fill="#ffe2ab"/><path d="M4 21Q18 32 32 21Q26 38 4 21" fill="#17647a"/></svg><span className="finish-tip">Surface ↑</span></a>
       <button ref={toggle} aria-label="Toggle navigation" aria-expanded={open}
         aria-controls="dive-links" onClick={() => setOpen(!open)}>
         {open ? <X /> : <Menu />}

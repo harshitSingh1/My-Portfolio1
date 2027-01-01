@@ -1,0 +1,65 @@
+.audio-switch,.copy-address {display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;background:#062439ed;border:1px solid #8cece861;border-radius:32px;color:#e0fffa;padding:0 14px;font:600 12px var(--font-sans);cursor:pointer}
+.audio-switch {position:fixed;right:2vw;top:20px;z-index:49;backdrop-filter:blur(12px)}
+.audio-switch svg {width:19px;height:19px}
+.audio-switch[aria-pressed=true],.copy-address:hover {color:#003346;background:#99fff2}
+.audio-switch path {transform-origin:center;transform-box:fill-box}
+.copy-address {margin:.5rem auto;grid-column:1/-1}
+#ocean-nav:before {content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(ellipse at var(--cx,50%) 0,#beffff34,transparent 45%)}
+#dive-links a {position:relative}
+#dive-links a:after {content:'';position:absolute;bottom:3px;left:48%;width:5px;height:5px;border-radius:50%;background:#126578;opacity:0}
+#dive-links a:is(:hover,:focus-visible,[aria-current]):after {opacity:1}
+.shell-home {display:grid;place-items:center;width:44px;height:44px;position:relative;flex:none}
+.shell-home svg {width:30px;color:#a9ffef}
+.shell-home path {transform-origin:50% 70%}
+.shell-home:is(:hover,:focus-visible) path:first-child {transform:translateY(-5px) rotate(-12deg)}
+.shell-home circle {filter:drop-shadow(0 0 4px #ffdda1)}
+.finish-tip {position:absolute;top:115%;left:0;background:#052237;color:#dcfff8;padding:7px 12px;border:1px solid #85ffef66;border-radius:24px;font-size:12px;opacity:0;pointer-events:none;white-space:nowrap}
+.shell-home:is(:hover,:focus-visible) .finish-tip {opacity:1}
+::selection {background:#72fbe3;color:#001c30}
+.transmitter label[data-lit] :is(input,textarea) {background:radial-gradient(ellipse at var(--cx) var(--cy),#194664,#0b193a);border-color:#8bf9e6}
+.contact-cards>a[data-lit] {background-image:radial-gradient(circle at var(--cx) var(--cy),#85fff527,transparent 66%),linear-gradient(140deg,var(--wash),#06172d)}
+.bathymeter .scale i:after {content:'';position:absolute;right:-5px;top:-4px;width:10px;height:10px;border-radius:50%;background:#92fff9;box-shadow:0 0 10px #72ffed}
+.project-screen li {position:relative}
+.project-screen li:hover {color:#bffff9;box-shadow:0 0 12px #6eeedc60}
+.project-screen ul:hover li {border-color:#70f6e9}
+.ocean-away * {animation-play-state:paused!important}
+@media(min-width:901px) and (max-width:1180px){.audio-switch {top:auto;right:2vw;bottom:4.5rem}}
+@media(max-width:900px){
+  .shell-home {display:none}
+  .audio-switch {right:calc(3vw + 63px);top:17px;font-size:11px;padding:0 10px}
+  .expedition.expanded~.audio-switch {visibility:hidden}
+  .console-body .quick-commands button {white-space:nowrap;flex:none}
+  .dive-book :is(button,summary,.dive-zone) {min-height:44px}
+  .dive-book input {font-size:16px}
+  .surface .surface-foot {gap:5px}
+  .surface .surface-foot :is(a,button) {letter-spacing:.04em;font-size:.65rem;padding:6px}
+  .subo-station .subo-panel {overscroll-behavior:contain}
+  .glow .award-log,.observatory .transmitter,.audio-switch {backdrop-filter:none}
+  #ocean-nav.expanded #dive-links {max-height:calc(100dvh - 96px)}
+}
+@media(max-width:440px){
+  .surface .sunlit-name {font-size:11.5vw}
+  .station .contact-cards {gap:.85rem}
+  .subo-station .subo-panel {width:min(90vw,270px)}
+}
+@media(prefers-reduced-motion:no-preference){
+  .shell-home path {transition:transform .42s cubic-bezier(.2,1.6,.35,1)}
+  [data-paused=false] .audio-switch[aria-pressed=true] path:nth-child(odd) {animation:sound-wave .65s alternate infinite}
+  #dive-links a:is(:hover,:focus-visible):after {animation:bubble-line .55s ease-out}
+  .contact-cards>a,.sunlight-links button,.city-links a,.ascent-button {transition:translate .42s cubic-bezier(.18,1.8,.4,1),transform .35s ease-out}
+  [data-paused=false] :is(.sunlight-links button,.city-links a,.ascent-button)[data-lit] {translate:var(--mx) var(--my)}
+  [data-paused=false] .contact-cards>a[data-lit] {transform:perspective(700px) rotateX(var(--rx)) rotateY(var(--ry))}
+  .social-strip a:hover,.reef-projects a:hover {translate:2px -3px;transition:translate .24s}
+  .sunlight-links a[download]:active,.copy-address[data-copied=true] {animation:retrieve .55s ease-out}
+  .scale i:after {animation:gauge-signal 3s infinite}
+  @supports(animation-timeline:view()){
+    main section h2 {animation:refract linear both;animation-timeline:view();animation-range:entry 0% entry 90%}
+  }
+}
+@keyframes sound-wave {to{transform:scaleY(.36)}}
+@keyframes bubble-line {from{left:12%;opacity:0}65%{left:75%}}
+@keyframes gauge-signal {50%{box-shadow:0 0 0 9px #86ffed00,0 0 18px #72ffed}}
+@keyframes retrieve {40%{translate:0 -5px;filter:brightness(1.4)}}
+@keyframes refract {from{opacity:.6;transform:skewY(2deg) translateY(10px)}}
+
+.station .contact-cards>.copy-address {padding:.55rem 1rem;overflow-wrap:anywhere;max-width:100%;min-height:44px}

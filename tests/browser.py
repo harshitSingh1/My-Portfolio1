@@ -2,6 +2,7 @@
 import argparse
 import gzip
 import os
+import re
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from threading import Thread
@@ -57,6 +58,7 @@ def check_page(browser, url, width, height, output):
         assert page.evaluate("document.activeElement === document.body")
         # A real mouse movement should leave a gold pellet on the visible canvas.
         if width == 1440:
+            expect(get(".fish-school")).to_be_visible()
             page.mouse.move(670, 390)
             page.wait_for_function("""() => {
                 const c = document.querySelector('.fish-school')
@@ -72,16 +74,27 @@ def check_page(browser, url, width, height, output):
         capture('home')
         expect(get('.ocean-story h1')).to_have_text('The ocean holds endless mysteries.')
         expect(get('.ocean-story p').last).to_contain_text('growing as a developer.')
-        get('.pip').click()
-        expect(get('.pip')).to_have_attribute('aria-expanded', 'true')
+        get('.subo').click()
+        expect(get('.subo')).to_have_attribute('aria-expanded', 'true')
         expect(get('.subo-close')).to_be_visible()
-        expect(get('.pip-panel .ping')).to_be_visible()
-        get('.pip').click()
-        expect(get('.pip-panel')).to_have_count(0)
-        get('.pip').click()
+        expect(get('.subo-panel .ping')).to_be_visible()
+        get('.subo').click()
+        expect(get('.subo-panel')).to_have_count(0)
+        get('.subo').click()
         get('.subo-close').click()
-        expect(get('.pip')).to_be_focused()
-        expect(get('.pip')).to_have_attribute('aria-expanded', 'false')
+        expect(get('.subo')).to_be_focused()
+        expect(get('.subo')).to_have_attribute('aria-expanded', 'false')
+        get('.subo').click()
+        get('.subo-panel .ping').click()
+        get('.subo-panel .log-open').first.click()
+        expect(get('.dive-book')).to_be_visible()
+        expect(get('.paint-shop button')).to_have_count(7)
+        expect(get('.dive-counts')).to_contain_text('1/7')
+        get('.dive-book summary').filter(has_text='Underwater camera').click()
+        get('.dive-camera input').fill('Alex')
+        get('.dive-camera button').click()
+        expect(get('.dive-camera a')).to_have_attribute('download','SUBO-dive.png')
+        get('[aria-label="Close logbook"]').click()
         expect(get('.signature, .surface-actions')).to_have_count(0)
         get('.sunlight-links button').scroll_into_view_if_needed()
         get('.sunlight-links button').focus()
@@ -99,11 +112,13 @@ def check_page(browser, url, width, height, output):
         get('nav a[href="#projects"]').click()
         expect(get('.bathymeter span')).to_have_text('1000 m', timeout=12000)
         expect(get('.city-index button')).to_have_count(8)
+        get('.archive img').scroll_into_view_if_needed()
         page.wait_for_function("document.querySelector('.archive img').naturalWidth > 0")
         capture('projects')
         for title in ['EligibleIQ', 'ZUSTUDY']:
             get('.city-index button').filter(has_text=title).click()
             expect(get('.archive img')).to_have_attribute('alt', title+' homepage')
+            get('.archive img').scroll_into_view_if_needed()
             page.wait_for_function("document.querySelector('.archive img').naturalWidth === 1152")
         get('.city-index button').last.click()
         expect(get('.archive h3')).to_have_text('CodeMentor AI')
@@ -115,6 +130,9 @@ def check_page(browser, url, width, height, output):
         get('[aria-label="Next achievement category"]').click()
         expect(get('#glow-record li')).to_have_count(5)
         get('[aria-label="Next achievement category"]').click()
+        expect(get('#glow-record')).to_contain_text('Bennett University')
+        expect(get('.memory-whale')).to_have_count(1)
+        get('[aria-label="Next achievement category"]').click()
         expect(get('#glow-record')).to_contain_text('First30.ai')
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
         page.wait_for_function("Array.from(document.querySelectorAll('.specimen img')).every(img=>img.naturalWidth>0 && img.clientHeight>50)")
@@ -124,7 +142,8 @@ def check_page(browser, url, width, height, output):
         expect(get('.bathymeter span')).to_have_text('4000 m', timeout=12000)
         assert get('.transmitter form').evaluate('e => !e.checkValidity()')
         if width <= 900:
-            dock = get('.docked .pip').bounding_box()
+            expect(get(".docked .subo")).to_be_visible()
+            dock = get('.docked .subo').bounding_box()
             menu = get('.expedition button').bounding_box()
             assert dock['y'] >= 0 and dock['y'] + dock['height'] <= 64, dock
             assert dock['x'] + dock['width'] <= menu['x'], (menu,dock)
@@ -136,6 +155,9 @@ def check_page(browser, url, width, height, output):
         page.wait_for_function("document.querySelector('img.seabed').naturalWidth > 0")
 
         capture('contact')
+        get('.ascent-button').click()
+        page.wait_for_function('window.scrollY < 1 && !document.documentElement.classList.contains("emergency-rise")')
+        expect(get('#home')).to_be_focused()
         assert not errors, errors
     except Exception:
         capture('failure')
@@ -161,7 +183,8 @@ def run():
     parser.add_argument('--browser', choices=['chromium','firefox','webkit'], required=True)
     parser.add_argument('--screens', type=Path)
     args = parser.parse_args()
-    entry, = (DIST / 'assets').glob('index-*.js')
+    html = (DIST / 'index.html').read_text(encoding='utf-8')
+    entry = DIST / re.search(r'<script [^>]*src="/?(assets/index-[^"]+\.js)"', html)[1]
     size = len(gzip.compress(entry.read_bytes()))
     print('entry gzip bytes', size, flush=True)
     assert size < 85000
