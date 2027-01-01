@@ -27,7 +27,7 @@ export default function Crossing({ paused }) {
       if (Math.abs(flow) > .01) frame = requestAnimationFrame(settle)
       else flow = 0
       canvas.hidden = false
-      const w = Math.min(1200,innerWidth)
+      const w = Math.min(navigator.connection?.saveData || navigator.hardwareConcurrency<=4 ? 760 : 1200,innerWidth)
       const h = Math.round(innerHeight * w / innerWidth)
       if (canvas.width !== w || canvas.height !== h) {
         canvas.width = w

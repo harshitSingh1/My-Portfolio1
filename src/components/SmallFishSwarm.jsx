@@ -76,7 +76,9 @@ export default function SmallFishSwarm() {
       margins = Array.from(document.querySelectorAll(content), el => el.getBoundingClientRect())
         .filter(r => r.bottom > 0 && r.top < height)
     }
-    const school = Array.from({length:innerWidth < 700 ? 10 : 22}, (_,i) => {
+    const compact=innerWidth<700 || navigator.connection?.saveData || navigator.hardwareConcurrency<=4
+    let slow=0,interval=compact?32:16
+    const school = Array.from({length:compact ? 10 : 22}, (_,i) => {
       const golden=i===9 && Math.random()<.18
       const group = i % 2
       const cruise = 48 + Math.random()*32
@@ -99,7 +101,7 @@ export default function SmallFishSwarm() {
     let depth=0
     const stop=subscribeDepth(s=>{depth=s.progress})
     function resize() {
-      const scale = Math.min(devicePixelRatio,1.5)
+      const scale = Math.min(devicePixelRatio,compact?1:1.5)
       invalidate()
       width = innerWidth
       height = innerHeight
@@ -129,7 +131,9 @@ export default function SmallFishSwarm() {
 
     function draw(now) {
       frame = requestAnimationFrame(draw)
-      if (now-last < 32) return
+      if (now-last < interval) return
+      slow=now-last>interval*1.65?slow+1:Math.max(0,slow-1)
+      if(slow>8){interval=Math.min(48,interval+16);slow=0}
       const dt = Math.min(.06,(now-last)/1000)
       last = now
       flow = currentAfter(flow, scrollY-previousY, dt*1000, height)

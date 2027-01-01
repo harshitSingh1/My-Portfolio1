@@ -1,5 +1,5 @@
 import { Mail, Phone, MapPin, Send, Github, Linkedin, BookOpen, Twitter, User, CheckCircle2 } from 'lucide-react'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Angler, Ascent, Bottle, Viewport } from '../ocean/Observatory'
 import Seabed from '../components/Seabed'
 import { socials } from '../data/commands'
@@ -24,6 +24,15 @@ export default function Contact({ id }) {
   });
   const [isSubmitted, setIsSubmitted] = useState(false);
 
+  const [copy,setCopy]=useState('')
+  const copyTimer=useRef(null)
+  useEffect(()=>()=>clearTimeout(copyTimer.current),[])
+  async function copyEmail(){
+    clearTimeout(copyTimer.current)
+    try{await navigator.clipboard.writeText(inbox);setCopy('✉ Email copied')}
+    catch{setCopy('Copy manually: '+inbox)}
+    copyTimer.current=setTimeout(()=>setCopy(''),4000)
+  }
   const busy = useRef(false)
   const [sending, setSending] = useState(false)
   const [error, setError] = useState('')
@@ -94,6 +103,7 @@ export default function Contact({ id }) {
           setIsSubmitted(false)
           requestAnimationFrame(()=>document.getElementById('contact-name')?.focus())
         }}><Send/><h3>Inquiries</h3><span>Have a role or project in mind? Send me a message ↗</span></a>
+        <button type="button" className="copy-address" aria-live="polite" data-copied={copy.startsWith('✉')} onClick={copyEmail}>{copy || 'Copy email address'}</button>
         <div className="social-strip"><h3>Follow me</h3>
           <div>{platforms.map(([name,url,Icon]) =>
             <a key={name} aria-label={name} title={name} href={url} target="_blank" rel="noreferrer"><Icon/></a>)}</div>

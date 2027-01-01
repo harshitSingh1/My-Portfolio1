@@ -102,6 +102,7 @@ export function conditions() {
     if(now>next) {
       const options=depth<.12?[0,2,3,7]:depth<.5?[0,1,2,4,7]:[0,1,4,5,6,7]
       kind=options[Math.floor(Math.random()*options.length)]
+      if(kind===0) window.dispatchEvent(new Event("ocean-whale"))
       start=now
       next=now+50000+Math.random()*65000
     }

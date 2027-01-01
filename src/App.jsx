@@ -8,6 +8,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import Navbar from './sections/Navbar'
 import Hero from './sections/Hero'
 import About from './sections/About'
+const Finish=lazy(()=>import('./ocean/Finish'))
 const Expedition=lazy(()=>import('./ocean/Expedition'))
 const Terminal = lazy(() => import('./sections/Terminal'))
 const Depths = lazy(() => import('./sections/Depths'))
@@ -69,6 +70,7 @@ export default function App() {
     <div className="relative isolate" data-paused={paused}>
       <a className="skip-link" href="#main">Skip to main content</a>
       <Navbar />
+      <Recovery fallback={null}><Suspense fallback={null}><Finish/></Suspense></Recovery>
       <Recovery fallback={null}>
         {!paused && <SmallFishSwarm />}
         <Crossing paused={paused} />
