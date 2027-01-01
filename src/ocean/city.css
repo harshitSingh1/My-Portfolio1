@@ -1,0 +1,92 @@
+.metropolis {overflow:clip}
+.metropolis header {padding:clamp(6rem,12svh,9rem) 0 0}
+.metropolis header>p:last-of-type {padding:0 7vw;color:#dcf5ff;text-wrap:balance}
+.metropolis .scene-art {height:105%;opacity:.62}
+.metropolis header:before {background:linear-gradient(#030e20,#030e20c9 27%,#03203655 64%,#032132)}
+.city-view {width:min(92%,1180px);margin:1.5rem auto 2rem;perspective:1100px}
+.metropolis .city-index {border:0;gap:clamp(.6rem,2vw,2rem) 1rem;grid-template-columns:repeat(4,minmax(0,1fr))}
+.metropolis .city-index button {
+  color:var(--glow);position:relative;display:flex;flex-direction:column;align-items:center;min-width:0;
+  border:0;border-radius:1rem;background:radial-gradient(ellipse closest-side,#00121ddd,transparent);padding:.6rem 0;cursor:pointer
+}
+.city-building {width:min(86%,12rem);height:auto;overflow:visible;filter:drop-shadow(0 8px 10px #00111f)}
+.city-building .lit {fill:currentColor;opacity:.45}
+.metropolis .city-index button:last-child .lit {fill:none}
+.metropolis .city-index span {
+  position:relative;display:block;margin:.15rem auto .3rem;letter-spacing:.01em;font-size:clamp(.8rem,1.2vw,1.07rem);
+  color:#f2faff;text-shadow:0 2px 4px #000;line-height:1.3;
+  padding:.35rem .8rem;border-radius:.5rem;border:1px solid #c4ffff38;background:#021628ed
+}
+.metropolis .city-index small {color:#dcf4f4;font-size:.76rem;line-height:1.4;font-weight:500;text-shadow:0 1px 4px #000}
+.metropolis .city-index button:is(:hover,:focus-visible,[aria-pressed=true]) span {color:var(--glow);border-color:currentColor;box-shadow:inset 0 0 14px #acf6ff20}
+.metropolis .city-index button:is(:hover,:focus-visible,[aria-pressed=true]) .lit {opacity:1;filter:drop-shadow(0 0 4px currentColor)}
+.city-plume {opacity:.28}
+.subo-beam {position:fixed;z-index:14;left:0;top:-48px;height:96px;pointer-events:none;transform-origin:left center;clip-path:polygon(0 46%,100% 0,100% 100%,0 54%);background:linear-gradient(90deg,#a2fff440,#90fff811 84%,transparent);mix-blend-mode:screen}
+.metropolis .archive {border-color:var(--signal);scroll-margin-top:6rem;box-shadow:0 20px 60px #0005,inset 0 1px 30px #6ef4ff0d}
+.city-toolbar,.city-toolbar>div {display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.city-toolbar {padding:.8rem 1.4rem;justify-content:space-between;border-bottom:1px solid #ffffff24}
+.city-toolbar button,.city-demo button,.city-demo select {
+  border-radius:.6rem;padding:.55rem .9rem;background:#082636;color:#dcf5ff;font-size:.9rem;
+  border:1px solid #a2ffed52;cursor:pointer;min-height:44px
+}
+.city-toolbar button[aria-pressed=true],.city-demo button[aria-pressed=true],.city-demo button:hover,.city-toolbar button:hover {color:#022034;background:var(--signal)}
+.metropolis .archive article {grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+.metropolis .archive article img {aspect-ratio:auto;height:auto;border:1px solid #a2ffed45;box-shadow:0 10px 28px #0006}
+.metropolis .archive .log-label,.metropolis .archive summary {color:var(--signal)}
+.project-screen {min-width:0}
+.project-screen ul {justify-content:center;gap:.6rem}
+.project-screen li {background:#082539;color:#e4fbff}
+.city-demo {background:radial-gradient(ellipse at top left,#0f3849,#011421);border:1px solid #85ffea55;padding:1rem;border-radius:1rem;overflow-wrap:anywhere}
+.city-demo>*+*,.city-demo label {margin-top:.7rem}
+.city-demo button {margin:.35rem .35rem .15rem 0}
+.city-demo label,.city-demo output,.city-demo strong {display:block}
+.city-demo output {font-weight:600;color:var(--signal)}
+.city-demo input {accent-color:var(--signal);min-width:0}
+.city-demo pre {white-space:pre-wrap;background:#000d1e;padding:.7rem;font-size:.85rem;border-radius:.6rem}
+.city-demo .spend-bar {display:flex;height:1.25rem;background:#02101d;border-radius:1rem;overflow:hidden}
+.spend-bar i,.budget-line:before {background:#72e7df}
+.spend-bar i:nth-child(2),.budget-line:nth-of-type(2):before {background:#ffb477}
+.spend-bar i:nth-child(3),.budget-line:nth-of-type(3):before {background:#c7a1ff}
+.city-demo .budget-line {display:grid;grid-template-columns:8px 3.5rem minmax(3rem,1fr) auto;gap:.4rem;align-items:center;font-size:.82rem}
+.budget-line:before {content:'';width:8px;height:8px;border-radius:50%}
+.city-demo .ward {position:relative;height:12rem;border-radius:.75rem;background:linear-gradient(28deg,transparent 43%,#62afa766 44% 47%,transparent 48%),repeating-linear-gradient(75deg,#78c3db44 0 3px,transparent 3px 48px),repeating-linear-gradient(-15deg,#78c3db44 0 3px,#114659 3px 44px)}
+.ward button {position:absolute;border-radius:50%;min-width:44px;transform:translate(-50%,-50%);margin:0}
+@media(max-width:900px){
+  .metropolis .archive article {grid-template-columns:minmax(0,1fr)}
+  .metropolis .city-index {grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem .45rem}
+  .city-building {width:min(75%,9rem)}
+  .city-toolbar {padding:.65rem;gap:.35rem}
+  .city-toolbar button {padding:.45rem;font-size:.78rem}
+  .metropolis .city-index span {padding:.3rem .42rem}
+  .city-demo {padding:.72rem}
+}
+@media(prefers-reduced-motion:no-preference){
+  [data-paused=false] .metropolis .city-index {transition:transform .34s ease-out}
+  [data-paused=false] .city-index[data-zoom=true] {transform:scale(1.25)}
+  [data-paused=false] .city-building {transition:transform .26s ease-out}
+  [data-paused=false] .city-index button:is(:hover,:focus-visible) .city-building {transform:translateY(-6px) scale(1.09)}
+  [data-paused=false] .city-index button:is(:hover,:focus-visible,[aria-pressed=true]) .city-plume {opacity:1}
+  [data-paused=false] .city-index button:is(:hover,:focus-visible,[aria-pressed=true]) .city-plume circle {animation:plume-rise 2.2s ease-out infinite}
+  [data-paused=false] .city-building .sweep {transform-origin:80px 38px;animation:radar-scan 4s linear infinite}
+  [data-paused=false] .project-screen li {animation:badge-orbit 6s linear infinite var(--delay)}
+  @supports (offset-path:inset(0 round 12px)) {
+    @media(min-width:1100px) {
+      [data-paused=false] .project-screen:has(img) {position:relative;padding:36px 42px}
+      [data-paused=false] .project-screen:has(img) ul {position:absolute;inset:16px 22px;pointer-events:none;margin:0}
+      [data-paused=false] .project-screen:has(img) li {
+        position:absolute;top:0;left:0;offset-path:inset(0 round 24px);offset-rotate:0deg;
+        white-space:nowrap;animation:orbit-display 48s linear infinite;animation-delay:var(--orbit);
+        font-size:.72rem;padding:.25rem .45rem
+      }
+    }
+  }
+  [data-paused=false] .metropolis .archive article {animation:screen-open .48s ease-out}
+}
+@media(prefers-reduced-motion:reduce){.subo-beam{display:none}}
+body:has([data-paused=true]) .subo-beam {display:none}
+@keyframes screen-open {from{opacity:.4;transform:translateY(8px)}}
+@keyframes badge-orbit {0%,100%{transform:translate(4px,0)}25%{transform:translate(0,3px)}50%{transform:translate(-4px,0)}75%{transform:translate(0,-3px)}}
+@keyframes radar-scan {to{transform:rotate(360deg)}}
+@keyframes plume-rise {0%{opacity:0}28%{opacity:1}100%{opacity:0;transform:translate(6px,-32px)}}
+
+@keyframes orbit-display {to{offset-distance:100%}}
