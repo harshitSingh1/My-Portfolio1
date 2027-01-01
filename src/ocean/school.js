@@ -62,18 +62,18 @@ export function warningDelay(random = Math.random) {
 }
 
 // Fire one bolt at a time. Misses pass beside the target.
-export function fire(pip, candidates, now, random = Math.random) {
+export function fire(subo, candidates, now, random = Math.random) {
   const target = candidates.find(f => {
-    const distance = Math.hypot(f.x-pip.x,f.y-pip.y)
-    return f.diedAt == null && distance <= pip.range && distance > pip.hull && !(f.fleeUntil > now)
+    const distance = Math.hypot(f.x-subo.x,f.y-subo.y)
+    return f.diedAt == null && distance <= subo.range && distance > subo.hull && !(f.fleeUntil > now)
   })
   if (!target) return null
-  const angle = Math.atan2(target.y-pip.y,target.x-pip.x)
+  const angle = Math.atan2(target.y-subo.y,target.x-subo.x)
   const hit = random() < .6
   return {
     target, hit, start:now,
-    x:pip.x + pip.hull*Math.cos(angle),
-    y:pip.y + pip.hull*Math.sin(angle),
+    x:subo.x + subo.hull*Math.cos(angle),
+    y:subo.y + subo.hull*Math.sin(angle),
     missX:hit ? 0 : -42*Math.sin(angle),
     missY:hit ? 0 : 42*Math.cos(angle),
   }

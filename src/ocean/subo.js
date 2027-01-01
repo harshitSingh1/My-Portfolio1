@@ -115,7 +115,16 @@ export function mountSub(canvas, context, state) {
       body.rotation.set(Math.atan2(ay,Math.hypot(ax,.55)),Math.atan2(ax,.55),0,'YXZ')
     }
     body.position.y = bob*.058
-    eyes.forEach(eye => { eye.scale.y = !idle && time%4.8>4.65 ? .014 : .129 })
+    const mood = still ? '' : state.mood
+    eyes.forEach((eye,i) => {
+      eye.userData.origin ??= eye.position.x
+      eye.position.x = eye.userData.origin + (still ? 0 : x*.052)
+      eye.position.y = .05 - (still ? 0 : y*.036)
+      const closed = mood==='sleep' || (!idle && time%4.8>4.65)
+      eye.scale.y = closed ? .014 : mood==='panic' ? .18 : .129
+      eye.scale.x = mood==='panic' ? .095 : .064
+      eye.rotation.z = mood==='dizzy' ? (i ? .85 : -.85) : 0
+    })
     rotors.forEach((rotor,i) => {rotor.rotation.z = time*(i ? 1 : -1)*6})
     // Dolly toward the bow on entry, then orbit as the viewer descends.
     const arc = still ? 0 : Math.sin(dive*Math.PI)

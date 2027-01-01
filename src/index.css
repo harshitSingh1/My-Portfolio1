@@ -183,14 +183,14 @@ html:has([data-paused=true]) {scroll-behavior:auto}
 [data-paused=true] *,[data-paused=true] *::before,[data-paused=true] *::after {animation:none!important;transition:none!important}
 @media (prefers-reduced-motion:reduce) {
   *,*::after,*::before {animation:none!important;transition:none!important}
-  .pip-panel .pip-motion {display:none}
+  .subo-panel .subo-motion {display:none}
 }
 @media(max-width:900px) {
   .expedition.expanded nav {gap:.2rem;padding:.5rem 0 1rem;overscroll-behavior:contain}
   .expedition.expanded nav a {min-height:44px;min-width:50%;text-align:center}
   .surface .surface-foot {bottom:max(2svh,env(safe-area-inset-bottom));font-size:.7rem;letter-spacing:.08em}
   .surface .surface-copy p {font-size:clamp(.65rem,2.6vw,.85rem);letter-spacing:.09em}
-  .pip-panel button,.surface-foot button,.sunlight-links a,.specimens button,.city-index button,.console-body button,.restore-pip,.recruit-link,.station footer a {min-height:44px}
+  .subo-panel button,.surface-foot button,.sunlight-links a,.specimens button,.city-index button,.console-body button,.restore-subo,.recruit-link,.station footer a {min-height:44px}
   .station footer a,.recruit-link {display:inline-flex;align-items:center}
   .console-body .quick-commands {flex-wrap:nowrap;overflow-x:auto;flex-shrink:0;padding:.4rem}
   .console-body .quick-commands button {font-size:.87rem}

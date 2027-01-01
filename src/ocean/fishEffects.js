@@ -39,6 +39,10 @@ function animateShot(ctx, shot, now) {
   if (!shot.impact) {
     shot.impact = {x:fish.x+shot.missX,y:fish.y+shot.missY}
     strike(fish,shot,now)
+    if (shot.hit && fish.diedAt==null) {
+      fish.fleeUntil=now+980
+      if (fish.x<320 && fish.y>innerHeight-320) fish.shelterUntil=now+2800
+    }
   }
   const progress = (elapsed-flight)/120
   if (progress >= 1) return false
@@ -104,8 +108,10 @@ function speak(ctx, fish, words, width, waterline, margins) {
 }
 
 export function fishEffects() {
+  let burst=0, chaseUntil=0, refugeUntil=0
   let idleAt, warnAt, nextShot = 0, shot, talk
   function reset(now) {
+    burst=chaseUntil=refugeUntil=nextShot=0
     idleAt = now+3000
     warnAt = now+warningDelay()
     talk = shot = null
@@ -115,22 +121,74 @@ export function fishEffects() {
     if (talk?.idle) talk = null
   }
   function draw(ctx, now, school, width, waterline, margins) {
-    const node = document.querySelector('.pip-position')
+    const node = document.querySelector('.subo-position')
     const bounds = node?.getBoundingClientRect()
     const active = bounds && getComputedStyle(node).visibility !== 'hidden'
+    const station=node?.parentElement
+    const combat=active && station.dataset.combat==='true' && station.classList.contains('docked')
+    if (!combat) {
+      chaseUntil=0
+      shot=null
+      if (talk && !talk.idle) talk=null
+    }
     const visible = school.filter(f => f.diedAt == null && f.alpha > .65 && f.x>10 && f.x<width-10 && f.y>waterline+10 && f.y<innerHeight-10)
     const avoid = [...margins]
     ctx.save()
     if (active) {
-      const pip = {
+      const subo = {
         x:bounds.left+bounds.width/2, y:bounds.top+bounds.height/2,
         hull:bounds.width*.32, range:(bounds.width*.32+Math.min(195,width*.30)) * (node.closest('.docked') ? 1.25 : 1),
       }
-      avoid.push({left:pip.x-pip.hull,right:pip.x+pip.hull,top:pip.y-pip.hull,bottom:pip.y+pip.hull})
-      if (now >= nextShot && !shot) {
-        shot = fire(pip,visible,now)
+      avoid.push({left:subo.x-subo.hull,right:subo.x+subo.hull,top:subo.y-subo.hull,bottom:subo.y+subo.hull})
+      const loose=station.dataset.free==='yes'
+      for (const f of school) {
+        if (f.diedAt!=null) continue
+        const d=Math.hypot(f.x-subo.x,f.y-subo.y)
+        if (combat && now<chaseUntil && f.group===0) {
+          f.pursuit={x:subo.x,y:subo.y,until:now+70}
+        } else if (loose && d<130) {
+          Object.assign(f,{fleeUntil:now+350,sourceX:subo.x,sourceY:subo.y})
+        }
+        if(combat && f.shelterUntil>now && !(f.hideUntil>now) && f.x<110 && f.y>innerHeight-145) {
+          f.shelterUntil=0
+          refugeUntil=now+1800
+          f.hideUntil=refugeUntil
+        }
+      }
+      if(combat && now<refugeUntil) {
+        ctx.lineCap='round'
+        for(let i=0;i<7;i++) {
+          const x=i*18,y=innerHeight-72-(i*31%74)
+          ctx.strokeStyle=i%2?'#b14768':'#ff9772'
+          ctx.lineWidth=11
+          ctx.beginPath()
+          ctx.moveTo(x,innerHeight)
+          ctx.lineTo(x,y)
+          ctx.moveTo(x,y+38)
+          ctx.lineTo(x+15,y+22)
+          ctx.lineTo(x+15,y+8)
+          ctx.stroke()
+        }
+      }
+      if (combat && now >= nextShot && !shot) {
+        shot = fire(subo,visible,now)
         if (shot) {
-          nextShot = now+310
+          burst=now-nextShot>900 ? 1 : burst+1
+          nextShot=now+310
+          if(shot.target.golden) {
+            shot.hit=false
+            shot.missX=44
+            Object.assign(shot.target,{fleeUntil:now+1600,sourceX:subo.x,sourceY:subo.y})
+          }
+          if(burst>=5) {
+            burst=0
+            nextShot=now+2600
+            station.dispatchEvent(new CustomEvent('subo-hot'))
+            if(Math.random()<.35) {
+              chaseUntil=now+1500
+              station.dispatchEvent(new CustomEvent('subo-chase'))
+            }
+          }
           node.dispatchEvent(new CustomEvent('subo-fire', {bubbles:true,
             detail:{x:shot.target.x+shot.missX,y:shot.target.y+shot.missY}}))
         }
@@ -138,7 +196,7 @@ export function fishEffects() {
       if (shot) {
         ctx.save()
         ctx.setLineDash([3,10])
-        drawBubble(ctx,pip.x,pip.y,pip.range,'#9efff54d')
+        drawBubble(ctx,subo.x,subo.y,subo.range,'#9efff54d')
         ctx.restore()
         ctx.save()
         if (!animateShot(ctx,shot,now)) shot = null
@@ -151,7 +209,7 @@ export function fishEffects() {
     ctx.restore()
 
     if (talk && now>=talk.until) talk = null
-    if (active && now>=warnAt) {
+    if (combat && now>=warnAt) {
       talk = {idle:false,until:now+2500,words:["don't go near SUBO",'SUBO shoots us']}
       warnAt = now+warningDelay()
     } else if (!talk && now>=idleAt) {

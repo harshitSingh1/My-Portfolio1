@@ -1,14 +1,15 @@
+import { pilot } from './pilot'
 import { X } from 'lucide-react'
 import { echoes, scan } from './sonar'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { subscribeDepth, zones, suboTarget, advanceSubo } from './depth'
-import poster from '../assets/pip.webp'
+import poster from '../assets/subo.webp'
 
 // Position against the actual hit area, including the tilt during descent.
 function placePanel(node) {
-  const panel = node.querySelector('.pip-panel')
+  const panel = node.querySelector('.subo-panel')
   if (!panel) return
-  const box = node.querySelector('.pip').getBoundingClientRect()
+  const box = node.querySelector('.subo').getBoundingClientRect()
   const width = node.clientWidth
   const height = node.clientHeight
   const gap = 12
@@ -37,6 +38,7 @@ export default function Companion({ paused }) {
   const station = useRef(null)
   const canvas = useRef(null)
   const trigger = useRef(null)
+  const [combat,setCombat] = useState(false)
   const [open,setOpen] = useState(false)
   const [zone,setZone] = useState(0)
   const [log,setLog] = useState({found:[],pulse:0})
@@ -46,6 +48,11 @@ export default function Companion({ paused }) {
   const model = useRef(null)
   const pending = useRef(null)
 
+
+  useEffect(() => {
+    station.current.dispatchEvent(new CustomEvent('subo-zone',{detail:locationId}))
+  },[locationId])
+
   useLayoutEffect(() => {
     if (!open) return
     const node = station.current
@@ -53,7 +60,7 @@ export default function Companion({ paused }) {
     update()
     const observer = new ResizeObserver(update)
     observer.observe(node)
-    observer.observe(node.querySelector('.pip-panel'))
+    observer.observe(node.querySelector('.subo-panel'))
     return () => observer.disconnect()
   }, [open, zone, log])
 
@@ -68,6 +75,8 @@ export default function Companion({ paused }) {
     media.addEventListener('change',sync)
     return () => media.removeEventListener('change',sync)
   },[paused])
+
+  useEffect(() => pilot(station.current,trigger.current,state.current,()=>model.current?.wake()),[paused])
 
   useEffect(() => {
     const node = station.current
@@ -86,6 +95,7 @@ export default function Companion({ paused }) {
       const dy = target.y-rect.top-rect.height/2
       const distance = Math.hypot(dx,dy)
       if (distance < 5) return
+      node.style.setProperty('--bearing',Math.atan2(dy,dx)+'rad')
       motion.aim = {x:dx/distance,y:dy/distance}
       // Keep the fallback upright when the cursor crosses the bow.
       const flip = dx > 0 ? -1 : 1
@@ -104,6 +114,12 @@ export default function Companion({ paused }) {
       if (!node.classList.contains('docked') || state.current.still) return
       clearTimeout(recoil)
       aim(event.detail)
+      const bearing=state.current.aim
+      if (bearing) {
+        trigger.current.animate([{translate:'0 0'},
+          {translate:(-bearing.x*7)+'px '+(-bearing.y*7)+'px',offset:.24},
+          {translate:'0 0'}],205)
+      }
       model.current?.wake()
       recoil = setTimeout(() => {
         recoil = null
@@ -185,7 +201,7 @@ export default function Companion({ paused }) {
       try {
         const gl = view.getContext('webgl2',{antialias:true,alpha:true})
         if (!gl) return
-        const {mountSub} = await import('./pip')
+        const {mountSub} = await import('./subo')
         if (cancelled) return
         model.current = mountSub(view,gl,state.current)
         view.dataset.live = 'yes'
@@ -213,21 +229,23 @@ export default function Companion({ paused }) {
 
   const [next,label] = zone === zones.length-1 ? ['home','Return to surface'] :
     [zones[zone+1][0], 'Dive to ' + zones[zone+1][0]]
-  return <div ref={station} className="pip-station"
+  return <div ref={station} data-combat={combat && !paused} className="subo-station"
     onBlur={e => { if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setOpen(false) }}>
-    <div className="pip-position">
+    <div className="subo-position">
       {open && !paused && log.pulse > 0 && <i aria-hidden="true" className="sonar-ring" key={log.pulse}/>}
-      <button className="pip" ref={trigger} aria-label="SUBO dive guide" aria-expanded={open} aria-controls={open ? 'subo-guide' : undefined}
+      <button className="subo" ref={trigger} aria-label="SUBO dive guide" aria-expanded={open} aria-controls={open ? 'subo-guide' : undefined}
         onClick={() => {
           if (!model.current) setRequested(true)
           setOpen(!open)
         }}>
-        <img src={poster} alt="" />
+        <i className="subo-mood" aria-hidden="true" />
+        <i className="subo-sight" aria-hidden="true" />
+        <img draggable={false} src={poster} alt="" />
         <canvas aria-hidden="true" ref={canvas} />
         <span>Meet SUBO</span>
       </button>
     </div>
-    {open && <div className="pip-panel" id="subo-guide">
+    {open && <div className="subo-panel" id="subo-guide">
       <button type="button" className="subo-close" aria-label="Close SUBO guide"
         onClick={() => {
           setOpen(false)
@@ -241,6 +259,11 @@ export default function Companion({ paused }) {
         'Follow the glow to Harshit’s achievements.',
         'Have a project in mind? Send Harshit a message.',
         'We’ve reached the seabed. Thanks for diving with me.'][zone]}</p>
+      <div className="subo-controls">
+        <button type="button" disabled={paused} aria-pressed={combat}
+          onClick={()=>setCombat(value=>!value)}>Bubble combat · {combat ? 'On' : 'Off'}</button>
+        <p>Once docked, drag SUBO and release to throw. Tap to open the guide.</p>
+      </div>
       <button className="ping" onClick={() => setLog(prev => scan(prev,locationId))}>◎ Scan zone · {log.found.length}/{zones.length}</button>
       <div role="status" className="echo">
         {log.id === locationId && <p key={log.pulse}>{echoes[locationId]}</p>}

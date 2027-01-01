@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { currentAfter } from '../ocean/environment'
-import { fishColors, foodColors, respawn, steer } from '../ocean/school'
+import { fishColors, foodColors, respawn, steer, swim } from '../ocean/school'
 
 import { fishEffects, splash } from '../ocean/fishEffects'
 
@@ -8,6 +8,7 @@ function paint(ctx, f, time) {
   const beat = Math.sin(time * .016 + f.phase) * (2 + f.speed / 60)
   ctx.save()
   ctx.translate(f.x, f.y)
+  if(f.golden) {ctx.shadowColor='#ffcf37'; ctx.shadowBlur=12}
   ctx.rotate(f.angle)
   ctx.scale(f.scale, Math.cos(f.angle) < 0 ? -f.scale : f.scale)
   ctx.fillStyle = f.color
@@ -68,13 +69,14 @@ export default function SmallFishSwarm() {
         .filter(r => r.bottom > 0 && r.top < height)
     }
     const school = Array.from({length:innerWidth < 700 ? 10 : 22}, (_,i) => {
+      const golden=i===0 && Math.random()<.18
       const group = i % 2
       const cruise = 48 + Math.random()*32
       return {
         x:innerWidth * (group ? .57 : .25) + Math.random()*120-60,
         y:innerHeight * (innerWidth < 901 ? .34 : group ? .52 : .84) + Math.random()*64-32,
         angle:group ? Math.PI : 0, group, cruise, speed:cruise,
-        phase:i * 2.4, scale:.65 + Math.random()*.47, color:fishColors[i%fishColors.length],
+        phase:i * 2.4, scale:.65 + Math.random()*.47, golden, color:golden ? "#ffd447" : fishColors[i%fishColors.length],
       }
     })
 
@@ -132,11 +134,15 @@ export default function SmallFishSwarm() {
           }
           continue
         }
-        steer(f,school,food,width,height,now,dt,lane)
+        if (f.pursuit?.until>now && f.y>waterline+18) {
+          swim(f,f.pursuit.x-f.x,f.pursuit.y-f.y,250,dt)
+        } else if (f.shelterUntil>now && now>f.fleeUntil) {
+          swim(f,54-f.x,height-55-f.y,256,dt)
+        } else if (!(f.hideUntil>now)) steer(f,school,food,width,height,now,dt,lane)
         // Current pushes the school while the fish pitch into the flow.
         f.y = Math.max(waterline, Math.min(height-8, f.y-flow*dt*92*f.scale))
         const nearContent = margins.some(r => f.x > r.left-12 && f.x < r.right+12 && f.y > r.top-10 && f.y < r.bottom+10)
-        const opacity = f.y < waterline ? 0 : nearContent ? .12 : .96
+        const opacity = f.hideUntil>now || f.y < waterline ? 0 : nearContent ? .12 : .96
         f.alpha = (f.alpha ?? 0) + (opacity - (f.alpha ?? 0)) * Math.min(1,dt*10)
         if (f.alpha > .02) {
           ctx.globalAlpha = f.alpha
