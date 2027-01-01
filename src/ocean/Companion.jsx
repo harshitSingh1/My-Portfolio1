@@ -1,7 +1,37 @@
+import { X } from 'lucide-react'
 import { echoes, scan } from './sonar'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { subscribeDepth, zones, suboTarget, advanceSubo } from './depth'
 import poster from '../assets/pip.webp'
+
+// Position against the actual hit area, including the tilt during descent.
+function placePanel(node) {
+  const panel = node.querySelector('.pip-panel')
+  if (!panel) return
+  const box = node.querySelector('.pip').getBoundingClientRect()
+  const width = node.clientWidth
+  const height = node.clientHeight
+  const gap = 12
+  const ceiling = width > 900 ? 88 : 68
+  const w = panel.offsetWidth
+  const leftRoom = box.left - gap * 2 >= w
+  const rightRoom = width - box.right - gap * 2 >= w
+  const below = height - box.bottom - gap * 2
+  const above = box.top - ceiling - gap
+  let x, y, limit
+  if (leftRoom || rightRoom) {
+    x = leftRoom ? box.left - gap - w : box.right + gap
+    limit = height - ceiling - gap
+    y = Math.max(ceiling, Math.min(box.top, height - gap - panel.scrollHeight - 2))
+  } else {
+    x = (width - w) / 2
+    limit = Math.max(above, below)
+    y = below >= above ? box.bottom + gap : box.top - gap - Math.min(above, panel.scrollHeight + 2)
+  }
+  panel.style.left = Math.round(x) + 'px'
+  panel.style.top = Math.round(y) + 'px'
+  panel.style.maxHeight = Math.max(0, Math.floor(limit)) + 'px'
+}
 
 export default function Companion({ paused }) {
   const station = useRef(null)
@@ -15,6 +45,17 @@ export default function Companion({ paused }) {
   const state = useRef({dive:0,progress:0,x:0,y:0,still:false,inspect:false})
   const model = useRef(null)
   const pending = useRef(null)
+
+  useLayoutEffect(() => {
+    if (!open) return
+    const node = station.current
+    const update = () => placePanel(node)
+    update()
+    const observer = new ResizeObserver(update)
+    observer.observe(node)
+    observer.observe(node.querySelector('.pip-panel'))
+    return () => observer.disconnect()
+  }, [open, zone, log])
 
   useEffect(() => {
     const media = matchMedia('(prefers-reduced-motion: reduce)')
@@ -87,6 +128,7 @@ export default function Companion({ paused }) {
       node.style.setProperty('--bank', (arc * Math.cos(Math.PI * t) * 24) + 'deg')
       node.style.setProperty('--swell', arc)
       node.classList.toggle('docked', t === 1)
+      if (open) placePanel(node)
       if (!recoil) aim(motion.pointer)
       model.current?.wake()
     }
@@ -175,7 +217,7 @@ export default function Companion({ paused }) {
     onBlur={e => { if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setOpen(false) }}>
     <div className="pip-position">
       {open && !paused && log.pulse > 0 && <i aria-hidden="true" className="sonar-ring" key={log.pulse}/>}
-      <button className="pip" ref={trigger} aria-label="SUBO dive guide" aria-expanded={open}
+      <button className="pip" ref={trigger} aria-label="SUBO dive guide" aria-expanded={open} aria-controls={open ? 'subo-guide' : undefined}
         onClick={() => {
           if (!model.current) setRequested(true)
           setOpen(!open)
@@ -185,7 +227,12 @@ export default function Companion({ paused }) {
         <span>Meet SUBO</span>
       </button>
     </div>
-    {open && <div className="pip-panel">
+    {open && <div className="pip-panel" id="subo-guide">
+      <button type="button" className="subo-close" aria-label="Close SUBO guide"
+        onClick={() => {
+          setOpen(false)
+          trigger.current.focus({preventScroll:true})
+        }}><X size={18} aria-hidden="true"/></button>
       <strong>SUBO · {zones[zone][1]} zone</strong>
       <p>{['Ready for a dive? Meet Harshit just below the surface.',
         'Explore the tools Harshit builds with at the reef.',

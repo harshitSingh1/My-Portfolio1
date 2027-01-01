@@ -132,7 +132,7 @@
 .docked .pip {background:#031825dc;box-shadow:0 0 0 1px #b9faff50;border-radius:2rem}
 .restore-pip {position:fixed;bottom:14px;right:14px;z-index:32;cursor:pointer}
 .pip-panel {
-  pointer-events:auto;position:absolute;bottom:clamp(100px,calc(43svh - var(--travel) * 35svh),100svh - 260px);right:clamp(1rem,calc(30vw - var(--travel) * 25vw),100vw - 290px);width:min(270px,85vw);max-height:65svh;overflow:auto;
+  pointer-events:auto;position:absolute;width:min(270px,85vw);overflow:auto;overscroll-behavior:contain;box-sizing:border-box;
   padding:18px;color:white;background:#041d30f7;border:1px solid #9bfbff66;
   border-radius:18px;font-size:14px;box-shadow:0 10px 45px #0006;
 }
@@ -142,13 +142,11 @@
 @media(max-aspect-ratio:11/10) {
   .pip-station {--start-x:60vw;--start-y:36svh;--size:min(64vw,35svh)}
   .pip span {bottom:-3%;font-size:10px;padding:5px 10px}
-  .pip-panel {right:5vw;bottom:clamp(100px,calc(44svh - var(--travel) * 35svh),100svh - 250px)}
 }
 
 .surface-foot {opacity:clamp(0,1 - var(--dive,0)*9,1)}
 .docked .pip::before,.docked .pip::after {display:none}
 @media(max-height:460px) {
-  .pip-panel {bottom:10px;right:10px}
 }
 
 
@@ -186,7 +184,6 @@
 @media(max-width:900px) {
   .pip-station {--dock-size:60px;--dock-x:calc(5vw + 222px);--dock-y:32px}
   .pip-station.docked {z-index:51}
-  .docked .pip-panel {inset:72px auto auto 5vw;max-height:calc(100dvh - 86px);overscroll-behavior:contain}
   .docked .pip {box-shadow:0 0 0 1px #89e9ee55;background:#09263e}
   .expedition:has(~ .docked) {height:64px;background-color:var(--nav-glass)}
   .expedition.expanded ~ .pip-station {visibility:hidden}
@@ -324,3 +321,10 @@ header.expedition:not(.submerged):not(.expanded),header.expedition:has(~ .docked
 @media(max-width:900px) {
   .pip-position {transform:translate(-50%,-50%) translateY(calc(-3svh * var(--swell,0))) rotate(var(--bank,0deg))}
 }
+
+.pip-panel>strong {display:block;padding-right:32px}
+.pip-panel .subo-close {
+  display:grid;place-items:center;position:absolute;top:4px;right:4px;
+  width:44px;height:44px;padding:0;border-radius:50%;color:#acf6f0
+}
+.pip-panel .subo-close:is(:hover,:focus-visible) {background:#ffffff1c;color:white}
