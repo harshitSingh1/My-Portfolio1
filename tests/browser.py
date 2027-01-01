@@ -2,6 +2,7 @@
 import argparse
 import gzip
 import os
+import re
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from threading import Thread
@@ -57,6 +58,7 @@ def check_page(browser, url, width, height, output):
         assert page.evaluate("document.activeElement === document.body")
         # A real mouse movement should leave a gold pellet on the visible canvas.
         if width == 1440:
+            expect(get(".fish-school")).to_be_visible()
             page.mouse.move(670, 390)
             page.wait_for_function("""() => {
                 const c = document.querySelector('.fish-school')
@@ -138,6 +140,7 @@ def check_page(browser, url, width, height, output):
         expect(get('.bathymeter span')).to_have_text('4000 m', timeout=12000)
         assert get('.transmitter form').evaluate('e => !e.checkValidity()')
         if width <= 900:
+            expect(get(".docked .subo")).to_be_visible()
             dock = get('.docked .subo').bounding_box()
             menu = get('.expedition button').bounding_box()
             assert dock['y'] >= 0 and dock['y'] + dock['height'] <= 64, dock
@@ -178,7 +181,8 @@ def run():
     parser.add_argument('--browser', choices=['chromium','firefox','webkit'], required=True)
     parser.add_argument('--screens', type=Path)
     args = parser.parse_args()
-    entry, = (DIST / 'assets').glob('index-*.js')
+    html = (DIST / 'index.html').read_text(encoding='utf-8')
+    entry = DIST / re.search(r'<script [^>]*src="/?(assets/index-[^"]+\.js)"', html)[1]
     size = len(gzip.compress(entry.read_bytes()))
     print('entry gzip bytes', size, flush=True)
     assert size < 85000

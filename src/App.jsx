@@ -1,13 +1,13 @@
-import SmallFishSwarm from './components/SmallFishSwarm'
 import { X } from 'lucide-react'
 import './ocean/discovery.css'
-import Companion from './ocean/Companion'
-import Crossing from './ocean/Crossing'
 import { Recovery } from './Recovery'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import Navbar from './sections/Navbar'
 import Hero from './sections/Hero'
 import About from './sections/About'
+const SmallFishSwarm = lazy(() => import('./components/SmallFishSwarm'))
+const Crossing = lazy(() => import('./ocean/Crossing'))
+const Companion = lazy(() => import('./ocean/Companion'))
 const Finish=lazy(()=>import('./ocean/Finish'))
 const Expedition=lazy(()=>import('./ocean/Expedition'))
 const Terminal = lazy(() => import('./sections/Terminal'))
@@ -72,13 +72,13 @@ export default function App() {
       <Navbar />
       <Recovery fallback={null}><Suspense fallback={null}><Finish/></Suspense></Recovery>
       <Recovery fallback={null}>
-        {!paused && <SmallFishSwarm />}
+        <Suspense fallback={null}>{!paused && <SmallFishSwarm />}</Suspense>
       </Recovery>
       <Recovery fallback={null}>
-        <Crossing paused={paused} />
+        <Suspense fallback={null}><Crossing paused={paused} /></Suspense>
       </Recovery>
       <Recovery fallback={null}>
-        <Companion paused={paused} />
+        <Suspense fallback={null}><Companion paused={paused} /></Suspense>
       </Recovery>
       <Recovery fallback={null}><Suspense fallback={null}><Expedition/></Suspense></Recovery>
       <main id="main" tabIndex={-1} className="relative z-10">
