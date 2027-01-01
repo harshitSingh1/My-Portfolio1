@@ -112,12 +112,12 @@ export function fishEffects() {
   let idleAt, warnAt, nextShot = 0, shot, talk
   function reset(now) {
     burst=chaseUntil=refugeUntil=nextShot=0
-    idleAt = now+3000
+    idleAt = now+11000
     warnAt = now+warningDelay()
     talk = shot = null
   }
   function moved(now) {
-    idleAt = now+3000
+    idleAt = now+11000
     if (talk?.idle) talk = null
   }
   function draw(ctx, now, school, width, waterline, margins) {
@@ -210,17 +210,17 @@ export function fishEffects() {
 
     if (talk && now>=talk.until) talk = null
     if (combat && now>=warnAt) {
-      talk = {idle:false,until:now+2500,words:["don't go near SUBO",'SUBO shoots us']}
-      warnAt = now+warningDelay()
+      talk = {idle:false,until:now+2500,words:Math.random()<.5?['NOT AGAIN!', 'Someone nerf SUBO!']:['Friendly fire!', 'I have a family!']}
+      warnAt = now+20000+warningDelay()
     } else if (!talk && now>=idleAt) {
-      talk = {idle:true,until:now+2400,words:['move cursor','feed us']}
+      talk = {idle:true,until:now+2400,words:[['Bro, food?', 'We accept cookies 🍪'],['404: food not found','Works on my ocean'],['Who pushed to production?', 'This water has bugs'],['Move your mouse, human', 'Is this an unpaid internship?']][Math.floor(Math.random()*4)]}
       idleAt = Infinity
     }
     if (!talk) return
     ctx.save()
     let count = 0
     for (const f of visible) {
-      if (f.diedAt != null) continue
+      if (f.diedAt != null || f.sleep) continue
       if (speak(ctx,f,talk.words[count],width,waterline,avoid)) count++
       if (count===2) break
     }

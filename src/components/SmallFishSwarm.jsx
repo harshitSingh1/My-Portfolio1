@@ -1,3 +1,6 @@
+import { oceanLife, markings } from '../ocean/life'
+import { conditions } from '../ocean/conditions'
+import { subscribeDepth } from '../ocean/depth'
 import { useEffect, useRef } from 'react'
 import { currentAfter } from '../ocean/environment'
 import { fishColors, foodColors, respawn, steer, swim } from '../ocean/school'
@@ -11,6 +14,8 @@ function paint(ctx, f, time) {
   if(f.golden) {ctx.shadowColor='#ffcf37'; ctx.shadowBlur=12}
   ctx.rotate(f.angle)
   ctx.scale(f.scale, Math.cos(f.angle) < 0 ? -f.scale : f.scale)
+  const swell=f.puff>time ? 2.55 : f.full>time ? 1.5 : 1
+  ctx.scale(1,swell)
   ctx.fillStyle = f.color
   ctx.strokeStyle = '#06273e99'
   ctx.lineWidth = 1
@@ -32,9 +37,10 @@ function paint(ctx, f, time) {
   ctx.beginPath()
   ctx.ellipse(0,1,7,1.25,0,0,Math.PI*2)
   ctx.fill()
+  markings(ctx,f,beat)
   ctx.fillStyle = '#06243c'
   ctx.beginPath()
-  ctx.arc(7,-1,1.55,0,Math.PI*2)
+  ctx.ellipse(7,-1,1.55,f.sleep ? .45 : 1.55,0,Math.PI*2)
   ctx.fill()
   ctx.restore()
 }
@@ -64,7 +70,7 @@ export default function SmallFishSwarm() {
         if (about?.top <= 90 && about.bottom > height * .7) lane = Math.max(105, about.top + 172)
         else if (waterline > 72) lane = waterline + 68
       }
-      const content = '.surface-copy,.surface-foot,.sunlight-copy,.dive-stats,.dive-path,.archive,.transmitter,.station header,.station footer,.reef-record,.reef header,.specimens-deep span,#glow-record,.twilight header h2,.glow h2,.ruins h2,.reef-map button span:last-child'
+      const content = '.sunlit-name,.subo-panel,.surface-copy,.surface-foot,.sunlight-copy,.dive-stats,.dive-path,.archive,.transmitter,.station header,.station footer,.reef-record,.reef header,.specimens-deep span,#glow-record,.twilight header h2,.glow h2,.ruins h2,.reef-map button span:last-child'
       margins = Array.from(document.querySelectorAll(content), el => el.getBoundingClientRect())
         .filter(r => r.bottom > 0 && r.top < height)
     }
@@ -80,6 +86,10 @@ export default function SmallFishSwarm() {
       }
     })
 
+    const life=oceanLife(school)
+    const sky=conditions()
+    let depth=0
+    const stop=subscribeDepth(s=>{depth=s.progress})
     function resize() {
       const scale = Math.min(devicePixelRatio,1.5)
       invalidate()
@@ -95,7 +105,9 @@ export default function SmallFishSwarm() {
     }
 
     function feed(event) {
+      if (reduced.matches || document.hidden) return
       effects.moved(performance.now())
+      if (life.input(event)) return
       if (reduced.matches || event.clientY < waterline || event.target.closest?.('input,textarea,button,a,summary,dialog,.expedition')) return
       if (event.type === 'pointermove' && (event.pointerType !== 'mouse' || event.timeStamp-lastFeed < 115)) return
       lastFeed = event.timeStamp
@@ -112,6 +124,8 @@ export default function SmallFishSwarm() {
       previousY = scrollY
       if (dirty) measure()
       ctx.clearRect(0,0,width,height)
+      sky(ctx,now,width,height,waterline,depth)
+      life.frame(ctx,now,width,height,waterline,depth)
       while (food.length && now-food[0].born > 5500) food.shift()
       for (const p of food) {
         p.y += dt*19
@@ -134,11 +148,18 @@ export default function SmallFishSwarm() {
           }
           continue
         }
+        if (f.hidden) {f.alpha=0;continue}
         if (f.pursuit?.until>now && f.y>waterline+18) {
           swim(f,f.pursuit.x-f.x,f.pursuit.y-f.y,250,dt)
         } else if (f.shelterUntil>now && now>f.fleeUntil) {
           swim(f,54-f.x,height-55-f.y,256,dt)
-        } else if (!(f.hideUntil>now)) steer(f,school,food,width,height,now,dt,lane)
+        } else {
+          const step=f.full>now ? dt*.58 : dt
+          if (f.goal && !(f.fleeUntil>now) && !food.some(p=>Math.hypot(f.x-p.x,f.y-p.y)<38)) {
+            const dx=f.goal.x-f.x,dy=f.goal.y-f.y
+            swim(f,dx,dy,Math.min(f.goal.speed,Math.hypot(dx,dy)*4),step)
+          } else steer(f,school,food,width,height,now,step,lane)
+        }
         // Current pushes the school while the fish pitch into the flow.
         f.y = Math.max(waterline, Math.min(height-8, f.y-flow*dt*92*f.scale))
         const nearContent = margins.some(r => f.x > r.left-12 && f.x < r.right+12 && f.y > r.top-10 && f.y < r.bottom+10)
@@ -158,6 +179,10 @@ export default function SmallFishSwarm() {
       if (!document.hidden && !reduced.matches) frame = requestAnimationFrame(draw)
       else ctx.clearRect(0,0,width,height)
     }
+    window.addEventListener('subo-scan',life.scan)
+    window.addEventListener('subo-fire',life.repair)
+    window.addEventListener('scroll',life.wake)
+    window.addEventListener('keydown',life.wake)
     resize()
     sync()
     const observer = new ResizeObserver(invalidate)
@@ -171,6 +196,11 @@ export default function SmallFishSwarm() {
     return () => {
       cancelAnimationFrame(frame)
       observer.disconnect()
+      stop()
+      window.removeEventListener('subo-scan',life.scan)
+      window.removeEventListener('subo-fire',life.repair)
+      window.removeEventListener('scroll',life.wake)
+      window.removeEventListener('keydown',life.wake)
       reduced.removeEventListener('change',sync)
       window.removeEventListener('scroll',invalidate)
       window.removeEventListener('resize',resize)

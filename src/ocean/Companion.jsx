@@ -264,7 +264,10 @@ export default function Companion({ paused }) {
           onClick={()=>setCombat(value=>!value)}>Bubble combat · {combat ? 'On' : 'Off'}</button>
         <p>Once docked, drag SUBO and release to throw. Tap to open the guide.</p>
       </div>
-      <button className="ping" onClick={() => setLog(prev => scan(prev,locationId))}>◎ Scan zone · {log.found.length}/{zones.length}</button>
+      <button className="ping" onClick={() => {
+        window.dispatchEvent(new Event('subo-scan'))
+        setLog(prev => scan(prev,locationId))
+      }}>◎ Scan zone · {log.found.length}/{zones.length}</button>
       <div role="status" className="echo">
         {log.id === locationId && <p key={log.pulse}>{echoes[locationId]}</p>}
         {log.found.length === zones.length && <strong>✦ Master diver · All signals recovered</strong>}

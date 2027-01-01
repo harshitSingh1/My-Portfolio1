@@ -19,7 +19,12 @@ export function steer(f, school, food, width, height, time, dt, lane) {
       target = pellet
     }
   }
-  if (nearest < 11) food.splice(food.indexOf(target), 1)
+  if (nearest < 11) {
+    food.splice(food.indexOf(target), 1)
+    f.meals = f.ateAt>time-3600 ? f.meals+1 : 1
+    f.ateAt=time
+    if (f.meals>=3) {f.full=time+4400;f.meals=0}
+  }
   const phase = time * .00029 + f.group * Math.PI
   let dx = (width * (.5 + .39 * Math.cos(phase)) - f.x) / width
   let dy = (height * (.58 + .24 * Math.sin(phase * 2)) - f.y) / height
@@ -29,7 +34,7 @@ export function steer(f, school, food, width, height, time, dt, lane) {
     dy = (target.y - f.y) / Math.max(nearest,1)
   }
   for (const other of school) {
-    if (other === f || other.diedAt != null) continue
+    if (other === f || other.hidden || other.diedAt != null) continue
     const x = f.x - other.x, y = f.y - other.y
     const d = Math.hypot(x,y)
     if (d < 36) {
