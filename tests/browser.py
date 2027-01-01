@@ -112,11 +112,13 @@ def check_page(browser, url, width, height, output):
         get('nav a[href="#projects"]').click()
         expect(get('.bathymeter span')).to_have_text('1000 m', timeout=12000)
         expect(get('.city-index button')).to_have_count(8)
+        get('.archive img').scroll_into_view_if_needed()
         page.wait_for_function("document.querySelector('.archive img').naturalWidth > 0")
         capture('projects')
         for title in ['EligibleIQ', 'ZUSTUDY']:
             get('.city-index button').filter(has_text=title).click()
             expect(get('.archive img')).to_have_attribute('alt', title+' homepage')
+            get('.archive img').scroll_into_view_if_needed()
             page.wait_for_function("document.querySelector('.archive img').naturalWidth === 1152")
         get('.city-index button').last.click()
         expect(get('.archive h3')).to_have_text('CodeMentor AI')
