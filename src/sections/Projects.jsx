@@ -1,3 +1,4 @@
+import { mark } from '../ocean/ledger'
 import { useState, useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { projects } from '../data/projects'
@@ -58,6 +59,7 @@ export default function Projects({id}) {
     const origin=node.getBoundingClientRect(),box=map.getBoundingClientRect()
     map.style.transformOrigin=(origin.left+origin.width/2-box.left)+'px '+(origin.top+origin.height/2-box.top)+'px'
     clearTimeout(timer.current)
+    mark("projects",projects[i].image)
     setIndex(i)
     setDemo(false)
     point(null)

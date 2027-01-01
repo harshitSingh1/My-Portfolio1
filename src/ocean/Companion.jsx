@@ -1,3 +1,4 @@
+import { mark, snapshot, watch, skins } from './ledger'
 import { pilot } from './pilot'
 import { X } from 'lucide-react'
 import { echoes, scan } from './sonar'
@@ -41,12 +42,38 @@ export default function Companion({ paused }) {
   const [combat,setCombat] = useState(false)
   const [open,setOpen] = useState(false)
   const [zone,setZone] = useState(0)
-  const [log,setLog] = useState({found:[],pulse:0})
+  const [log,setLog] = useState(()=>({found:snapshot().signals,pulse:0}))
   const locationId = zones[zone][0]
   const [requested,setRequested] = useState(false)
   const state = useRef({dive:0,progress:0,x:0,y:0,still:false,inspect:false})
   const model = useRef(null)
   const pending = useRef(null)
+  const taps=useRef([])
+  useEffect(()=>{
+    const node=station.current
+    function equip(){
+      const skin=snapshot().skin
+      if(node.dataset.skin===skin) return
+      node.dataset.skin=skin
+      state.current.paint=skins.find(s=>s[0]===skin)[3]
+      model.current?.wake()
+    }
+    equip()
+    return watch(equip)
+  },[])
+  function book(page) {
+    setOpen(false)
+    window.dispatchEvent(new CustomEvent('dive-book',{detail:page}))
+  }
+  function antenna(){
+    const now=performance.now()
+    taps.current=[...taps.current.filter(t=>now-t<3100),now]
+    if(taps.current.length<4) return
+    taps.current=[]
+    mark('secrets','dj')
+    window.dispatchEvent(new CustomEvent('ocean-experiment',{detail:'subo dance'}))
+    window.dispatchEvent(new CustomEvent('ocean-experiment',{detail:'party'}))
+  }
 
 
   useEffect(() => {
@@ -244,6 +271,7 @@ export default function Companion({ paused }) {
         <canvas aria-hidden="true" ref={canvas} />
         <span>Meet SUBO</span>
       </button>
+      <button type="button" aria-label="SUBO antenna" className="subo-antenna" onClick={antenna}>◉</button>
     </div>
     {open && <div className="subo-panel" id="subo-guide">
       <button type="button" className="subo-close" aria-label="Close SUBO guide"
@@ -259,6 +287,8 @@ export default function Companion({ paused }) {
         'Follow the glow to Harshit’s achievements.',
         'Have a project in mind? Send Harshit a message.',
         'We’ve reached the seabed. Thanks for diving with me.'][zone]}</p>
+      <button className="log-open" onClick={()=>book('log')}>Diver’s logbook & skins ↗</button>
+      {log.found.length===7 && <button className="log-open" onClick={()=>book('city')}>Enter Atlantis ✦</button>}
       <div className="subo-controls">
         <button type="button" disabled={paused} aria-pressed={combat}
           onClick={()=>setCombat(value=>!value)}>Bubble combat · {combat ? 'On' : 'Off'}</button>
@@ -266,6 +296,8 @@ export default function Companion({ paused }) {
       </div>
       <button className="ping" onClick={() => {
         window.dispatchEvent(new Event('subo-scan'))
+        mark('signals',locationId)
+        if(snapshot().signals.length===7 && log.found.length<7) setOpen(false)
         setLog(prev => scan(prev,locationId))
       }}>◎ Scan zone · {log.found.length}/{zones.length}</button>
       <div role="status" className="echo">

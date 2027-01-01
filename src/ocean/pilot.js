@@ -1,3 +1,4 @@
+import { mark } from './ledger'
 // A free throw uses screen coordinates. The dock remains in normal layout.
 export function coast(p,dt,w,h) {
   for (const [key,speed,limit] of [['x','vx',w],['y','vy',h]]) {
@@ -14,7 +15,8 @@ export function pilot(node,button,state,wake) {
   const media=matchMedia('(prefers-reduced-motion: reduce)')
   const controller=new AbortController()
   const on=(el,type,fn,capture=false)=>el.addEventListener(type,fn,{signal:controller.signal,capture})
-  const icons={dance:'♫',coffee:'☕',hello:'👋',sleep:'Z z z',panic:'!',dizzy:'✧ ᵕ ✧',read:'👓',code:'</>',win:'✦',mail:'✉',spin:'★',hot:'Cooling…'}
+  const icons={rebel:"Break time!",dance:'♫',coffee:'☕',hello:'👋',sleep:'Z z z',panic:'!',dizzy:'✧ ᵕ ✧',read:'👓',code:'</>',win:'✦',mail:'✉',spin:'★',hot:'Cooling…'}
+  let throws=[],refuseUntil=0
   let p,frame,down,ignore=false,timeout,idle,previous=scrollY,stamp=performance.now(),clicks=0,clicked=0
   const enabled=()=>!state.still && !media.matches
   function mood(name,duration=1600) {
@@ -60,7 +62,7 @@ export function pilot(node,button,state,wake) {
     if(!e.isPrimary || e.button!==0) return
     ignore=false
     activity()
-    if(!enabled() || state.inspect || !node.classList.contains('docked')) return
+    if(performance.now()<refuseUntil || !enabled() || state.inspect || !node.classList.contains('docked')) return
     cancelAnimationFrame(frame)
     const box=shell.getBoundingClientRect()
     const x=box.left+box.width/2,y=box.top+box.height/2
@@ -90,6 +92,13 @@ export function pilot(node,button,state,wake) {
     if(e.timeStamp-down.last>100) p.vx=p.vy=0
     down=null
     p.start=p.last=performance.now()
+    throws=[...throws.filter(t=>p.start-t<15000),p.start]
+    if(throws.length>=3){
+      throws=[]
+      refuseUntil=p.start+5600
+      mark('secrets','rebel')
+      mood('rebel',5600)
+    }
     frame=requestAnimationFrame(glide)
   })
   on(button,'lostpointercapture',()=>{if(down) home()})

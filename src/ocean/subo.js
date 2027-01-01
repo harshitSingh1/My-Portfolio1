@@ -62,14 +62,14 @@ function buildSub() {
   part(new CylinderGeometry(.04,.052,.32,12),trim,0,1.07,-.18)
   oval(enamel,0,1.23,-.18,.15,.08,.15)
   oval(lamp,0,1.32,-.18,.1,.1,.1)
-  return {body,eyes,rotors}
+  return {body,eyes,rotors,enamel}
 }
 
 export function mountSub(canvas, context, state) {
   const renderer = new WebGLRenderer({canvas,context,alpha:true,antialias:true})
   const scene = new Scene()
   const camera = new PerspectiveCamera(32,1.35,.1,30)
-  const {body,eyes,rotors} = buildSub()
+  const {body,eyes,rotors,enamel} = buildSub()
   scene.add(body, new HemisphereLight(0xf2fcff,0x24749a,1.65))
   const key = new DirectionalLight(0xffedc4,2.6)
   key.position.set(-4,6,3)
@@ -86,6 +86,10 @@ export function mountSub(canvas, context, state) {
     frame = null
     if (stopped || document.hidden || context.isContextLost()) return
     const {still,dive,progress,x,y,inspect} = state
+    enamel.color.setHex(state.paint ?? 0xffae16)
+    enamel.transparent=state.paint===0x98f4ff
+    enamel.opacity=enamel.transparent ? .56:1
+    enamel.shininess=state.paint===0xffd447?100:35
     const idle = still || (dive > 0 && !inspect && !state.travelling)
     if (last && now-last < 32) {
       frame = requestAnimationFrame(draw)

@@ -8,6 +8,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import Navbar from './sections/Navbar'
 import Hero from './sections/Hero'
 import About from './sections/About'
+const Expedition=lazy(()=>import('./ocean/Expedition'))
 const Terminal = lazy(() => import('./sections/Terminal'))
 const Depths = lazy(() => import('./sections/Depths'))
 function DeferredSections() {
@@ -73,6 +74,7 @@ export default function App() {
         <Crossing paused={paused} />
         <Companion paused={paused} />
       </Recovery>
+      <Recovery fallback={null}><Suspense fallback={null}><Expedition/></Suspense></Recovery>
       <main id="main" tabIndex={-1} className="relative z-10">
         <Hero id="home" paused={paused} setPaused={setPaused} />
         <About id="about" openTerminal={openTerminal} />

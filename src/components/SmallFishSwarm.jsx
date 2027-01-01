@@ -1,3 +1,4 @@
+import { mark,meal,snapshot } from '../ocean/ledger'
 import { experiments } from '../ocean/experiments'
 import { oceanLife, markings } from '../ocean/life'
 import { conditions } from '../ocean/conditions'
@@ -76,7 +77,7 @@ export default function SmallFishSwarm() {
         .filter(r => r.bottom > 0 && r.top < height)
     }
     const school = Array.from({length:innerWidth < 700 ? 10 : 22}, (_,i) => {
-      const golden=i===0 && Math.random()<.18
+      const golden=i===9 && Math.random()<.18
       const group = i % 2
       const cruise = 48 + Math.random()*32
       return {
@@ -88,7 +89,8 @@ export default function SmallFishSwarm() {
     })
 
     const life=oceanLife(school)
-    let perch=null
+    let perch=null,bait
+    function forget(){bait=null}
     function gather(event) {
       perch={node:event.detail,until:performance.now()+4500}
     }
@@ -113,8 +115,12 @@ export default function SmallFishSwarm() {
     function feed(event) {
       if (reduced.matches || document.hidden) return
       effects.moved(performance.now())
+      if(event.type==='pointermove') forget()
       if (life.input(event)) return
       if (reduced.matches || event.clientY < waterline || event.target.closest?.('input,textarea,button,a,summary,dialog,.expedition')) return
+      if(school.some(f=>f.diedAt==null && f.alpha>.3 && Math.hypot(f.x-event.clientX,f.y-event.clientY)<125))
+        bait={x:event.clientX,y:event.clientY,t:performance.now()}
+      else bait=null
       if (event.type === 'pointermove' && (event.pointerType !== 'mouse' || event.timeStamp-lastFeed < 115)) return
       lastFeed = event.timeStamp
       if (food.length >= 18) food.shift()
@@ -133,6 +139,17 @@ export default function SmallFishSwarm() {
       sky(ctx,now,width,height,waterline,depth)
       lab.draw(ctx,now,width,height,waterline)
       life.frame(ctx,now,width,height,waterline,depth)
+      if(snapshot().fed>=8 && !school[9].golden) Object.assign(school[9],{golden:true,kind:'gold',color:'#ffcf37'})
+      if(snapshot().fed>=8 && school[9].diedAt==null){
+        const mate=school.find(f=>f.kind==='clown' && !f.hidden)
+        if(mate) school[9].goal={x:mate.x+34,y:mate.y+20,speed:155}
+      }
+      if(bait && now-bait.t>=2000 && now-bait.t<7000){
+        mark('secrets','fishing')
+        school.slice(0,7).forEach((f,i)=>{
+          f.goal={x:bait.x+44*Math.cos(i*2.4),y:bait.y+44*Math.sin(i*2.4),speed:170}
+        })
+      }
       if(perch && (now>perch.until || !perch.node.isConnected)) perch=null
       if(perch) {
         const box=perch.node.getBoundingClientRect()
@@ -179,13 +196,18 @@ export default function SmallFishSwarm() {
           if (f.goal && !(f.fleeUntil>now) && !food.some(p=>Math.hypot(f.x-p.x,f.y-p.y)<38)) {
             const dx=f.goal.x-f.x,dy=f.goal.y-f.y
             swim(f,dx,dy,Math.min(f.goal.speed,Math.hypot(dx,dy)*4),step)
-          } else steer(f,school,food,width,height,now,step,lane)
+          } else {
+            const before=food.length
+            steer(f,school,food,width,height,now,step,lane)
+            if(food.length<before) meal()
+          }
         }
         // Current pushes the school while the fish pitch into the flow.
         f.y = Math.max(waterline, Math.min(height-8, f.y-flow*dt*92*f.scale))
         const nearContent = margins.some(r => f.x > r.left-12 && f.x < r.right+12 && f.y > r.top-10 && f.y < r.bottom+10)
         const opacity = f.hideUntil>now || f.y < waterline ? 0 : nearContent ? .12 : .96
         f.alpha = (f.alpha ?? 0) + (opacity - (f.alpha ?? 0)) * Math.min(1,dt*10)
+        if(f.alpha>.5 && f.x>0 && f.x<width && f.y>waterline && f.y<height) mark('species',f.kind)
         if (f.alpha > .02) {
           ctx.globalAlpha = f.alpha
           paint(ctx,{...f, angle:f.angle+flow*.34*Math.cos(f.angle)},now)
@@ -200,6 +222,7 @@ export default function SmallFishSwarm() {
       if (!document.hidden && !reduced.matches) frame = requestAnimationFrame(draw)
       else ctx.clearRect(0,0,width,height)
     }
+    window.addEventListener('scroll',forget)
     window.addEventListener('reef-pick',gather)
     window.addEventListener('ocean-experiment',lab.run)
     window.addEventListener('subo-scan',life.scan)
@@ -220,6 +243,7 @@ export default function SmallFishSwarm() {
       cancelAnimationFrame(frame)
       observer.disconnect()
       stop()
+      window.removeEventListener('scroll',forget)
       window.removeEventListener('reef-pick',gather)
       window.removeEventListener('ocean-experiment',lab.run)
       window.removeEventListener('subo-scan',life.scan)
