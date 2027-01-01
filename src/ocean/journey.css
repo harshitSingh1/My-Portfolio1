@@ -1,0 +1,82 @@
+.reef .reef-families {min-height:clamp(170px,24svh,265px);max-width:100%;padding:0 6vw}
+.reef-families button[data-linked=true] .locator {box-shadow:0 0 0 4px #bcffed44,0 0 30px 7px var(--coral)}
+.reef-families button[data-linked=true] span:last-child {box-shadow:0 0 14px #abfffc44}
+.coral-bed {
+  position:relative;display:flex;justify-content:center;flex-wrap:wrap;
+  max-width:1180px;width:90%;margin:0 auto 2.6rem;
+}
+.coral-skill {
+  position:relative;min-width:0;flex:1 0 12%;max-width:180px;
+  display:grid;justify-items:center;align-content:start;
+  color:var(--pigment);padding:0 3px;outline-offset:5px;
+}
+.coral-skill:before {
+  content:"";position:absolute;left:0;right:0;top:clamp(85px,8.6vw,113px);
+  height:2px;background:linear-gradient(90deg,#255067,var(--pigment),#255067);opacity:.5
+}
+.coral-skill:first-child:before {left:50%}
+.coral-skill:last-child:before {right:50%}
+.coral-skill svg {height:clamp(86px,8.6vw,114px);width:100%;overflow:visible;opacity:.77}
+.coral-skill span {margin-top:.55rem;color:#def5ff;font:600 clamp(.8rem,1.1vw,1rem)/1.35 var(--font-sans);overflow-wrap:anywhere}
+.coral-skill:is(:hover,:focus-visible,[aria-pressed=true],[data-linked=true]) svg {opacity:1;filter:drop-shadow(0 0 7px var(--pigment))}
+.coral-skill:is(:hover,:focus-visible,[aria-pressed=true]) span {color:var(--pigment);text-decoration:underline;text-underline-offset:.32em}
+.coral-skill[aria-pressed=true]:before,.coral-skill[data-linked=true]:before {opacity:1;box-shadow:0 0 10px var(--pigment)}
+.coral-skill .hatch {opacity:0}
+.reef-record .reef-neighbors {color:#defffa;margin:.7rem 0}
+.cable-route .dive-path ol {position:relative;border:0}
+.cable-route ol:before,.cable-route ol:after {
+  content:"";position:absolute;top:16px;left:-2px;width:4px;
+  height:var(--wire,95%);border-radius:4px;background:#363454;
+}
+.cable-route ol:after {background:linear-gradient(#5dfff2,#c6a8ff);box-shadow:0 0 14px #6bffed;transform-origin:top;transform:scaleY(var(--charge,0))}
+.cable-route .dive-path li {padding-left:clamp(54px,5vw,84px);animation:none}
+.cable-route .dive-path li:before {top:9px;left:-7px;width:14px;height:14px;z-index:1;background:#111937;border:2px solid #887fac;box-shadow:0 0 0 6px #9380c028}
+.cable-route .dive-path li.online:before {background:#a6fff0;border-color:#e0fff8;box-shadow:0 0 0 6px #4ffff33a,0 0 23px 6px #57d8ee}
+.checkpoint {display:flex;align-items:center;flex-wrap:wrap;gap:.8rem}
+.checkpoint .log-label {background:#121a34;border:1px solid #8b7fb56e;padding:6px 10px;line-height:18px;font-size:.7rem;border-radius:3px;color:#c1bada}
+.online .checkpoint .log-label {background:linear-gradient(120deg,#10556888,#06293e70);border-color:#7ceae4a6;color:#a1fff4;box-shadow:inset 0 0 12px #afffff14}
+.station-signal {width:76px;height:32px;color:#706e99}
+.online .station-signal,.online .cpp-signal {color:#89f4eb;filter:drop-shadow(0 0 5px #75fffb66)}
+.cpp-signal {color:#aaa3d4;font-size:.75rem}
+@media(max-width:900px) {
+  .reef .reef-families {padding:0 2vw;grid-template-columns:repeat(4,minmax(0,1fr))}
+  .reef .reef-families button {padding-top:1.8rem;gap:1rem}
+  .reef .reef-families button span:last-child {max-width:100%;padding:.5rem .3rem;text-wrap:balance}
+  .coral-bed {row-gap:1rem;margin-bottom:1.8rem}
+  .coral-skill {flex-basis:24%;max-width:33%}
+  .cable-route .dive-path {padding-left:44px;padding-right:7vw}
+  .cable-route .dive-path li {padding-left:40px}
+  .checkpoint {gap:.35rem}
+}
+@media(max-width:440px) {
+  .coral-skill svg {height:70px}
+  .coral-skill:before {top:69px}
+  .coral-skill span {font-size:.73rem}
+  .coral-skill {flex-basis:30%;max-width:34%}
+}
+@media(prefers-reduced-motion:no-preference) {
+  [data-paused=false] .polyp {
+    transform-origin:0 24px;
+    transform:scale(clamp(.24,calc(var(--growth,1)*1.4 - var(--order)*.046),1));
+    transition:transform .18s ease-out;
+  }
+  [data-paused=false] .coral-skill:hover .polyp {transform:scale(1.1)}
+  [data-paused=false] .coral-skill[aria-pressed=true] .polyp {animation:coral-breathe 3s ease-in-out infinite alternate}
+  [data-paused=false] .coral-skill .hatch {animation:reef-hatch 2.3s ease-out both}
+  [data-paused=false] .online .station-signal {animation:signal-on .95s ease-out}
+  [data-paused=false] .online .cpp-signal {animation:code-stream 1.7s steps(24)}
+  [data-paused=false] .cable-route .scene-art img {filter:contrast(1.16) brightness(calc(1 + var(--pulse,0)*.42)) hue-rotate(calc(var(--pulse,0)*-28deg))}
+  [data-paused=false] .subo-station.docked .subo-position {
+    left:calc(var(--dock-x,100vw - 58px) + (var(--route-x,0px) - (var(--dock-x,100vw - 58px)))*var(--route-mix,0));
+    top:calc(var(--dock-y,100svh - 58px) + (var(--route-y,0px) - (var(--dock-y,100svh - 58px)))*var(--route-mix,0));
+  }
+}
+@keyframes reef-hatch {0%{transform:translate(0,10px) scale(.1);opacity:0}30%{opacity:1}100%{transform:translate(34px,-42px) scale(.72);opacity:0}}
+@keyframes coral-breathe {to{filter:brightness(1.32);rotate:3deg}}
+@keyframes signal-on {0%{opacity:.25;stroke-dasharray:1 100}100%{opacity:1;stroke-dasharray:100 0}}
+@keyframes code-stream {from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+
+@media(prefers-reduced-motion:no-preference) {
+  [data-paused=false] .reef-projects a {animation:reef-link .55s ease-out}
+}
+@keyframes reef-link {from{color:var(--tint);text-shadow:0 0 15px var(--tint)}}

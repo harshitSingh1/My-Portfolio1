@@ -88,6 +88,10 @@ export default function SmallFishSwarm() {
     })
 
     const life=oceanLife(school)
+    let perch=null
+    function gather(event) {
+      perch={node:event.detail,until:performance.now()+4500}
+    }
     const sky=conditions()
     const lab=experiments(food,foodColors)
     let depth=0
@@ -129,6 +133,20 @@ export default function SmallFishSwarm() {
       sky(ctx,now,width,height,waterline,depth)
       lab.draw(ctx,now,width,height,waterline)
       life.frame(ctx,now,width,height,waterline,depth)
+      if(perch && (now>perch.until || !perch.node.isConnected)) perch=null
+      if(perch) {
+        const box=perch.node.getBoundingClientRect()
+        if(box.bottom>0 && box.top<height) {
+          let count=0
+          for(const fish of school) {
+            if(fish.hidden || fish.diedAt!=null || fish.fleeUntil>now) continue
+            const side=count%2 ? 1 : -1
+            fish.goal={x:Math.max(20,Math.min(width-20,box.left+box.width/2+side*(38+count*6))),
+              y:Math.max(waterline+15,box.top+16+Math.sin(now*.002+count)*15),speed:245}
+            if(++count===5) break
+          }
+        }
+      }
       while (food.length && now-food[0].born > 5500) food.shift()
       for (const p of food) {
         p.y += dt*19
@@ -182,6 +200,7 @@ export default function SmallFishSwarm() {
       if (!document.hidden && !reduced.matches) frame = requestAnimationFrame(draw)
       else ctx.clearRect(0,0,width,height)
     }
+    window.addEventListener('reef-pick',gather)
     window.addEventListener('ocean-experiment',lab.run)
     window.addEventListener('subo-scan',life.scan)
     window.addEventListener('subo-fire',life.repair)
@@ -201,6 +220,7 @@ export default function SmallFishSwarm() {
       cancelAnimationFrame(frame)
       observer.disconnect()
       stop()
+      window.removeEventListener('reef-pick',gather)
       window.removeEventListener('ocean-experiment',lab.run)
       window.removeEventListener('subo-scan',life.scan)
       window.removeEventListener('subo-fire',life.repair)
