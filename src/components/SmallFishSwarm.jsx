@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { currentAfter } from '../ocean/environment'
 import { fishColors, foodColors, respawn, steer } from '../ocean/school'
 
 import { fishEffects, splash } from '../ocean/fishEffects'
@@ -43,6 +44,7 @@ export default function SmallFishSwarm() {
     const canvas = ref.current
     const ctx = canvas.getContext('2d')
     if (!ctx) return
+    let previousY = scrollY, flow = 0
     let width, height, frame, last = 0, lastFeed = -Infinity
     const reduced = matchMedia('(prefers-reduced-motion: reduce)')
     const food = []
@@ -104,6 +106,8 @@ export default function SmallFishSwarm() {
       if (now-last < 32) return
       const dt = Math.min(.06,(now-last)/1000)
       last = now
+      flow = currentAfter(flow, scrollY-previousY, dt*1000, height)
+      previousY = scrollY
       if (dirty) measure()
       ctx.clearRect(0,0,width,height)
       while (food.length && now-food[0].born > 5500) food.shift()
@@ -129,12 +133,14 @@ export default function SmallFishSwarm() {
           continue
         }
         steer(f,school,food,width,height,now,dt,lane)
+        // Current pushes the school while the fish pitch into the flow.
+        f.y = Math.max(waterline, Math.min(height-8, f.y-flow*dt*92*f.scale))
         const nearContent = margins.some(r => f.x > r.left-12 && f.x < r.right+12 && f.y > r.top-10 && f.y < r.bottom+10)
         const opacity = f.y < waterline ? 0 : nearContent ? .12 : .96
         f.alpha = (f.alpha ?? 0) + (opacity - (f.alpha ?? 0)) * Math.min(1,dt*10)
         if (f.alpha > .02) {
           ctx.globalAlpha = f.alpha
-          paint(ctx,f,now)
+          paint(ctx,{...f, angle:f.angle+flow*.34*Math.cos(f.angle)},now)
         }
         ctx.globalAlpha = 1
       }
