@@ -42,7 +42,7 @@ function paint(ctx, f, time) {
   markings(ctx,f,beat)
   ctx.fillStyle = '#06243c'
   ctx.beginPath()
-  ctx.ellipse(7,-1,1.55,f.sleep ? .45 : 1.55,0,Math.PI*2)
+  ctx.ellipse(7,-1,1.55,f.sleep ? .45 : 1.55,0,0,Math.PI*2)
   ctx.fill()
   ctx.restore()
 }
