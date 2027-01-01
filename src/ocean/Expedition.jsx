@@ -59,7 +59,7 @@ export default function Expedition(){
       clearTimeout(toast)
       toast=setTimeout(()=>tell(''),3400)
       if(id==='atlantis') open('city')
-      if(['chest','birthday','gold'].includes(id)) flash(id)
+      if(['chest','birthday'].includes(id)) flash(id)
     })
     listen('dive-show',e=>{mark('secrets',e.detail);flash(e.detail)})
     listen('ocean-experiment',e=>{
@@ -112,8 +112,8 @@ export default function Expedition(){
         <path d="M4 630Q185 406 65 302T80 92Q161 18 114 4Q190 14 101 109T108 270Q250 395 120 610Z" fill="#653795" stroke="#e791ff" strokeWidth="3"/>
         {Array.from({length:16},(_,j)=><circle key={j} cx={92+52*Math.sin(j*.38)} cy={565-j*24} r={10-j*.38} fill="#ed9cd6"/>)}
       </svg>)}
-      {['gold','chest','birthday','pop'].includes(mode) && Array.from({length:28},(_,i)=><i key={i} style={{left:(i*37%100)+'%',animationDelay:(i%8)*.12+'s'}}>{mode==='pop'?'◯':'✦'}</i>)}
-      {mode==='chest' && <b>✦ Treasure chest unlocked ✦</b>}
+      {mode==='pop' && Array.from({length:28},(_,i)=><i key={i} style={{left:(i*37%100)+'%',animationDelay:(i%8)*.12+'s'}}>◯</i>)}
+      {mode==='chest' && <b>Treasure chest unlocked</b>}
       {mode==='birthday' && <b>Happy birthday, Harshit!</b>}
     </div>}
     <div role="status" className="dive-toast">{notice}</div>
