@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { currentAfter, environment } from './environment'
 import { subscribeDepth } from './depth'
 
 // Sample the same volume on the way up and down. No timers or scroll interception.
@@ -9,13 +10,22 @@ export default function Crossing({ paused }) {
     const ctx = canvas.getContext('2d')
     if (!ctx) return
     const reduced = matchMedia('(prefers-reduced-motion: reduce)')
-    let current = 0
+    let current = 0, progress = 0, y = null, flow = 0, frame, last = performance.now()
+    let decayTime = last
+    const settle = now => {
+      flow = currentAfter(flow, 0, Math.max(0,now-decayTime), innerHeight)
+      decayTime = now
+      render()
+    }
     const render = () => {
+      cancelAnimationFrame(frame)
       const d = current
-      if (paused || reduced.matches || d <= 0 || d >= 1) {
+      if (paused || reduced.matches || progress <= 0) {
         canvas.hidden = true
         return
       }
+      if (Math.abs(flow) > .01) frame = requestAnimationFrame(settle)
+      else flow = 0
       canvas.hidden = false
       const w = Math.min(1200,innerWidth)
       const h = Math.round(innerHeight * w / innerWidth)
@@ -24,6 +34,8 @@ export default function Crossing({ paused }) {
         canvas.height = h
       }
       ctx.clearRect(0,0,w,h)
+      environment(ctx,w,h,progress,y*w/innerWidth,flow)
+      if (d >= 1) return
       const strength = Math.sin(d*Math.PI)
       const crest = h*((w<h ? .2 : .30) - d*.86)
       const water = ctx.createLinearGradient(0,crest,0,h)
@@ -66,9 +78,17 @@ export default function Crossing({ paused }) {
         ctx.stroke()
       }
     }
-    const stop = subscribeDepth(({dive}) => {current=dive; render()})
+    const stop = subscribeDepth(state => {
+      const now = performance.now()
+      flow = currentAfter(flow, y == null ? 0 : state.y-y, Math.min(40, now-last), innerHeight)
+      decayTime = last = now
+      current = state.dive
+      progress = state.progress
+      y = state.y
+      render()
+    })
     reduced.addEventListener('change',render)
-    return () => {stop(); reduced.removeEventListener('change',render)}
+    return () => {cancelAnimationFrame(frame); stop(); reduced.removeEventListener('change',render)}
   },[paused])
-  return <canvas ref={ref} hidden className="crossing" aria-hidden="true" />
+  return <canvas ref={ref} hidden style={{position:"fixed", inset:0, width:"100%", height:"100%", pointerEvents:"none", zIndex:14}} className="crossing" aria-hidden="true" />
 }
