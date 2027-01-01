@@ -115,6 +115,9 @@ def check_page(browser, url, width, height, output):
         get('[aria-label="Next achievement category"]').click()
         expect(get('#glow-record li')).to_have_count(5)
         get('[aria-label="Next achievement category"]').click()
+        expect(get('#glow-record')).to_contain_text('Bennett University')
+        expect(get('.memory-whale')).to_have_count(1)
+        get('[aria-label="Next achievement category"]').click()
         expect(get('#glow-record')).to_contain_text('First30.ai')
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
         page.wait_for_function("Array.from(document.querySelectorAll('.specimen img')).every(img=>img.naturalWidth>0 && img.clientHeight>50)")
@@ -136,6 +139,9 @@ def check_page(browser, url, width, height, output):
         page.wait_for_function("document.querySelector('img.seabed').naturalWidth > 0")
 
         capture('contact')
+        get('.ascent-button').click()
+        page.wait_for_function('window.scrollY < 1 && !document.documentElement.classList.contains("emergency-rise")')
+        expect(get('#home')).to_be_focused()
         assert not errors, errors
     except Exception:
         capture('failure')

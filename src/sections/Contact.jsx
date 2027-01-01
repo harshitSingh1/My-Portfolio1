@@ -1,5 +1,6 @@
-import { Mail, Phone, MapPin, Send, Github, Linkedin, BookOpen, Twitter, User, ArrowUp, CheckCircle2 } from 'lucide-react'
+import { Mail, Phone, MapPin, Send, Github, Linkedin, BookOpen, Twitter, User, CheckCircle2 } from 'lucide-react'
 import { useRef, useState } from 'react'
+import { Angler, Ascent, Bottle, Viewport } from '../ocean/Observatory'
 import Seabed from '../components/Seabed'
 import { socials } from '../data/commands'
 
@@ -27,7 +28,20 @@ export default function Contact({ id }) {
   const [sending, setSending] = useState(false)
   const [error, setError] = useState('')
 
+  function followField(e) {
+    const field=e.target
+    if (!field.matches('input,textarea')) return
+    const box=field.getBoundingClientRect()
+    const parent=e.currentTarget
+    parent.style.setProperty('--angler-y',box.top-parent.getBoundingClientRect().top+24+'px')
+  }
+
   const handleChange = (e) => {
+    const lamp=e.target.closest('.transmitter')?.querySelector('.typing-lamp')
+    if(lamp && !lamp.closest('[data-paused=true]') && !matchMedia('(prefers-reduced-motion: reduce)').matches){
+      lamp.getAnimations().forEach(a=>a.cancel())
+      lamp.animate([{opacity:1,scale:1.65},{opacity:.45,scale:1}],340)
+    }
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
@@ -63,10 +77,11 @@ export default function Contact({ id }) {
     }
   };
 
-  return <section tabIndex={-1} id={id} className="station" aria-labelledby="contact-title">
+  return <section tabIndex={-1} id={id} className="station observatory" aria-labelledby="contact-title">
     <Seabed/>
+    <Viewport/>
     <header>
-      <p className="log-label">06 / Ocean floor · 4,000 m</p>
+      <p className="log-label">06 / Deep-sea observatory · 4,000 m</p>
       <h2 id="contact-title">Let’s <em>Connect</em></h2>
     </header>
     <div className="connect-grid">
@@ -84,9 +99,11 @@ export default function Contact({ id }) {
             <a key={name} aria-label={name} title={name} href={url} target="_blank" rel="noreferrer"><Icon/></a>)}</div>
         </div>
       </div>
-      <div className="transmitter">
+      <div className="transmitter" onFocus={followField}>
+      <i className="typing-lamp" aria-hidden="true"/>
+      {!isSubmitted && <Angler/>}
       {isSubmitted ? <div role="status">
-        <CheckCircle2/><h3>Message sent.</h3>
+        <Bottle/><CheckCircle2/><h3>Message sent.</h3>
         <button onClick={() => setIsSubmitted(false)}>Write another message</button>
       </div> :
         <form onSubmit={handleSubmit} aria-busy={sending}>
@@ -110,6 +127,6 @@ export default function Contact({ id }) {
         </form>}
       </div>
     </div>
-    <footer><a href="#home">Return to surface <ArrowUp size={17}/></a></footer>
+    <Ascent/>
   </section>
 }
