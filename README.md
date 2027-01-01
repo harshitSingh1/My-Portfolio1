@@ -1,6 +1,7 @@
 Website: https://harshit-singh-portfolio1.vercel.app/
 
-![Harshit Singh](https://github.com/user-attachments/assets/a6ed7117-be30-4ca2-bca8-695db9d68e17)
+<img width="1902" height="952" alt="Screenshot 2027-01-01 105632" src="https://github.com/user-attachments/assets/f1d0c973-0e94-47ec-b4be-3bf2dd031313" />
+
 
 # 🌊 Inspiration
 
