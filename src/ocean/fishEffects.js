@@ -117,15 +117,14 @@ export function fishEffects() {
     talk = shot = null
   }
   function moved(now) {
-    idleAt = now+11000
-    if (talk?.idle) talk = null
+    if (idleAt===Infinity) idleAt=now+15000
   }
   function draw(ctx, now, school, width, waterline, margins) {
     const node = document.querySelector('.subo-position')
     const bounds = node?.getBoundingClientRect()
     const active = bounds && getComputedStyle(node).visibility !== 'hidden'
     const station=node?.parentElement
-    const combat=active && station.dataset.combat==='true' && station.classList.contains('docked')
+    const combat=active && station.dataset.combat==='true'
     if (!combat) {
       chaseUntil=0
       shot=null
@@ -137,7 +136,7 @@ export function fishEffects() {
     if (active) {
       const subo = {
         x:bounds.left+bounds.width/2, y:bounds.top+bounds.height/2,
-        hull:bounds.width*.32, range:(bounds.width*.32+Math.min(195,width*.30)) * (node.closest('.docked') ? 1.25 : 1),
+        hull:bounds.width*.32, range:(bounds.width*.32+Math.min(340,width*.49)) * (node.closest('.docked') ? 1.25 : 1),
       }
       avoid.push({left:subo.x-subo.hull,right:subo.x+subo.hull,top:subo.y-subo.hull,bottom:subo.y+subo.hull})
       const loose=station.dataset.free==='yes'
@@ -170,11 +169,11 @@ export function fishEffects() {
           ctx.stroke()
         }
       }
-      if (combat && now >= nextShot && !shot) {
+      if (combat && now >= nextShot && !shot && visible.length>=4) {
         shot = fire(subo,visible,now)
         if (shot) {
           burst=now-nextShot>900 ? 1 : burst+1
-          nextShot=now+310
+          nextShot=now+650
           if(shot.target.golden) {
             shot.hit=false
             shot.missX=44
@@ -209,7 +208,7 @@ export function fishEffects() {
     ctx.restore()
 
     if (talk && now>=talk.until) talk = null
-    if (combat && now>=warnAt) {
+    if (combat && now>=warnAt && now-nextShot<3000) {
       talk = {idle:false,until:now+2500,words:Math.random()<.5?['NOT AGAIN!', 'Someone nerf SUBO!']:['Friendly fire!', 'I have a family!']}
       warnAt = now+20000+warningDelay()
     } else if (!talk && now>=idleAt) {

@@ -3,7 +3,7 @@ import { experiments } from '../ocean/experiments'
 import { oceanLife, markings } from '../ocean/life'
 import { conditions } from '../ocean/conditions'
 import { subscribeDepth } from '../ocean/depth'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { currentAfter } from '../ocean/environment'
 import { fishColors, foodColors, respawn, steer, swim } from '../ocean/school'
 
@@ -48,6 +48,7 @@ function paint(ctx, f, time) {
 }
 
 export default function SmallFishSwarm() {
+  const [allow,setAllow]=useState(false)
   const ref = useRef(null)
   useEffect(() => {
     const canvas = ref.current
@@ -65,7 +66,7 @@ export default function SmallFishSwarm() {
       dirty = false
       stats=document.querySelector('.career-numbers')?.getBoundingClientRect()
       const surface = document.querySelector('.seascape')?.getBoundingClientRect()
-      waterline = Math.max(72, surface ? surface.top + surface.height * .34 : 0)
+      waterline = Math.min(height*.46,Math.max(72, surface ? surface.top + surface.height * .34 : 0))
       // Give the shoal an open swimming lane on narrow, text-heavy scenes.
       const about = document.querySelector('#about')?.getBoundingClientRect()
       lane = undefined
@@ -79,15 +80,15 @@ export default function SmallFishSwarm() {
     }
     const compact=innerWidth<700 || navigator.connection?.saveData || navigator.hardwareConcurrency<=4
     let slow=0,interval=compact?32:16
-    const school = Array.from({length:compact ? 10 : 22}, (_,i) => {
+    const school = Array.from({length:compact ? 14 : 24}, (_,i) => {
       const golden=i===9 && Math.random()<.18
       const group = i % 2
       const cruise = 48 + Math.random()*32
       return {
-        x:innerWidth * (group ? .57 : .25) + Math.random()*120-60,
+        x:innerWidth * (group ? .59 : .31) + Math.random()*130-65,
         y:innerHeight * (innerWidth < 901 ? .34 : group ? .52 : .84) + Math.random()*64-32,
         angle:group ? Math.PI : 0, group, cruise, speed:cruise,
-        phase:i * 2.4, scale:.93 + Math.random()*.46, golden, color:golden ? "#ffd447" : fishColors[i%fishColors.length],
+        phase:i * 2.4, scale:1.06 + Math.random()*.46, golden, color:golden ? "#ffd447" : fishColors[i%fishColors.length],
       }
     })
 
@@ -116,11 +117,11 @@ export default function SmallFishSwarm() {
     }
 
     function feed(event) {
-      if (reduced.matches || document.hidden) return
+      if ((reduced.matches && !allow) || document.hidden) return
       effects.moved(performance.now())
       if(event.type==='pointermove') forget()
       if (life.input(event)) return
-      if (reduced.matches || event.clientY < 72 || event.target.closest?.('input,textarea,button,a,summary,dialog,.expedition')) return
+      if (event.clientY < 72 || event.target.closest?.('input,textarea,dialog,.expedition') || (event.type==='click' && event.target.closest?.('button,a,summary'))) return
       if(school.some(f=>f.diedAt==null && f.alpha>.3 && Math.hypot(f.x-event.clientX,f.y-event.clientY)<125))
         bait={x:event.clientX,y:event.clientY,t:performance.now()}
       else bait=null
@@ -173,16 +174,22 @@ export default function SmallFishSwarm() {
         }
       }
       while (food.length && now-food[0].born > 5500) food.shift()
+      ctx.save()
+      ctx.globalAlpha=1
+      ctx.lineWidth=1.4
+      ctx.shadowBlur=7
       for (const p of food) {
-        p.y += dt*19
+        ctx.shadowColor=p.color
+        p.y += dt*(p.y<waterline+15 ? 280 : 24)
         p.x += dt*6*Math.sin((now-p.born)*.004)
         ctx.beginPath()
-        ctx.arc(p.x,p.y,4.6,0,Math.PI*2)
+        ctx.arc(p.x,p.y,5,0,Math.PI*2)
         ctx.fillStyle = p.color
         ctx.fill()
         ctx.strokeStyle = '#fffbe5'
         ctx.stroke()
       }
+      ctx.restore()
       for (const f of school) {
         if (f.diedAt != null && !respawn(f,now,width,height,waterline)) {
           const age = now-f.diedAt
@@ -201,7 +208,7 @@ export default function SmallFishSwarm() {
           swim(f,54-f.x,height-55-f.y,256,dt)
         } else {
           const step=f.full>now ? dt*.58 : dt
-          if (f.goal && !(f.fleeUntil>now) && !food.some(p=>Math.hypot(f.x-p.x,f.y-p.y)<38)) {
+          if (f.goal && !(food.length && f.group===0 && !f.golden) && !(f.fleeUntil>now) && !food.some(p=>Math.hypot(f.x-p.x,f.y-p.y)<38)) {
             const dx=f.goal.x-f.x,dy=f.goal.y-f.y
             swim(f,dx,dy,Math.min(f.goal.speed,Math.hypot(dx,dy)*4),step)
           } else {
@@ -213,7 +220,7 @@ export default function SmallFishSwarm() {
         // Current pushes the school while the fish pitch into the flow.
         f.y = Math.max(waterline, Math.min(height-8, f.y-flow*dt*92*f.scale))
         const nearContent = margins.some(r => f.x > r.left-12 && f.x < r.right+12 && f.y > r.top-10 && f.y < r.bottom+10)
-        const opacity = f.hideUntil>now || f.y < waterline ? 0 : nearContent ? .45 : 1
+        const opacity = f.hideUntil>now || f.y < waterline ? 0 : nearContent ? .56 : 1
         f.alpha = (f.alpha ?? 0) + (opacity - (f.alpha ?? 0)) * Math.min(1,dt*10)
         if(f.alpha>.5 && f.x>0 && f.x<width && f.y>waterline && f.y<height) mark('species',f.kind)
         if (f.alpha > .02) {
@@ -229,7 +236,7 @@ export default function SmallFishSwarm() {
     function sync() {
       effects.reset(performance.now())
       cancelAnimationFrame(frame)
-      if (!document.hidden && !reduced.matches) frame = requestAnimationFrame(draw)
+      if (!document.hidden && (!reduced.matches || allow)) frame = requestAnimationFrame(draw)
       else ctx.clearRect(0,0,width,height)
     }
     window.addEventListener('scroll',forget)
@@ -267,6 +274,6 @@ export default function SmallFishSwarm() {
       window.removeEventListener('click',feed)
       document.removeEventListener('visibilitychange',sync)
     }
-  },[])
-  return <canvas className="fish-school" aria-hidden="true" ref={ref}/>
+  },[allow])
+  return <><button className="fish-toggle" aria-pressed={allow} onClick={()=>setAllow(v=>!v)}>{allow?"Hide fish":"Show fish"}</button><canvas className="fish-school" style={{position:"fixed",inset:0,width:"100vw",height:"100%",zIndex:28,pointerEvents:"none"}} aria-hidden="true" ref={ref}/></>
 }

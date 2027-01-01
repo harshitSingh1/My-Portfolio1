@@ -39,7 +39,7 @@ export default function Companion({ paused }) {
   const station = useRef(null)
   const canvas = useRef(null)
   const trigger = useRef(null)
-  const [combat,setCombat] = useState(false)
+  const [combat,setCombat] = useState(true)
   const [open,setOpen] = useState(false)
   const [zone,setZone] = useState(0)
   const [log,setLog] = useState(()=>({found:snapshot().signals,pulse:0}))
@@ -138,10 +138,12 @@ export default function Companion({ paused }) {
       model.current?.wake()
     }
     const fire = event => {
-      if (!node.classList.contains('docked') || state.current.still) return
+      if (state.current.still) return
       clearTimeout(recoil)
       aim(event.detail)
-      const bearing=state.current.aim
+      const box=trigger.current.getBoundingClientRect()
+      const direction=Math.atan2(event.detail.y-box.top-box.height/2,event.detail.x-box.left-box.width/2)
+      const bearing=state.current.aim || {x:Math.cos(direction),y:Math.sin(direction)}
       if (bearing) {
         trigger.current.animate([{translate:'0 0'},
           {translate:(-bearing.x*7)+'px '+(-bearing.y*7)+'px',offset:.24},
@@ -292,7 +294,7 @@ export default function Companion({ paused }) {
       <div className="subo-controls">
         <button type="button" disabled={paused} aria-pressed={combat}
           onClick={()=>setCombat(value=>!value)}>Bubble combat · {combat ? 'On' : 'Off'}</button>
-        <p>Once docked, drag SUBO and release to throw. Tap to open the guide.</p>
+        <p>Move or tap in open water to feed the fish. Turn combat off for a peaceful dive. Drag SUBO once docked.</p>
       </div>
       <button className="ping" onClick={() => {
         window.dispatchEvent(new Event('subo-scan'))

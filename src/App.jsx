@@ -73,7 +73,11 @@ export default function App() {
       <Recovery fallback={null}><Suspense fallback={null}><Finish/></Suspense></Recovery>
       <Recovery fallback={null}>
         {!paused && <SmallFishSwarm />}
+      </Recovery>
+      <Recovery fallback={null}>
         <Crossing paused={paused} />
+      </Recovery>
+      <Recovery fallback={null}>
         <Companion paused={paused} />
       </Recovery>
       <Recovery fallback={null}><Suspense fallback={null}><Expedition/></Suspense></Recovery>

@@ -376,3 +376,9 @@ header.expedition:not(.submerged):not(.expanded),header.expedition:has(~ .docked
 @keyframes subo-dream {to{translate:8px -28px;opacity:0}}
 @keyframes subo-wave {from{rotate:-12deg}to{rotate:12deg}}
 @keyframes subo-spin {to{rotate:360deg}}
+
+.fish-toggle {display:none}
+@media(prefers-reduced-motion:reduce){
+  .fish-toggle {display:block;position:fixed;bottom:4.5rem;left:1rem;z-index:45;padding:.7rem 1rem;background:#042435;border:1px solid #83fff0;color:white;border-radius:2rem}
+  [data-paused=false]:has(.fish-toggle[aria-pressed=true]) .subo-controls {display:block}
+}

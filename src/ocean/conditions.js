@@ -91,13 +91,13 @@ export function conditions() {
     c.restore()
     if(!next) next=now+22000+Math.random()*26000
     if(now>next) {
-      const options=depth<.12?[0,3,7]:depth<.5?[0,1,4,7]:[0,1,4,5,6,7]
+      const options=depth<.12?[0,3,7]:depth<.67?[4,7]:[1,4,5,6,7]
       kind=options[Math.floor(Math.random()*options.length)]
       if(kind===0) window.dispatchEvent(new Event("ocean-whale"))
       start=now
       next=now+50000+Math.random()*65000
     }
     const t=(now-start)/(kind===3?3500:12000)
-    if(kind>=0 && t<1 && (kind!==3 || line>100)) visitor(c,kind,t,w,h,line)
+    if(kind>=0 && !(depth>=.44 && depth<.67 && kind<=3) && t<1 && (kind!==3 || line>100)) visitor(c,kind,t,w,h,line)
   }
 }
