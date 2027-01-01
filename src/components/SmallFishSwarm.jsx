@@ -1,3 +1,4 @@
+import { experiments } from '../ocean/experiments'
 import { oceanLife, markings } from '../ocean/life'
 import { conditions } from '../ocean/conditions'
 import { subscribeDepth } from '../ocean/depth'
@@ -88,6 +89,7 @@ export default function SmallFishSwarm() {
 
     const life=oceanLife(school)
     const sky=conditions()
+    const lab=experiments(food,foodColors)
     let depth=0
     const stop=subscribeDepth(s=>{depth=s.progress})
     function resize() {
@@ -125,6 +127,7 @@ export default function SmallFishSwarm() {
       if (dirty) measure()
       ctx.clearRect(0,0,width,height)
       sky(ctx,now,width,height,waterline,depth)
+      lab.draw(ctx,now,width,height,waterline)
       life.frame(ctx,now,width,height,waterline,depth)
       while (food.length && now-food[0].born > 5500) food.shift()
       for (const p of food) {
@@ -179,6 +182,7 @@ export default function SmallFishSwarm() {
       if (!document.hidden && !reduced.matches) frame = requestAnimationFrame(draw)
       else ctx.clearRect(0,0,width,height)
     }
+    window.addEventListener('ocean-experiment',lab.run)
     window.addEventListener('subo-scan',life.scan)
     window.addEventListener('subo-fire',life.repair)
     window.addEventListener('scroll',life.wake)
@@ -197,6 +201,7 @@ export default function SmallFishSwarm() {
       cancelAnimationFrame(frame)
       observer.disconnect()
       stop()
+      window.removeEventListener('ocean-experiment',lab.run)
       window.removeEventListener('subo-scan',life.scan)
       window.removeEventListener('subo-fire',life.repair)
       window.removeEventListener('scroll',life.wake)

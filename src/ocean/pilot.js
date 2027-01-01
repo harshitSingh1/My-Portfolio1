@@ -14,7 +14,7 @@ export function pilot(node,button,state,wake) {
   const media=matchMedia('(prefers-reduced-motion: reduce)')
   const controller=new AbortController()
   const on=(el,type,fn,capture=false)=>el.addEventListener(type,fn,{signal:controller.signal,capture})
-  const icons={hello:'👋',sleep:'Z z z',panic:'!',dizzy:'✧ ᵕ ✧',read:'👓',code:'</>',win:'✦',mail:'✉',spin:'★',hot:'Cooling…'}
+  const icons={dance:'♫',coffee:'☕',hello:'👋',sleep:'Z z z',panic:'!',dizzy:'✧ ᵕ ✧',read:'👓',code:'</>',win:'✦',mail:'✉',spin:'★',hot:'Cooling…'}
   let p,frame,down,ignore=false,timeout,idle,previous=scrollY,stamp=performance.now(),clicks=0,clicked=0
   const enabled=()=>!state.still && !media.matches
   function mood(name,duration=1600) {
@@ -130,6 +130,13 @@ export function pilot(node,button,state,wake) {
   on(node,'subo-zone',e=>{
     if(e.detail==='achievements') mood('win',2300)
     if(e.detail==='contact') mood('mail',3200)
+  })
+  on(window,'ocean-experiment',e=>{
+    const action=e.detail
+    if(action==='subo sleep') mood('sleep',12000)
+    if(action==='subo dance') mood('dance',8000)
+    if(action==='coffee') mood('coffee',7200)
+    if(action==='reset') {home();mood('');activity()}
   })
   on(node,'subo-hot',()=>mood('hot',2600))
   on(node,'subo-chase',()=>{
