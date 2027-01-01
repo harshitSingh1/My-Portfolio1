@@ -59,10 +59,11 @@ export default function SmallFishSwarm() {
     const food = []
     let pellet = 0
     const effects = fishEffects()
-    let margins = [], dirty = true, waterline = 0, lane
+    let stats, margins = [], dirty = true, waterline = 0, lane
     function invalidate() { dirty = true }
     function measure() {
       dirty = false
+      stats=document.querySelector('.career-numbers')?.getBoundingClientRect()
       const surface = document.querySelector('.seascape')?.getBoundingClientRect()
       waterline = Math.max(72, surface ? surface.top + surface.height * .34 : 0)
       // Give the shoal an open swimming lane on narrow, text-heavy scenes.
@@ -72,7 +73,7 @@ export default function SmallFishSwarm() {
         if (about?.top <= 90 && about.bottom > height * .7) lane = Math.max(105, about.top + 172)
         else if (waterline > 72) lane = waterline + 68
       }
-      const content = '.sunlit-name,.subo-panel,.surface-copy,.surface-foot,.sunlight-copy,.dive-stats,.dive-path,.archive,.transmitter,.station header,.station footer,.reef-record,.reef header,.specimens-deep span,#glow-record,.twilight header h2,.glow h2,.ruins h2,.reef-map button span:last-child'
+      const content = '.subo-panel,.surface-copy,.surface-foot,.sunlight-copy,.career-numbers,.dive-path,.archive,.transmitter,.station header,.station footer,.reef-record,.reef header,.specimens-deep span,#glow-record,.twilight header h2,.glow h2,.ruins h2,.reef-map button span:last-child'
       margins = Array.from(document.querySelectorAll(content), el => el.getBoundingClientRect())
         .filter(r => r.bottom > 0 && r.top < height)
     }
@@ -86,7 +87,7 @@ export default function SmallFishSwarm() {
         x:innerWidth * (group ? .57 : .25) + Math.random()*120-60,
         y:innerHeight * (innerWidth < 901 ? .34 : group ? .52 : .84) + Math.random()*64-32,
         angle:group ? Math.PI : 0, group, cruise, speed:cruise,
-        phase:i * 2.4, scale:.65 + Math.random()*.47, golden, color:golden ? "#ffd447" : fishColors[i%fishColors.length],
+        phase:i * 2.4, scale:.93 + Math.random()*.46, golden, color:golden ? "#ffd447" : fishColors[i%fishColors.length],
       }
     })
 
@@ -119,11 +120,11 @@ export default function SmallFishSwarm() {
       effects.moved(performance.now())
       if(event.type==='pointermove') forget()
       if (life.input(event)) return
-      if (reduced.matches || event.clientY < waterline || event.target.closest?.('input,textarea,button,a,summary,dialog,.expedition')) return
+      if (reduced.matches || event.clientY < 72 || event.target.closest?.('input,textarea,button,a,summary,dialog,.expedition')) return
       if(school.some(f=>f.diedAt==null && f.alpha>.3 && Math.hypot(f.x-event.clientX,f.y-event.clientY)<125))
         bait={x:event.clientX,y:event.clientY,t:performance.now()}
       else bait=null
-      if (event.type === 'pointermove' && (event.pointerType !== 'mouse' || event.timeStamp-lastFeed < 115)) return
+      if (event.type === 'pointermove' && (event.pointerType === 'touch' || event.timeStamp-lastFeed < 80)) return
       lastFeed = event.timeStamp
       if (food.length >= 18) food.shift()
       food.push({x:event.clientX, y:event.clientY, born:performance.now(), color:foodColors[pellet++ % foodColors.length]})
@@ -140,7 +141,10 @@ export default function SmallFishSwarm() {
       previousY = scrollY
       if (dirty) measure()
       ctx.clearRect(0,0,width,height)
+      ctx.save()
+      ctx.globalAlpha=1
       sky(ctx,now,width,height,waterline,depth)
+      ctx.restore()
       lab.draw(ctx,now,width,height,waterline)
       life.frame(ctx,now,width,height,waterline,depth)
       if(snapshot().fed>=8 && !school[9].golden) Object.assign(school[9],{golden:true,kind:'gold',color:'#ffcf37'})
@@ -173,7 +177,7 @@ export default function SmallFishSwarm() {
         p.y += dt*19
         p.x += dt*6*Math.sin((now-p.born)*.004)
         ctx.beginPath()
-        ctx.arc(p.x,p.y,3.3,0,Math.PI*2)
+        ctx.arc(p.x,p.y,4.6,0,Math.PI*2)
         ctx.fillStyle = p.color
         ctx.fill()
         ctx.strokeStyle = '#fffbe5'
@@ -209,7 +213,7 @@ export default function SmallFishSwarm() {
         // Current pushes the school while the fish pitch into the flow.
         f.y = Math.max(waterline, Math.min(height-8, f.y-flow*dt*92*f.scale))
         const nearContent = margins.some(r => f.x > r.left-12 && f.x < r.right+12 && f.y > r.top-10 && f.y < r.bottom+10)
-        const opacity = f.hideUntil>now || f.y < waterline ? 0 : nearContent ? .12 : .96
+        const opacity = f.hideUntil>now || f.y < waterline ? 0 : nearContent ? .45 : 1
         f.alpha = (f.alpha ?? 0) + (opacity - (f.alpha ?? 0)) * Math.min(1,dt*10)
         if(f.alpha>.5 && f.x>0 && f.x<width && f.y>waterline && f.y<height) mark('species',f.kind)
         if (f.alpha > .02) {
@@ -219,6 +223,8 @@ export default function SmallFishSwarm() {
         ctx.globalAlpha = 1
       }
       effects.draw(ctx,now,school,width,waterline,margins)
+      if(stats && stats.bottom>0 && stats.top<height)
+        ctx.clearRect(stats.left,stats.top,stats.width,stats.height)
     }
     function sync() {
       effects.reset(performance.now())

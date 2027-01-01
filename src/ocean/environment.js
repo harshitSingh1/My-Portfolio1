@@ -48,25 +48,9 @@ export function environment(c,w,h,progress,y,flow) {
   const zone = Math.floor(depth)
   const t = Math.max(0,Math.min(1,(depth-zone-.24)/.76))
   const pulse = Math.sin(Math.PI*t)
-  const light = Math.max(0,1-depth/3)
   const unit = Math.min(w,h)
   c.save()
   c.globalAlpha = Math.min(1,depth*3)
-  if (light) {
-    const sun = c.createLinearGradient(0,0,0,h*.8)
-    sun.addColorStop(0,'rgba(166,255,241,'+light*.14+')')
-    sun.addColorStop(1,'transparent')
-    c.fillStyle=sun
-    for (let i=0;i<6;i++) {
-      const x=w*(.13+i*.14+.03*Math.sin(depth+i))
-      c.beginPath()
-      c.moveTo(x,0)
-      c.lineTo(x+w*.025,0)
-      c.lineTo(x+w*.34,h)
-      c.lineTo(x+w*.15,h)
-      c.fill()
-    }
-  }
   // Separate near and far suspended plankton by projected scroll distance.
   for (let i=1;i<=(w<650?42:94);i++) {
     const z=.16+(i*37%89)/100
@@ -102,7 +86,6 @@ export function environment(c,w,h,progress,y,flow) {
     }
   }
   c.globalAlpha=pulse*.69
-  if (zone===1) animal(c,(w+200)*t-100,h*(.33+.1*Math.sin(t*tau)),unit/400,t,true)
   if (zone===2) {
     // Branching sea fans on opposite walls of the canyon.
     for (const side of [-1,1]) {
@@ -133,19 +116,6 @@ export function environment(c,w,h,progress,y,flow) {
   if (zone>=4 && zone<6 && pulse>0) {
     const scan=zone===4
     const cx=w*(scan ? .16+.68*t:.5), cy=h*(scan ? .34:.49)
-    if(scan) {
-      const beam=c.createLinearGradient(0,0,cx,cy)
-      beam.addColorStop(0,'#94faff55')
-      beam.addColorStop(1,'#70edff05')
-      c.fillStyle=beam
-      for(const offset of [0,18]) {
-        c.beginPath()
-        c.moveTo(0,h*.65+offset)
-        c.lineTo(cx,cy-h*.14+offset)
-        c.lineTo(cx,cy+h*.1+offset)
-        c.fill()
-      }
-    }
     for(let i=0;i<32;i++) {
       const a=i*2.4
       const r=scan ? .17:(.08+t*t*.76)

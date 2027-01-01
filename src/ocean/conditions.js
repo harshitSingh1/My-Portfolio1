@@ -3,7 +3,6 @@ export function lightAt(hour) {
   if(hour<8) return 'dawn'
   return hour<16?'day':'sunset'
 }
-const tint={night:'#082566',dawn:'#ffb653',day:'#00bfca',sunset:'#ff6a75'}
 export function visitor(c,kind,t,w,h,line) {
   const size=Math.min(w,h)/460
   const drift=(w+320*size)*t-160*size
@@ -63,15 +62,7 @@ export function conditions() {
     const rain=Math.max(0,Math.sin(Math.PI*Math.min(1,Math.max(0,(storm-now)/15000))))
     c.save()
     if(line>74) {
-      const g=c.createLinearGradient(0,0,0,line*1.8)
-      g.addColorStop(0,tint[light]);g.addColorStop(1,'transparent')
-      c.globalAlpha=light==='night' ? .52:.23
-      c.fillStyle=g;c.fillRect(0,0,w,line*1.8)
-      if(light==='night') {
-        c.fillStyle='#fffde0';c.beginPath();c.arc(.73*w,.55*line,17,0,7);c.fill()
-      }
       if(rain) {
-        c.fillStyle='#052448';c.globalAlpha=rain*.24;c.fillRect(0,0,w,line)
         c.globalAlpha=rain*.6;c.strokeStyle='#dcffff';c.lineWidth=1;c.beginPath()
         for(let i=0;i<95;i++) {
           const x=(i*137+now*.04)%w,y=(i*73+now*.55)%line
@@ -100,7 +91,7 @@ export function conditions() {
     c.restore()
     if(!next) next=now+22000+Math.random()*26000
     if(now>next) {
-      const options=depth<.12?[0,2,3,7]:depth<.5?[0,1,2,4,7]:[0,1,4,5,6,7]
+      const options=depth<.12?[0,3,7]:depth<.5?[0,1,4,7]:[0,1,4,5,6,7]
       kind=options[Math.floor(Math.random()*options.length)]
       if(kind===0) window.dispatchEvent(new Event("ocean-whale"))
       start=now

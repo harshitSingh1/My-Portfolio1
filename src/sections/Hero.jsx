@@ -6,36 +6,13 @@ import small from '../assets/surface-960.webp'
 import '../ocean/surface.css'
 import { wake } from '../ocean/wake'
 
-function SunlitName({ still }) {
-  function bounce(event) {
-    if (still) return
-    const letter = event.target.closest('[data-letter]')
-    const glyphs = letter ? [letter] : event.currentTarget.querySelectorAll('[data-letter]')
-    glyphs.forEach((glyph, index) => {
-      glyph.getAnimations().forEach(animation => animation.cancel())
-      glyph.animate?.([
-        { translate: '0 0' }, { translate: '0 -.51em', offset: .32 },
-        { translate: '0 .09em', offset: .65 }, { translate: '0 -.045em', offset: .83 },
-        { translate: '0 0' },
-      ], { duration: 690, delay: index * 37, easing: 'ease-in-out' })
-    })
-  }
-  return (
-    <button type="button" className="sunlit-name" onClick={bounce} disabled={still}
-      aria-label="Harshit Singh" title="Make the letters float">
-      <svg viewBox="0 0 60 30" aria-hidden="true">
-        <path fill="#ffb977" d="M0 2 16 10Q37 -9 59 15Q37 39 16 20L0 28 5 15Z" />
-        <path fill="#fff1cf" d="M24 6Q17 15 24 24L30 26Q23 15 30 4Z" />
-        <circle cx="47" cy="12" r="2.5" fill="#02354b" />
-      </svg>
-      {Array.from('Harshit Singh', (letter, i) =>
-        <span key={i} aria-hidden="true" data-letter={letter}
-          style={{'--phase': i * 1.27 + 'rad'}}>{letter === ' ' ? '\u00a0' : letter}</span>)}
-    </button>
-  )
+function WaveTitle() {
+  return <h1 className="wave-title" aria-label="The ocean holds endless mysteries.">
+    {['The','ocean','holds','endless','mysteries.'].map((word,i)=>
+      <span key={word} aria-hidden="true">{i?' ':''}<b>{Array.from(word,(letter,j)=>
+        <i key={j} style={{'--delay':(i*182+j*30)+'ms'}}>{letter}</i>)}</b></span>)}
+  </h1>
 }
-
-
 
 // Reserve the full paragraph height while each phrase comes into view.
 function Passage({ as: Tag = 'p', start, children }) {
@@ -60,14 +37,11 @@ export default function Hero({ id, paused, setPaused }) {
       root.classList.toggle('still', still || dive >= 1)
       const approach = still ? 0 : Math.min(1, dive * 2.65)
       root.style.setProperty('--approach', approach)
-      root.style.setProperty('--bend', Math.sin(approach * Math.PI))
-      root.querySelector('.sunlit-name').inert = approach > .87
     })
     return () => {
       stop()
       stopWake()
       reduced.removeEventListener('change', sync)
-      root.querySelectorAll('[data-letter]').forEach(el => el.getAnimations().forEach(a => a.cancel()))
     }
   }, [paused, reduce])
 
@@ -80,7 +54,6 @@ export default function Hero({ id, paused, setPaused }) {
           fetchPriority="high" alt="" width="1672" height="941" />
         </picture>
         <canvas className="wake" aria-hidden="true" />
-        <div className="shafts" />
         <div className="plankton">
           {Array.from({length: 28}, (_, i) => <i key={i} style={{
             left: (i * 37 % 100) + '%', top: (42 + (i * 13 % 58)) + '%',
@@ -89,9 +62,8 @@ export default function Hero({ id, paused, setPaused }) {
           }} />)}
         </div>
       </div>
-      <SunlitName still={paused || reduce} />
       <div className="surface-copy ocean-story">
-        <Passage as="h1" start={0}>The ocean holds endless mysteries.</Passage>
+        <WaveTitle/>
         <Passage start={1550}>The deeper we dive, the more wonders we uncover.</Passage>
         <Passage start={4100}>Knowledge is no different.</Passage>
         <Passage start={5600}>On the surface, things may seem simple, but as we explore deeper into any subject or idea, we discover layers we never imagined.</Passage>
