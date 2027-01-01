@@ -134,3 +134,25 @@
 
 .station .contact-cards>* {min-width:0}
 @media(max-width:360px){.station .contact-cards>*:not(.social-strip) {padding-right:.5rem}.social-strip div {gap:.25rem}}
+
+/* Only the illustrations move. Hit areas and the seabed stay anchored. */
+@media(prefers-reduced-motion:no-preference){
+  .medals button:nth-child(1) .specimen img {animation:ray-glide 7s ease-in-out infinite}
+  .medals button:nth-child(2) .specimen img {animation:bell-pulse 4.8s ease-in-out infinite}
+  .medals button:nth-child(3) .specimen img {animation:shell-rock 8s ease-in-out infinite}
+  .station:after {
+    content:"";pointer-events:none;position:absolute;z-index:-1;inset:auto 12% 1% 12%;height:10%;
+    background:radial-gradient(ellipse,#66f7dd29,transparent 67%);
+    animation:reef-light 11s ease-in-out infinite alternate
+  }
+}
+@keyframes ray-glide {
+  25% {translate:2% -4%;rotate:3deg}
+  65% {translate:-2% 1%;rotate:-3deg}
+}
+@keyframes bell-pulse {
+  32% {translate:0 -5%;scale:.96 1.035}
+  62% {translate:0 -2%;scale:1.025 .98}
+}
+@keyframes shell-rock {50% {translate:-2% -3%;rotate:6deg}}
+@keyframes reef-light {from{transform:translateX(-30%);opacity:.4}to{transform:translateX(30%);opacity:1}}

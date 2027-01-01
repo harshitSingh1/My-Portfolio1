@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { subscribeDepth, zones } from './depth'
 import poster from '../assets/pip.webp'
 
-export default function Companion({ paused, setPaused }) {
+export default function Companion({ paused }) {
   const station = useRef(null)
   const canvas = useRef(null)
   const trigger = useRef(null)
@@ -11,7 +11,6 @@ export default function Companion({ paused, setPaused }) {
   const [zone,setZone] = useState(0)
   const [log,setLog] = useState({found:[],pulse:0})
   const locationId = zones[zone][0]
-  const [hidden,setHidden] = useState(false)
   const [requested,setRequested] = useState(false)
   const state = useRef({dive:0,progress:0,x:0,y:0,still:false,inspect:false})
   const model = useRef(null)
@@ -30,7 +29,6 @@ export default function Companion({ paused, setPaused }) {
   },[paused])
 
   useEffect(() => {
-    if (hidden) return
     const node = station.current
     const portrait = matchMedia('(max-aspect-ratio:11/10)')
     let recoil
@@ -103,10 +101,9 @@ export default function Companion({ paused, setPaused }) {
       document.removeEventListener('pointerdown',dismiss)
       document.removeEventListener('keydown',dismiss)
     }
-  },[hidden,open,paused])
+  },[open,paused])
 
   useEffect(() => {
-    if (hidden) return
     const view = canvas.current
     let cancelled = false
     const fallback = () => {delete view.dataset.live}
@@ -139,20 +136,13 @@ export default function Companion({ paused, setPaused }) {
       model.current = null
       fallback()
     }
-  },[hidden,requested])
+  },[requested])
 
   useEffect(() => {
     state.current.inspect = open
     model.current?.wake()
   },[open])
 
-  const restore = useRef(null)
-  const changedVisibility = useRef(false)
-  useEffect(() => {
-    if (changedVisibility.current) (hidden ? restore : trigger).current?.focus({preventScroll:true})
-  }, [hidden])
-
-  if (hidden) return <button ref={restore} className="restore-pip" onClick={() => setHidden(false)}>Show SUBO</button>
   const [next,label] = zone === zones.length-1 ? ['home','Return to surface'] :
     [zones[zone+1][0], 'Dive to ' + zones[zone+1][0]]
   return <div ref={station} className="pip-station"
@@ -184,8 +174,6 @@ export default function Companion({ paused, setPaused }) {
         {log.found.length === zones.length && <strong>✦ Master diver · All signals recovered</strong>}
       </div>
       <a href={'#'+next} onClick={() => setOpen(false)}>{label} {next==='home'?'↑':'↓'}</a>
-      <button className="pip-motion" onClick={() => setPaused(!paused)}>{paused?'Resume':'Pause'} motion</button>
-      <button onClick={() => {changedVisibility.current=true;setOpen(false);setHidden(true)}}>Hide SUBO</button>
     </div>}
   </div>
 }

@@ -7,6 +7,14 @@ import '../ocean/surface.css'
 
 
 
+// Reserve the full paragraph height while each phrase comes into view.
+function Passage({ as: Tag = 'p', start, children }) {
+  return <Tag>
+    {children.split(' ').map((word, i) =>
+      <span key={i} style={{'--at': (start + i * 235) + 'ms'}}>{i ? ' ' : ''}{word}</span>)}
+  </Tag>
+}
+
 export default function Hero({ id, paused, setPaused }) {
   const scene = useRef(null)
   useEffect(() => {
@@ -37,14 +45,18 @@ export default function Hero({ id, paused, setPaused }) {
         </div>
       </div>
       <div className="surface-copy ocean-story">
-        <h1><span>The ocean rewards</span>{' '}<em>curiosity.</em></h1>
-        <p>So does learning.</p>
-        <p>Every dive reveals a little more.</p>
-        <p>This is my ocean of projects, each one a question I learned to answer with code.</p>
+        <Passage as="h1" start={0}>The ocean holds endless mysteries.</Passage>
+        <Passage start={1550}>The deeper we dive, the more wonders we uncover.</Passage>
+        <Passage start={4100}>Knowledge is no different.</Passage>
+        <Passage start={5600}>On the surface, things may seem simple, but as we explore deeper into any subject or idea, we discover layers we never imagined.</Passage>
+        <Passage start={11600}>This portfolio is inspired by that journey — a digital ocean that reflects my passion for diving deep into learning, creating, and growing as a developer.</Passage>
       </div>
       <div className="surface-foot">
         <a href="#about"><ArrowDown size={15}/> Scroll to dive</a>
-        <button className="motion-toggle" onClick={() => setPaused(!paused)}>
+        <button className="motion-toggle" onClick={() => {
+          scene.current.classList.add('story-read')
+          setPaused(!paused)
+        }}>
           {paused ? 'Resume motion' : 'Pause motion'}
         </button>
       </div>

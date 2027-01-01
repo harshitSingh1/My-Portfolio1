@@ -71,7 +71,7 @@ export default function App() {
       <Recovery fallback={null}>
         {!paused && <SmallFishSwarm />}
         <Crossing paused={paused} />
-        <Companion paused={paused} setPaused={setPaused} />
+        <Companion paused={paused} />
       </Recovery>
       <main id="main" tabIndex={-1} className="relative z-10">
         <Hero id="home" paused={paused} setPaused={setPaused} />
